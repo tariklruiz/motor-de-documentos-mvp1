@@ -1,0 +1,2233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor de documentos · MVP 1</title>
+<meta name="description" content="Protótipo clicável do MVP 1: classificação, extração, checagens e veredito de documentos que chegam de terceiro.">
+<style>
+:root {
+  --paper: #F1EEE6;
+  --panel: #FBFAF6;
+  --sheet: #FFFFFF;
+  --ink: #1B1A17;
+  --ink-2: #3D3A33;
+  --muted: #6D6960;
+  --rule: #D6D0C1;
+  --rule-soft: #E6E1D5;
+  --ok: #2A5A48;
+  --ok-bg: #E8EFE9;
+  --warn: #87590F;
+  --warn-bg: #F5EDDC;
+  --bad: #8A2E26;
+  --bad-bg: #F5E6E3;
+  --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button { font-family: inherit; color: inherit; }
+
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+
+/* topo */
+.topbar { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 20; }
+.topbar-in { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 18px; }
+.brand { display: flex; align-items: baseline; gap: 10px; flex-shrink: 0; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.brand-name { font-family: var(--serif); font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); padding: 2px 6px; border-radius: 2px; white-space: nowrap; }
+.nav { display: flex; align-items: center; gap: 22px; margin-left: auto; }
+.nav-link { background: none; border: 0; padding: 6px 0; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 1px solid transparent; margin-bottom: -1px; }
+.nav-link:hover { color: var(--ink); }
+.nav-link.is-active { color: var(--ink); border-bottom-color: var(--ink); }
+.count { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--rule); padding: 0 5px; margin-left: 3px; border-radius: 2px; color: var(--muted); }
+
+main { min-height: calc(100vh - 58px - 92px); }
+.screen { padding: 38px 0 64px; }
+
+/* tipografia de seção */
+.label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.screen-title { font-family: var(--serif); font-size: 34px; line-height: 1.14; letter-spacing: -0.015em; margin: 10px 0 12px; font-weight: 400; max-width: 24ch; }
+.lede { font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 64ch; margin: 0; }
+
+/* entrada */
+.entry-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 30px; }
+.entry-side { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.8; padding-bottom: 4px; }
+.grid-docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.doc-card { background: var(--panel); text-align: left; padding: 0; border: 0; display: flex; flex-direction: column; cursor: pointer; min-width: 0; }
+.doc-card:hover { background: #fff; }
+.doc-card:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.doc-thumb { height: 148px; overflow: hidden; border-bottom: 1px solid var(--rule-soft); background: #F8F5ED; padding: 12px 14px; position: relative; }
+.doc-thumb::after { content: ""; position: absolute; inset: auto 0 0 0; height: 44px; background: linear-gradient(to bottom, rgba(248,245,237,0), #F8F5ED); }
+.doc-thumb-inner { transform: scale(0.31); transform-origin: top left; width: 323%; pointer-events: none; }
+.doc-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.doc-type { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.doc-issuer { font-family: var(--serif); font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
+.doc-meta { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.doc-meta div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-amount { font-family: var(--mono); font-size: 14px; letter-spacing: -0.01em; margin-top: 2px; }
+.doc-cta { margin-top: auto; padding-top: 13px; border-top: 1px solid var(--rule-soft); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+.doc-cta span:last-child { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+.doc-card:hover .doc-cta span:first-child { text-decoration: underline; }
+
+.drop { margin-top: 20px; border: 1px dashed var(--rule); padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: transparent; transition: background 0.15s ease, border-color 0.15s ease; }
+.drop.is-over { border-color: var(--ink); background: #fff; }
+.drop p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.drop small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* botões */
+.btn { font-size: 13px; padding: 9px 15px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; border-radius: 2px; line-height: 1.2; }
+.btn:hover { background: #000; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+.btn.ghost:hover { border-color: var(--ink); background: #fff; }
+.btn.small { padding: 6px 11px; font-size: 12px; }
+.btn.link { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; cursor: pointer; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* execução */
+.exec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+.exec-head h2 { font-family: var(--serif); font-size: 24px; font-weight: 400; margin: 8px 0 4px; letter-spacing: -0.01em; }
+.exec-head .meta { font-size: 12.5px; color: var(--muted); }
+.exec-head .side { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+.split { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 40px; margin-top: 26px; align-items: start; }
+.doc-frame { border: 1px solid var(--rule); background: var(--sheet); padding: 26px 24px 30px; font-size: 9.5px; line-height: 1.45; color: #232323; position: relative; }
+.doc-frame .page-label { position: absolute; top: -9px; left: 14px; background: var(--paper); padding: 0 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+.pipeline { min-width: 0; }
+.pipe-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 9px; }
+.pipe-head .label { color: var(--muted); }
+.pipe-progress { height: 2px; background: var(--rule-soft); margin-top: -1px; }
+.pipe-progress i { display: block; height: 2px; width: 0; background: var(--ink); transition: width 0.35s ease; }
+.stage { border-bottom: 1px solid var(--rule-soft); padding: 14px 0 15px; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; }
+.stage-num { font-family: var(--mono); font-size: 10.5px; color: var(--muted); padding-top: 3px; }
+.stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.stage-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em; }
+.stage-status { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.stage-status.run { color: var(--ink); }
+.stage-status.done { color: var(--ok); }
+.stage-status.fail { color: var(--bad); }
+.stage-lines { grid-column: 2; margin-top: 7px; display: grid; gap: 4px; }
+.stage-line { display: flex; gap: 10px; font-size: 12.5px; color: var(--ink-2); opacity: 0; transform: translateY(3px); transition: opacity 0.25s ease, transform 0.25s ease; }
+.stage-line.in { opacity: 1; transform: none; }
+.stage-line .k { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 74px; }
+.stage-line .v { min-width: 0; }
+.stage-line .v b { font-weight: 600; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.exec-actions { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
+
+/* resultado */
+.res-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 46px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.res-title { font-family: var(--serif); font-size: 30px; font-weight: 400; line-height: 1.15; letter-spacing: -0.015em; margin: 12px 0 10px; }
+.res-sub { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+.res-issuer { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; font-family: var(--serif); font-size: 19px; color: var(--ink-2); margin: 0 0 12px; }
+.res-issuer .mono { font-size: 13.5px; color: var(--ink); }
+.verdict { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 9px; border: 1px solid; border-radius: 2px; }
+.verdict.ok { color: var(--ok); background: var(--ok-bg); border-color: #BFD2C6; }
+.verdict.warn { color: var(--warn); background: var(--warn-bg); border-color: #DDCBA6; }
+.verdict.bad { color: var(--bad); background: var(--bad-bg); border-color: #DDBDB7; }
+.verdict .dot { width: 7px; height: 7px; background: currentColor; display: block; }
+.motivo { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0; }
+.res-facts { border-left: 1px solid var(--rule); padding-left: 26px; display: grid; gap: 12px; align-content: start; }
+.fact { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 12.5px; }
+.fact dt { font-family: var(--mono); font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.fact dd { margin: 0; color: var(--ink-2); }
+.fact dd .mono { color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+.actions .spacer { flex: 1; }
+
+.tabs { display: flex; border-bottom: 1px solid var(--rule); margin-top: 30px; gap: 26px; }
+.tab { background: none; border: 0; padding: 12px 0 11px; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab:hover { color: var(--ink); }
+.tab.is-active { color: var(--ink); border-bottom-color: var(--ink); }
+.tab .n { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-left: 4px; }
+.panel { padding-top: 4px; }
+
+table.tbl { width: 100%; border-collapse: collapse; }
+table.tbl th { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-align: left; font-weight: 400; padding: 12px 14px 9px 0; border-bottom: 1px solid var(--rule); }
+table.tbl td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule-soft); font-size: 13px; vertical-align: top; }
+table.tbl td.num, table.tbl th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.fields { margin-top: 2px; }
+.fhead { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.4fr) 132px 54px; gap: 16px; padding: 13px 0 9px; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.fsec { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 22px 0 7px; border-bottom: 1px solid var(--rule); }
+.frow { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.4fr) 132px 54px; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); cursor: pointer; align-items: baseline; }
+.frow:hover, .frow:focus-visible { background: #fff; outline: none; }
+.frow:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
+.flabel { font-size: 13px; }
+.fvalue { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+.forig { font-size: 11.5px; color: var(--muted); }
+.fconf { font-family: var(--mono); font-size: 11.5px; color: var(--muted); text-align: right; }
+.fdetail { grid-column: 1 / -1; margin-top: 3px; padding: 10px 12px; background: #F7F4EC; border-left: 2px solid var(--rule); display: grid; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.fdetail[hidden] { display: none; }
+.fdetail .snip { font-family: var(--mono); font-size: 11.5px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fdetail .deriv { color: var(--muted); }
+
+.check { display: grid; grid-template-columns: 16px minmax(0, 1fr) 260px; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
+.mark { width: 11px; height: 11px; border: 1px solid var(--rule); margin-top: 5px; }
+.mark.passou { background: var(--ok); border-color: var(--ok); }
+.mark.reprovou { background: var(--bad); border-color: var(--bad); }
+.mark.nao_aplicavel { background: transparent; border-style: dashed; border-color: var(--muted); }
+.mark.falhou { background: var(--bad); border-color: var(--bad); }
+.mark.na { background: transparent; }
+.check-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em; }
+.check-regra { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+.check-detalhe { font-size: 12.5px; color: var(--ink-2); margin-top: 5px; }
+.check-fig { font-family: var(--mono); font-size: 11px; color: var(--ink-2); line-height: 1.6; text-align: right; overflow-wrap: anywhere; }
+.check-fig span { color: var(--muted); }
+.sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); padding: 1px 5px; border-radius: 2px; margin-left: 6px; }
+.sev.ressalva { color: var(--warn); border-color: #DDCBA6; }
+.regra { margin: 22px 0 0; font-size: 12px; color: var(--muted); max-width: 78ch; line-height: 1.6; border-top: 1px solid var(--rule); padding-top: 12px; }
+
+.trilha { margin: 8px 0 0; padding: 0; list-style: none; }
+.trilha li { display: grid; grid-template-columns: 62px 108px minmax(0, 1fr); gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--rule-soft); font-size: 12.5px; }
+.trilha .t { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.trilha .e { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.pend { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.pend li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--rule-soft); font-size: 12.5px; color: var(--ink-2); }
+.pend .q { font-family: var(--mono); color: var(--muted); }
+
+/* fila */
+.queue-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-bottom: 24px; }
+.empty { padding: 46px 0; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--rule); }
+.empty p { margin: 0 0 14px; }
+.motivo-code { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bad); }
+.queue-note { font-size: 12px; color: var(--muted); margin-top: 16px; }
+
+/* modal export */
+.modal { position: fixed; inset: 0; background: rgba(27, 26, 23, 0.42); display: flex; align-items: center; justify-content: center; padding: 26px; z-index: 60; }
+.modal[hidden] { display: none; }
+.modal-panel { background: var(--panel); border: 1px solid var(--rule); width: 100%; max-width: 840px; max-height: 88vh; display: flex; flex-direction: column; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--rule); gap: 20px; }
+.modal-head h3 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin: 0; }
+.modal-tabs { display: flex; gap: 22px; padding: 0 18px; border-bottom: 1px solid var(--rule); }
+.doc-modal-body { overflow: auto; padding: 26px; background: #EAE6DC; }
+.doc-modal-body .doc-frame { max-width: 700px; margin: 0 auto; font-size: 11px; padding: 34px 32px 38px; }
+pre.export { margin: 0; padding: 18px; overflow: auto; background: var(--sheet); font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: #1f1f1f; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; tab-size: 2; }
+.modal-foot { padding: 12px 18px; border-top: 1px solid var(--rule); display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+.modal-foot .hint { margin-right: auto; font-size: 11.5px; color: var(--muted); }
+
+/* rodapé */
+.foot { border-top: 1px solid var(--rule); padding: 18px 0 26px; }
+.foot .wrap { display: flex; justify-content: space-between; gap: 30px; align-items: baseline; }
+.foot p { margin: 0; font-size: 11.5px; color: var(--muted); max-width: 78ch; line-height: 1.6; }
+.foot .mono { font-size: 10.5px; white-space: nowrap; }
+
+/* documento renderizado */
+.doc-frame h4 { margin: 0; font-size: 11px; letter-spacing: 0.02em; }
+.doc-frame .muted { color: #6a6a6a; }
+.doc-frame .hr { border-top: 1px solid #d8d8d8; margin: 8px 0; }
+.doc-frame .row { display: flex; justify-content: space-between; gap: 12px; }
+.doc-frame table { width: 100%; border-collapse: collapse; }
+.doc-frame th { text-align: left; font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; color: #6a6a6a; font-weight: 600; padding: 3px 0; border-bottom: 1px solid #d8d8d8; }
+.doc-frame td { padding: 3px 0; border-bottom: 1px solid #eee; font-size: 9px; }
+.doc-frame td.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.doc-frame .box { border: 1px solid #cfcfcf; padding: 6px 7px; }
+.doc-frame .cap { font-size: 7.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #6a6a6a; margin-bottom: 2px; }
+.doc-frame .chave { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.02em; }
+.doc-frame .tot { font-family: var(--mono); }
+.doc-frame .stamp { border: 1px solid #cfcfcf; padding: 3px 6px; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: #555; }
+
+@media (max-width: 900px) {
+  .wrap { padding: 0 18px; }
+  .screen { padding: 26px 0 46px; }
+  .entry-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+  .entry-side { text-align: left; }
+  .screen-title { font-size: 27px; max-width: none; }
+  .grid-docs { grid-template-columns: 1fr; }
+  .doc-thumb { height: 128px; }
+  .drop { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .split { grid-template-columns: 1fr; gap: 26px; }
+  .pipeline { order: -1; }
+  .res-head { grid-template-columns: 1fr; gap: 20px; }
+  .res-facts { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; padding-top: 16px; }
+  .exec-head { flex-direction: column; gap: 10px; }
+  .exec-head .side { text-align: left; }
+  .check { grid-template-columns: 16px minmax(0, 1fr); }
+  .check-fig { grid-column: 2; text-align: left; margin-top: 4px; }
+  .trilha li { grid-template-columns: 54px minmax(0, 1fr); }
+  .trilha .e { display: none; }
+  .f-org { max-width: none; }
+  .queue-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .foot .wrap { flex-direction: column; gap: 10px; }
+  .modal { padding: 0; }
+  .modal-panel { max-height: 100vh; height: 100%; border: 0; }
+  .nav { gap: 14px; }
+  .brand .tag { display: none; }
+  .brand-name { font-size: 16px; }
+  .nav-link { font-size: 12.5px; white-space: nowrap; }
+  .doc-thumb-inner { transform: scale(0.42); width: 239%; }
+  .stage-line .k { min-width: 58px; font-size: 10px; }
+  .stage-line { font-size: 12px; }
+  .topbar-in { gap: 10px; }
+  .fhead { display: none; }
+  .frow { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 12px 0; }
+  .flabel { grid-column: 1; font-family: var(--mono); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+  .fconf { grid-column: 2; grid-row: 1; }
+  .fvalue { grid-column: 1 / -1; font-size: 13px; }
+  .forig { grid-column: 1 / -1; font-size: 11px; }
+}
+
+@media (max-width: 480px) {
+  .nav-link[data-nav="lote"] { display: none; }
+  .brand-name { font-size: 15px; }
+  .nav-link { font-size: 12px; }
+  .nav { gap: 12px; }
+  .contadores { font-size: 11px; gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- MVP 1 · lote, documento, saída, trilha ---------- */
+
+.verdict.neutro { color: var(--ink-2); background: #EDEAE2; border-color: var(--rule); }
+
+.barcode { display: flex; align-items: stretch; gap: 1px; height: 34px; margin: 4px 0 5px; }
+.barcode i { background: #1b1a17; display: block; }
+
+.doc-frame [data-region] { transition: background 0.15s ease, box-shadow 0.15s ease; }
+.doc-frame [data-region].hl { background: #FBF3D2; box-shadow: 0 0 0 4px #FBF3D2; }
+
+.lote-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 12px 0; margin-bottom: 2px; }
+.contadores { display: flex; flex-wrap: wrap; gap: 18px; font-size: 12px; color: var(--muted); }
+.contadores b { font-family: var(--mono); color: var(--ink); font-weight: 500; }
+
+table.lote td { padding: 12px 14px 12px 0; }
+table.lote tr:hover td { background: #fff; }
+.celula-tipo { font-size: 13px; font-weight: 600; }
+.celula-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.na { color: var(--muted); font-size: 12px; }
+.badge-diferente { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warn); border: 1px solid #DDCBA6; background: var(--warn-bg); padding: 1px 5px; margin-left: 8px; border-radius: 2px; white-space: nowrap; }
+.linha-diferente td { background: #FAF7EF; }
+tr.processando td { background: #F6F2E6; }
+.nota { margin: 18px 0 0; font-size: 12.5px; color: var(--muted); max-width: 92ch; line-height: 1.6; }
+.nota-mini { margin: 14px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+
+.doc-split { grid-template-columns: minmax(0, 1.26fr) minmax(0, 0.74fr); gap: 34px; }
+.doc-wrap { position: sticky; top: 78px; }
+.lote-nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
+.lote-nav .label { margin-right: 6px; }
+.lote-nav button { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border: 1px solid var(--rule); background: transparent; cursor: pointer; border-radius: 2px; color: var(--ink-2); }
+.lote-nav button:hover { border-color: var(--ink); }
+.lote-nav button.atual { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.campos-lado { min-width: 0; }
+.campos-head { display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+.campo { padding: 9px 0; border-bottom: 1px solid var(--rule-soft); cursor: default; }
+.campo:hover, .campo:focus { background: #fff; outline: none; }
+.campo-nome { font-size: 11px; color: var(--muted); font-family: var(--mono); letter-spacing: 0.04em; }
+.campo-valor { font-family: var(--mono); font-size: 12.5px; margin-top: 1px; overflow-wrap: anywhere; }
+.campo-meta { display: flex; gap: 10px; align-items: center; margin-top: 3px; font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
+.campo-trecho { font-size: 11px; color: var(--muted); margin-top: 4px; display: none; }
+.campo:hover .campo-trecho, .campo:focus .campo-trecho { display: block; }
+.origem { font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; border: 1px solid var(--rule); padding: 0 4px; border-radius: 2px; color: var(--ink-2); }
+.origem.codigo_barras { color: var(--ink); border-color: var(--ink-2); }
+.origem.cadastro { color: var(--warn); border-color: #DDCBA6; }
+.origem.calculado { color: var(--ok); border-color: #BFD2C6; }
+
+.check.decisiva { background: #FBF7EC; box-shadow: -10px 0 0 #FBF7EC, 10px 0 0 #FBF7EC; }
+.decisiva-tag { color: var(--bad); border-color: #DDBDB7; }
+.motivo-code { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--bad); margin-top: 5px; }
+.nao-afirma { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.nao-afirma ul { margin: 10px 0 0; padding-left: 18px; }
+.nao-afirma li { font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; line-height: 1.55; }
+.acoes-fim { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.vazio-checagem { border-top: 1px solid var(--rule); padding: 26px 0; }
+.vazio-checagem p { margin: 0 0 8px; font-size: 14px; }
+.vazio-checagem .nota { margin: 0; }
+
+table.fila td { padding: 14px 14px 14px 0; vertical-align: top; }
+.motivo-texto { font-size: 12.5px; margin-top: 3px; color: var(--ink-2); max-width: 46ch; }
+.acao-sugerida { font-size: 12px; color: var(--muted); max-width: 40ch; }
+.botoes-fila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+
+.saida-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 34px; align-items: start; }
+.saida-json { border: 1px solid var(--rule); background: var(--sheet); display: flex; flex-direction: column; min-width: 0; }
+.saida-json-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.saida-json pre.export { max-height: 62vh; }
+.saida-json-foot { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--rule); }
+.saida-lado { min-width: 0; }
+.saida-frase { font-size: 15px; line-height: 1.6; margin: 10px 0 20px; }
+.saida-fatos { border-left: 1px solid var(--rule); padding-left: 20px; }
+.bloco-md { margin-top: 24px; }
+.md-pre { background: var(--sheet); border: 1px solid var(--rule); padding: 14px; font-family: var(--mono); font-size: 10.5px; line-height: 1.55; max-height: 320px; overflow: auto; white-space: pre-wrap; margin: 8px 0 0; }
+
+.resumo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-bottom: 26px; }
+.resumo-item { padding: 14px 16px 16px 0; border-right: 1px solid var(--rule-soft); }
+.resumo-item:last-child { border-right: 0; }
+.resumo-item .label { display: block; margin-bottom: 6px; }
+.resumo-item b { font-family: var(--mono); font-size: 18px; font-weight: 500; }
+.eventos { list-style: none; margin: 0; padding: 0; }
+.eventos li { display: grid; grid-template-columns: 72px 84px minmax(0, 1fr); gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule-soft); font-size: 12.5px; align-items: baseline; }
+.eventos .t { color: var(--muted); font-size: 11px; }
+.quem { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.quem.motor { color: var(--ink); }
+.quem.operador { color: var(--warn); }
+
+@media (max-width: 900px) {
+  .doc-wrap { position: static; }
+  .doc-split, .saida-split { grid-template-columns: 1fr; }
+  .saida-json pre.export { max-height: 46vh; }
+  .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resumo-item { border-bottom: 1px solid var(--rule-soft); padding-right: 10px; }
+  .eventos li { grid-template-columns: 58px minmax(0, 1fr); }
+  .eventos .quem { grid-column: 2; grid-row: 1; }
+  .eventos li > span:last-child { grid-column: 1 / -1; }
+  .lote-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .contadores { gap: 12px; }
+  table.lote thead, table.fila thead { display: none; }
+  table.lote td, table.fila td { display: block; border: 0; padding: 3px 0; }
+  table.lote tr, table.fila tr { display: block; border-bottom: 1px solid var(--rule); padding: 14px 0; }
+  table.lote td.num, table.fila td.num { text-align: left; }
+  table.lote td:last-child, table.fila td:last-child { text-align: left !important; margin-top: 8px; }
+  table.lote td:nth-child(3)::before { content: "Valor · "; }
+  table.lote td:nth-child(4)::before { content: "Vencimento · "; }
+  table.lote td:nth-child(5)::before { content: "Status · "; }
+  table.lote td:nth-child(3)::before, table.lote td:nth-child(4)::before, table.lote td:nth-child(5)::before {
+    color: var(--muted); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .campo-trecho { display: block; }
+}
+
+/* campo obrigatorio que nao foi encontrado e trecho ilegivel no original */
+.campo-valor.ausente { color: #8a4b22; font-style: italic; }
+.ilegivel { color: #8a4b22; border-bottom: 1px dotted #8a4b22; }
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <button class="brand" data-nav="entrada" aria-label="Ir para os documentos">
+      <span class="brand-name">Motor de documentos</span>
+      <span class="tag">MVP 1 · protótipo</span>
+    </button>
+    <nav class="nav" aria-label="Navegação principal">
+      <button class="nav-link is-active" data-nav="lote">Lote</button>
+      <button class="nav-link" data-nav="fila">Fila <span class="count" id="navFilaCount">0</span></button>
+      <button class="nav-link" data-nav="trilha">Trilha</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="screen" id="screen-lote"></section>
+  <section class="screen" id="screen-execucao" hidden></section>
+  <section class="screen" id="screen-documento" hidden></section>
+  <section class="screen" id="screen-checagens" hidden></section>
+  <section class="screen" id="screen-fila" hidden></section>
+  <section class="screen" id="screen-saida" hidden></section>
+  <section class="screen" id="screen-trilha" hidden></section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Protótipo do MVP 1. Os seis documentos deste lote são sintéticos e nada aqui é pagável. A classificação, a extração e as checagens rodam no navegador, sem chamar modelo nenhum, e nada é enviado para fora.</p>
+    <span class="mono">v0.1 · 17/12/2026</span>
+  </div>
+</footer>
+
+<div class="modal" id="docModal" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Documento de origem">
+    <div class="modal-head">
+      <h3>Documento de origem</h3>
+      <button class="btn link" id="docModalClose">Fechar</button>
+    </div>
+    <div class="doc-modal-body" id="docModalBody"></div>
+  </div>
+</div>
+
+<script>
+/* Quatro documentos sintéticos. Nenhum é pagável, nenhum veio de cliente real. */
+
+const CADASTRO = {
+  clientes: {
+    '00000000000100': { nome: 'Alfa Comércio de Peças Ltda', nota: 'CNPJ sintético declarado' },
+    '11222333000181': { nome: 'Beta Distribuidora de Alimentos Ltda' }
+  },
+  fornecedores: {
+    '33444555000181': { nome: 'Banco Exemplo S.A.', tipo: 'instituição financeira' },
+    '43210987000181': { nome: 'Exemplo Energia S.A.', fantasia: 'Energia Exemplo Distribuidora' }
+  }
+};
+
+const DOCS = [
+  {
+    id: 'A',
+    codigo: 'A',
+    arquivo: 'fatura-cartao-alfa-2026-12.pdf',
+    tipo: 'fatura_cartao',
+    tipoLabel: 'Fatura de cartão',
+    tipoCurto: 'fatura',
+    cliente: 'Alfa Comércio de Peças Ltda',
+    clienteCnpj: '00.000.000/0001-00',
+    paginas: 2,
+    documentoId: 'doc_A_2026_12',
+    hashDocumento: '0ab9631e461fdde9799e3aefd80a49ffb4eb92d903ae3cb7d4f2237a9d4d16c3',
+    chaveIdempotencia: 'b5246117a08b22b3d371263b',
+    valorTotalCentavos: 1284736,
+    vencimento: '2027-01-10',
+    esperado: 'aprovado',
+    preview: {
+      kind: 'fatura',
+      emissora: 'BANCO EXEMPLO',
+      emissoraLinha: 'S.A. · Cartões empresariais',
+      titulo: 'Fatura de cartão corporativo',
+      competencia: '12/2026',
+      documento: '0004.2819.3372',
+      titular: { nome: 'Alfa Comércio de Peças Ltda', cnpj: '00.000.000/0001-00', endereco: 'Rua Exemplo, 1.200, cj. 74 · São Paulo, SP' },
+      cartao: { final: '3091', bandeira: 'Visa Business', fechamento: '28/12/2026', vencimento: '10/01/2027', limite: '25.000,00' },
+      lancamentos: [
+        ['02/12', 'POSTO EXEMPLO', '318,40'],
+        ['03/12', 'MERCADO MODELO', '1.240,85'],
+        ['05/12', 'PAPELARIA CENTRAL', '187,90'],
+        ['08/12', 'HOTEL PADRÃO', '1.980,00'],
+        ['10/12', 'PEÇAS ALFA', '4.320,00'],
+        ['12/12', 'TECNOLOGIA MODELO', '2.150,00'],
+        ['15/12', 'RESTAURANTE EXEMPLO', '268,30'],
+        ['18/12', 'POSTO EXEMPLO', '342,15'],
+        ['20/12', 'ESTACIONAMENTO CENTRAL', '102,50'],
+        ['22/12', 'SEGURO EMPRESARIAL', '1.500,00']
+      ],
+      totais: [
+        ['Lançamentos', '12.410,10'],
+        ['Encargos', '437,26'],
+        ['Pagamentos e créditos', '0,00'],
+        ['Total da fatura', '12.847,36']
+      ],
+      codigo: '39192168700012847360000000000000000000000001',
+      rodape: 'Documento sintético do protótipo. Não é fatura real e não é pagável.'
+    },
+    campos: [
+      { secao: 'Emissora', chave: 'emissora', rotulo: 'Emissora', valor: 'Banco Exemplo S.A.', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'BANCO EXEMPLO S.A. · Cartões empresariais', estimativa: 0.99 },
+      { secao: 'Emissora', chave: 'cnpj_emissora', rotulo: 'CNPJ', valor: '33.444.555/0001-81', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'CNPJ 33.444.555/0001-81', estimativa: 0.99 },
+      { secao: 'Emissora', chave: 'numero_documento', rotulo: 'Número do documento', valor: '000428193372', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'Documento 0004.2819.3372', estimativa: 0.98 },
+      { secao: 'Titular', chave: 'titular', rotulo: 'Titular', valor: 'Alfa Comércio de Peças Ltda', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'titular', trecho: 'TITULAR: ALFA COMÉRCIO DE PEÇAS LTDA.', estimativa: 0.98 },
+      { secao: 'Titular', chave: 'cnpj_titular', rotulo: 'CNPJ', valor: '00.000.000/0001-00', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'titular', trecho: 'CNPJ 00.000.000/0001-00 (sintético)', estimativa: 0.99 },
+      { secao: 'Titular', chave: 'cartao_final', rotulo: 'Cartão', valor: '3091', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Cartão final 3091 · Visa Business', estimativa: 0.99 },
+      { secao: 'Titular', chave: 'periodo_referencia', rotulo: 'Período de referência', valor: '2026-11-28 a 2026-12-28', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Período de 28/11/2026 a 28/12/2026', estimativa: 0.95 },
+      { secao: 'Datas', chave: 'fechamento', rotulo: 'Fechamento', valor: '2026-12-28', tipo: 'data', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Fechamento 28/12/2026', estimativa: 0.99 },
+      { secao: 'Datas', chave: 'vencimento', rotulo: 'Vencimento', valor: '2027-01-10', tipo: 'data', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Vencimento 10/01/2027', estimativa: 0.99 },
+      { secao: 'Valores', chave: 'valor_total_centavos', rotulo: 'Total da fatura', valor: 1284736, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Total da fatura 12.847,36', estimativa: 0.99 },
+      { secao: 'Valores', chave: 'soma_lancamentos_centavos', rotulo: 'Soma dos lançamentos', valor: 1241010, tipo: 'centavos', origem: 'calculado', pagina: 1, regiao: 'lancamentos', trecho: 'Dez linhas da tabela de lançamentos somadas', estimativa: 0.97 },
+      { secao: 'Valores', chave: 'encargos_centavos', rotulo: 'Encargos', valor: 43726, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Encargos 437,26', estimativa: 0.99 },
+      { secao: 'Valores', chave: 'pagamentos_centavos', rotulo: 'Pagamentos e créditos', valor: 0, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Pagamentos e créditos 0,00', estimativa: 0.99 },
+      { secao: 'Valores', chave: 'quantidade_lancamentos', rotulo: 'Lançamentos', valor: 10, tipo: 'inteiro', origem: 'calculado', pagina: 1, regiao: 'lancamentos', trecho: 'Tabela de lançamentos, 10 linhas', estimativa: 0.98 },
+      { secao: 'Valores', chave: 'limite_centavos', rotulo: 'Limite', valor: 2500000, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Limite 25.000,00', estimativa: 0.98 },
+      { secao: 'Valores', chave: 'pagamento_minimo_centavos', rotulo: 'Pagamento mínimo', valor: 128474, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Pagamento mínimo 1.284,74', estimativa: 0.98 },
+      { secao: 'Código', chave: 'codigo_barras', rotulo: 'Código de barras', valor: '39192168700012847360000000000000000000000001', tipo: 'codigo', origem: 'impresso', pagina: 1, regiao: 'codigo', trecho: '39192.16870 01284.736000 00000.000000 4 00000000000000', estimativa: 0.96 },
+      { secao: 'Código', chave: 'valor_codigo_centavos', rotulo: 'Valor no código', valor: 1284736, tipo: 'centavos', origem: 'codigo_barras', pagina: 1, regiao: 'codigo', trecho: 'Posições 10 a 19 do código: 0001284736', estimativa: 0.99 },
+      { secao: 'Código', chave: 'vencimento_codigo', rotulo: 'Vencimento no código', valor: '2027-01-10', tipo: 'data', origem: 'codigo_barras', pagina: 1, regiao: 'codigo', trecho: 'Fator 1687, base 22/02/2025', estimativa: 0.99 }
+    ],
+    itens: {
+      rotulo: 'Lançamentos',
+      linhas: [
+        { data: '2026-12-02', descricao: 'POSTO EXEMPLO', valor: 318.40 },
+        { data: '2026-12-03', descricao: 'MERCADO MODELO', valor: 1240.85 },
+        { data: '2026-12-05', descricao: 'PAPELARIA CENTRAL', valor: 187.90 },
+        { data: '2026-12-08', descricao: 'HOTEL PADRÃO', valor: 1980.00 },
+        { data: '2026-12-10', descricao: 'PEÇAS ALFA', valor: 4320.00 },
+        { data: '2026-12-12', descricao: 'TECNOLOGIA MODELO', valor: 2150.00 },
+        { data: '2026-12-15', descricao: 'RESTAURANTE EXEMPLO', valor: 268.30 },
+        { data: '2026-12-18', descricao: 'POSTO EXEMPLO', valor: 342.15 },
+        { data: '2026-12-20', descricao: 'ESTACIONAMENTO CENTRAL', valor: 102.50 },
+        { data: '2026-12-22', descricao: 'SEGURO EMPRESARIAL', valor: 1500.00 }
+      ]
+    },
+    naoVerificado: [
+      'Autenticidade da fatura e da emissora: o protótipo não consulta a emissora.',
+      'Saldo e limite reais: o limite impresso não foi conferido com o contrato.',
+      'Valor atualizado com juros e multa depois do vencimento.',
+      'As partes não são provadas pelo código de barras: ele carrega valor e vencimento.',
+      'Duplicidade fora da base do lote: o protótipo só compara com os documentos deste lote.'
+    ]
+  },
+
+  {
+    id: 'B',
+    codigo: 'B',
+    arquivo: 'boleto-energia-exemplo-2026-12.pdf',
+    tipo: 'boleto',
+    tipoLabel: 'Boleto de concessionária',
+    tipoCurto: 'boleto',
+    cliente: 'Alfa Comércio de Peças Ltda',
+    clienteCnpj: '00.000.000/0001-00',
+    paginas: 1,
+    documentoId: 'doc_B_2026_12',
+    hashDocumento: 'cb4cf31655ab549b9acdc7f608094d2ce4b4594cbb81bc3484d8d191ca4a50d1',
+    chaveIdempotencia: 'b05d29ecd5bf7bf325fb117c',
+    valorTotalCentavos: 321458,
+    vencimento: '2027-01-15',
+    esperado: 'aprovado_com_ressalva',
+    preview: {
+      kind: 'boleto',
+      banco: 'BANCO EXEMPLO',
+      titulo: 'Boleto de arrecadação · energia elétrica',
+      beneficiario: { nome: 'Energia Exemplo Distribuidora', cnpj: '43.210.987/0001-81' },
+      pagador: { nome: 'Alfa Comércio de Peças Ltda', cnpj: '00.000.000/0001-00' },
+      valor: '3.214,58',
+      vencimento: '15/01/2027',
+      competencia: '12/2026',
+      unidade: 'UC 4002187-3',
+      documento: '883412/12',
+      instrucoes: 'Após o vencimento, multa de 2% e juros de 0,033% ao dia. Não receber após 30 dias.',
+      codigo: '820800000321458000000000000000000000000000000000',
+      rodape: 'Documento sintético do protótipo. Não é boleto real e não é pagável.'
+    },
+    campos: [
+      { secao: 'Beneficiário', chave: 'beneficiario', rotulo: 'Beneficiário impresso', valor: 'Energia Exemplo Distribuidora', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'beneficiario', trecho: 'BENEFICIÁRIO: ENERGIA EXEMPLO DISTRIBUIDORA', estimativa: 0.98 },
+      { secao: 'Beneficiário', chave: 'cnpj_beneficiario', rotulo: 'CNPJ', valor: '43.210.987/0001-81', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'beneficiario', trecho: 'CNPJ 43.210.987/0001-81', estimativa: 0.99 },
+      { secao: 'Beneficiário', chave: 'razao_social_cadastro', rotulo: 'Razão social no cadastro', valor: 'Exemplo Energia S.A.', tipo: 'texto', origem: 'cadastro', pagina: 0, regiao: 'beneficiario', trecho: 'Cadastro do BPO, CNPJ 43.210.987/0001-81', estimativa: 1 },
+      { secao: 'Pagador', chave: 'pagador', rotulo: 'Pagador', valor: 'Alfa Comércio de Peças Ltda', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'pagador', trecho: 'PAGADOR: ALFA COMÉRCIO DE PEÇAS LTDA.', estimativa: 0.98 },
+      { secao: 'Pagador', chave: 'cnpj_pagador', rotulo: 'CNPJ/CPF', valor: '00.000.000/0001-00', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'pagador', trecho: 'CNPJ 00.000.000/0001-00 (sintético)', estimativa: 0.99 },
+      { secao: 'Cobrança', chave: 'valor_impresso_centavos', rotulo: 'Valor impresso', valor: 321458, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'valor', trecho: 'Valor do documento 3.214,58', estimativa: 0.99 },
+      { secao: 'Cobrança', chave: 'vencimento', rotulo: 'Vencimento', valor: '2027-01-15', tipo: 'data', origem: 'impresso', pagina: 1, regiao: 'valor', trecho: 'Vencimento 15/01/2027', estimativa: 0.99 },
+      { secao: 'Cobrança', chave: 'competencia', rotulo: 'Competência', valor: '2026-12', tipo: 'competencia', origem: 'impresso', pagina: 1, regiao: 'competencia', trecho: 'Competência 12/2026', estimativa: 0.97 },
+      { secao: 'Cobrança', chave: 'unidade_consumidora', rotulo: 'Unidade consumidora', valor: '4002187-3', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'competencia', trecho: 'Unidade consumidora 4002187-3', estimativa: 0.96 },
+      { secao: 'Cobrança', chave: 'identificador', rotulo: 'Identificador', valor: '883412/12', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'competencia', trecho: 'Documento 883412/12', estimativa: 0.96 },
+      { secao: 'Cobrança', chave: 'instrucoes', rotulo: 'Instruções impressas', valor: 'Após o vencimento, multa de 2% e juros de 0,033% ao dia.', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'instrucoes', trecho: 'Após o vencimento, multa de 2% e juros de 0,033% ao dia.', estimativa: 0.94 },
+      { secao: 'Código', chave: 'codigo_barras', rotulo: 'Código de arrecadação', valor: '820800000321458000000000000000000000000000000000', tipo: 'codigo', origem: 'impresso', pagina: 1, regiao: 'codigo', trecho: '82080000032 14580000000 00000000000 00000000000 0', estimativa: 0.95 },
+      { secao: 'Código', chave: 'tipo_codigo', rotulo: 'Tipo de código', valor: 'arrecadacao', tipo: 'texto', origem: 'codigo_barras', pagina: 1, regiao: 'codigo', trecho: 'Primeiro dígito 8: arrecadação', estimativa: 0.99 },
+      { secao: 'Código', chave: 'valor_codigo_centavos', rotulo: 'Valor no código', valor: 321458, tipo: 'centavos', origem: 'codigo_barras', pagina: 1, regiao: 'codigo', trecho: 'Posições 5 a 15 do código: 00000321458', estimativa: 0.99 }
+    ],
+    itens: {
+      rotulo: 'Composição impressa',
+      linhas: [
+        { descricao: 'Consumo de energia (kWh)', valor: 2410.80 },
+        { descricao: 'Iluminação pública', valor: 118.40 },
+        { descricao: 'Bandeira tarifária', valor: 685.38 }
+      ]
+    },
+    naoVerificado: [
+      'Autenticidade do boleto e do beneficiário: o protótipo não consulta a distribuidora.',
+      'Valor atualizado com multa e juros depois do vencimento.',
+      'Pagador e beneficiário não são provados pelo código: ele carrega valor, não as partes.',
+      'Duplicidade fora da base do lote: o protótipo só compara com os documentos deste lote.'
+    ]
+  },
+
+  {
+    id: 'C',
+    codigo: 'C',
+    arquivo: 'fatura-cartao-beta-2026-12.pdf',
+    tipo: 'fatura_cartao',
+    tipoLabel: 'Fatura de cartão',
+    tipoCurto: 'fatura',
+    cliente: 'Beta Distribuidora de Alimentos Ltda',
+    clienteCnpj: '11.222.333/0001-81',
+    paginas: 1,
+    documentoId: 'doc_C_2026_12',
+    hashDocumento: 'b0ac68864f8fa5d2dc130b2f1e78f93a200223022b5bcb7e6e9c26e35e743add',
+    chaveIdempotencia: 'fc94b28782f6e3d6444c99b3',
+    valorTotalCentavos: 843120,
+    vencimento: '2027-01-12',
+    esperado: 'excecao',
+    preview: {
+      kind: 'fatura',
+      emissora: 'BANCO EXEMPLO',
+      emissoraLinha: 'S.A. · Cartões empresariais',
+      titulo: 'Fatura de cartão corporativo',
+      competencia: '12/2026',
+      documento: '0004.2820.0915',
+      titular: { nome: 'Beta Distribuidora de Alimentos Ltda', cnpj: '11.222.333/0001-81', endereco: 'Av. Exemplo, 880, galpão 3 · Guarulhos, SP' },
+      cartao: { final: '7712', bandeira: 'Mastercard Business', fechamento: '02/01/2027', vencimento: '12/01/2027', limite: '18.000,00' },
+      lancamentos: [
+        ['02/12', 'POSTO EXEMPLO', '280,00'],
+        ['04/12', 'MERCADO MODELO', '940,20'],
+        ['07/12', 'PEÇAS BETA', '3.180,00'],
+        ['11/12', 'FRETE EXEMPLO', '1.240,00'],
+        ['16/12', 'HOTEL PADRÃO', '1.890,00'],
+        ['19/12', 'SERVIÇOS MODELO', '901,00']
+      ],
+      totais: [
+        ['Lançamentos', '8.431,20'],
+        ['Encargos', '0,00'],
+        ['Pagamentos e créditos', '0,00'],
+        ['Total da fatura', '8.431,20']
+      ],
+      codigo: '39195168900008341200000000000000000000000002',
+      rodape: 'Documento sintético do protótipo. Não é fatura real e não é pagável.'
+    },
+    campos: [
+      { secao: 'Emissora', chave: 'emissora', rotulo: 'Emissora', valor: 'Banco Exemplo S.A.', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'BANCO EXEMPLO S.A. · Cartões empresariais', estimativa: 0.99 },
+      { secao: 'Emissora', chave: 'cnpj_emissora', rotulo: 'CNPJ', valor: '33.444.555/0001-81', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'CNPJ 33.444.555/0001-81', estimativa: 0.99 },
+      { secao: 'Emissora', chave: 'numero_documento', rotulo: 'Número do documento', valor: '000428200915', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'Documento 0004.2820.0915', estimativa: 0.98 },
+      { secao: 'Titular', chave: 'titular', rotulo: 'Titular', valor: 'Beta Distribuidora de Alimentos Ltda', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'titular', trecho: 'TITULAR: BETA DISTRIBUIDORA DE ALIMENTOS LTDA.', estimativa: 0.98 },
+      { secao: 'Titular', chave: 'cnpj_titular', rotulo: 'CNPJ', valor: '11.222.333/0001-81', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'titular', trecho: 'CNPJ 11.222.333/0001-81', estimativa: 0.99 },
+      { secao: 'Titular', chave: 'cartao_final', rotulo: 'Cartão', valor: '7712', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Cartão final 7712 · Mastercard Business', estimativa: 0.99 },
+      { secao: 'Datas', chave: 'fechamento', rotulo: 'Fechamento', valor: '2027-01-02', tipo: 'data', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Fechamento 02/01/2027', estimativa: 0.99 },
+      { secao: 'Datas', chave: 'vencimento', rotulo: 'Vencimento', valor: '2027-01-12', tipo: 'data', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Vencimento 12/01/2027', estimativa: 0.99 },
+      { secao: 'Valores', chave: 'valor_total_centavos', rotulo: 'Total da fatura', valor: 843120, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Total da fatura 8.431,20', estimativa: 0.99 },
+      { secao: 'Valores', chave: 'soma_lancamentos_centavos', rotulo: 'Soma dos lançamentos', valor: 843120, tipo: 'centavos', origem: 'calculado', pagina: 1, regiao: 'lancamentos', trecho: 'Seis linhas da tabela de lançamentos somadas', estimativa: 0.97 },
+      { secao: 'Valores', chave: 'encargos_centavos', rotulo: 'Encargos', valor: 0, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Encargos 0,00', estimativa: 0.99 },
+      { secao: 'Valores', chave: 'pagamentos_centavos', rotulo: 'Pagamentos e créditos', valor: 0, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Pagamentos e créditos 0,00', estimativa: 0.99 },
+      { secao: 'Valores', chave: 'quantidade_lancamentos', rotulo: 'Lançamentos', valor: 6, tipo: 'inteiro', origem: 'calculado', pagina: 1, regiao: 'lancamentos', trecho: 'Tabela de lançamentos, 6 linhas', estimativa: 0.98 },
+      { secao: 'Código', chave: 'codigo_barras', rotulo: 'Código de barras', valor: '39195168900008341200000000000000000000000002', tipo: 'codigo', origem: 'impresso', pagina: 1, regiao: 'codigo', trecho: '39195.16890 00834.120000 00000.000000 5 00000000000000', estimativa: 0.96 },
+      { secao: 'Código', chave: 'valor_codigo_centavos', rotulo: 'Valor no código', valor: 834120, tipo: 'centavos', origem: 'codigo_barras', pagina: 1, regiao: 'codigo', trecho: 'Posições 10 a 19 do código: 0000834120', estimativa: 0.99 },
+      { secao: 'Código', chave: 'vencimento_codigo', rotulo: 'Vencimento no código', valor: '2027-01-12', tipo: 'data', origem: 'codigo_barras', pagina: 1, regiao: 'codigo', trecho: 'Fator 1689, base 22/02/2025', estimativa: 0.99 }
+    ],
+    itens: {
+      rotulo: 'Lançamentos',
+      linhas: [
+        { data: '2026-12-02', descricao: 'POSTO EXEMPLO', valor: 280.00 },
+        { data: '2026-12-04', descricao: 'MERCADO MODELO', valor: 940.20 },
+        { data: '2026-12-07', descricao: 'PEÇAS BETA', valor: 3180.00 },
+        { data: '2026-12-11', descricao: 'FRETE EXEMPLO', valor: 1240.00 },
+        { data: '2026-12-16', descricao: 'HOTEL PADRÃO', valor: 1890.00 },
+        { data: '2026-12-19', descricao: 'SERVIÇOS MODELO', valor: 901.00 }
+      ]
+    },
+    naoVerificado: [
+      'Autenticidade da fatura e da emissora: o protótipo não consulta a emissora.',
+      'Qual dos dois valores está certo: o motor não escolhe entre o impresso e o código.',
+      'Valor atualizado com juros e multa depois do vencimento.',
+      'Duplicidade fora da base do lote: o protótipo só compara com os documentos deste lote.'
+    ]
+  },
+
+  {
+    id: 'D',
+    codigo: 'D',
+    arquivo: 'relatorio-gerencial-fundo-exemplo-2026-11.pdf',
+    tipo: 'relatorio_gerencial_fii',
+    tipoLabel: 'Relatório gerencial de FII',
+    tipoCurto: 'relatório',
+    cliente: 'Acervo próprio',
+    clienteCnpj: '',
+    paginas: 12,
+    documentoId: 'doc_D_2026_11',
+    hashDocumento: '98f99d74947a76378c7eb6a0e2b2323c1c877159022ba978471d9094e79083da',
+    chaveIdempotencia: 'f9b24e98e09ee0951e3d60e7',
+    valorTotalCentavos: null,
+    vencimento: null,
+    esperado: 'sem_checagem',
+    casoDiferente: true,
+    preview: {
+      kind: 'relatorio',
+      fundo: 'FUNDO EXEMPLO IMOBILIÁRIO',
+      titulo: 'Relatório gerencial',
+      competencia: 'Novembro de 2026',
+      gestora: 'Exemplo Gestão de Recursos Ltda.',
+      cnpj: '22.333.444/0001-81',
+      secoes: [
+        ['Indicadores do mês', [
+          ['Patrimônio líquido', 'R$ 412.780.455,00'],
+          ['Valor da cota', 'R$ 102,34'],
+          ['Cotistas', '8.412'],
+          ['Vacância média', '6,2%'],
+          ['Inadimplência', '1,1%'],
+          ['Dividendo do mês', 'R$ 0,72 por cota']
+        ]],
+        ['Carteira', [
+          ['Lajes corporativas', '6 imóveis · 41.200 m²'],
+          ['Galpões logísticos', '8 imóveis · 128.400 m²'],
+          ['Participações', '2 fundos de papel']
+        ]],
+        ['Comentário do gestor', [
+          ['Ocupação', 'Duas locações assinadas em novembro em São Paulo'],
+          ['Endividamento', 'Dívida líquida de 18,4% do patrimônio']
+        ]]
+      ],
+      rodape: 'Documento sintético do protótipo, criado para mostrar a conversão em markdown.'
+    },
+    campos: [
+      { secao: 'Identificação', chave: 'fundo', rotulo: 'Fundo', valor: 'Fundo Exemplo Imobiliário', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'identificacao', trecho: 'FUNDO EXEMPLO IMOBILIÁRIO · Relatório gerencial', estimativa: 0.99 },
+      { secao: 'Identificação', chave: 'cnpj_fundo', rotulo: 'CNPJ', valor: '22.333.444/0001-81', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'identificacao', trecho: 'CNPJ 22.333.444/0001-81', estimativa: 0.98 },
+      { secao: 'Identificação', chave: 'gestora', rotulo: 'Gestora', valor: 'Exemplo Gestão de Recursos Ltda.', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'identificacao', trecho: 'Gestão: Exemplo Gestão de Recursos Ltda.', estimativa: 0.97 },
+      { secao: 'Identificação', chave: 'competencia', rotulo: 'Competência', valor: '2026-11', tipo: 'competencia', origem: 'impresso', pagina: 1, regiao: 'identificacao', trecho: 'Novembro de 2026', estimativa: 0.98 },
+      { secao: 'Indicadores', chave: 'patrimonio_liquido_centavos', rotulo: 'Patrimônio líquido', valor: 41278045500, tipo: 'centavos', origem: 'impresso', pagina: 2, regiao: 'indicadores', trecho: 'Patrimônio líquido R$ 412.780.455,00', estimativa: 0.97 },
+      { secao: 'Indicadores', chave: 'valor_cota_centavos', rotulo: 'Valor da cota', valor: 10234, tipo: 'centavos', origem: 'impresso', pagina: 2, regiao: 'indicadores', trecho: 'Valor da cota R$ 102,34', estimativa: 0.98 },
+      { secao: 'Indicadores', chave: 'cotistas', rotulo: 'Cotistas', valor: 8412, tipo: 'inteiro', origem: 'impresso', pagina: 2, regiao: 'indicadores', trecho: '8.412 cotistas', estimativa: 0.97 },
+      { secao: 'Indicadores', chave: 'vacancia_media', rotulo: 'Vacância média', valor: 6.2, tipo: 'percentual', origem: 'impresso', pagina: 3, regiao: 'indicadores', trecho: 'Vacância média de 6,2%', estimativa: 0.96 },
+      { secao: 'Indicadores', chave: 'inadimplencia', rotulo: 'Inadimplência', valor: 1.1, tipo: 'percentual', origem: 'impresso', pagina: 3, regiao: 'indicadores', trecho: 'Inadimplência de 1,1%', estimativa: 0.96 },
+      { secao: 'Indicadores', chave: 'dividendo_cota_centavos', rotulo: 'Dividendo do mês', valor: 72, tipo: 'centavos', origem: 'impresso', pagina: 4, regiao: 'indicadores', trecho: 'Dividendo de R$ 0,72 por cota', estimativa: 0.97 },
+      { secao: 'Carteira', chave: 'imoveis', rotulo: 'Imóveis', valor: 14, tipo: 'inteiro', origem: 'impresso', pagina: 5, regiao: 'carteira', trecho: '14 imóveis em carteira', estimativa: 0.95 },
+      { secao: 'Carteira', chave: 'area_total_m2', rotulo: 'Área total', valor: 169600, tipo: 'inteiro', origem: 'impresso', pagina: 5, regiao: 'carteira', trecho: '169.600 m² de área bruta locável', estimativa: 0.94 },
+      { secao: 'Carteira', chave: 'segmentos', rotulo: 'Segmentos', valor: 'Lajes corporativas e galpões logísticos', tipo: 'texto', origem: 'impresso', pagina: 5, regiao: 'carteira', trecho: 'Lajes corporativas e galpões logísticos', estimativa: 0.96 },
+      { secao: 'Gestão', chave: 'endividamento', rotulo: 'Dívida líquida', valor: 18.4, tipo: 'percentual', origem: 'impresso', pagina: 7, regiao: 'comentario', trecho: 'Dívida líquida de 18,4% do patrimônio', estimativa: 0.95 }
+    ],
+    itens: {
+      rotulo: 'Imóveis em carteira',
+      linhas: [
+        { descricao: 'Edifício Exemplo A · São Paulo, SP', area: '12.400 m²', valor: 96400000.00 },
+        { descricao: 'Edifício Exemplo B · Rio de Janeiro, RJ', area: '9.800 m²', valor: 71200000.00 },
+        { descricao: 'Galpão Exemplo 1 · Guarulhos, SP', area: '28.600 m²', valor: 58300000.00 },
+        { descricao: 'Galpão Exemplo 2 · Cajamar, SP', area: '31.200 m²', valor: 61800000.00 }
+      ]
+    },
+    naoVerificado: [
+      'Nenhuma checagem aritmética foi executada: este tipo não tem juiz determinístico.',
+      'Os números não foram conferidos contra o informe do fundo nem contra a B3.',
+      'Nada aqui serve para pagar ou lançar: a saída é leitura para um agente.'
+    ],
+    markdown: `# Fundo Exemplo Imobiliário · Relatório gerencial de novembro de 2026
+
+> Documento sintético do protótipo. Convertido de PDF para markdown para um agente ler.
+
+## Identificação
+
+- **Fundo:** Fundo Exemplo Imobiliário
+- **CNPJ:** 22.333.444/0001-81
+- **Gestora:** Exemplo Gestão de Recursos Ltda.
+- **Competência:** 2026-11
+- **Páginas lidas:** 12
+
+## Indicadores do mês
+
+| Indicador | Valor |
+| --- | --- |
+| Patrimônio líquido | R$ 412.780.455,00 |
+| Valor da cota | R$ 102,34 |
+| Cotistas | 8.412 |
+| Vacância média | 6,2% |
+| Inadimplência | 1,1% |
+| Dividendo do mês | R$ 0,72 por cota |
+
+## Carteira
+
+- **Imóveis:** 14
+- **Área bruta locável:** 169.600 m²
+- **Segmentos:** lajes corporativas e galpões logísticos
+
+| Imóvel | Área | Valor de aquisição |
+| --- | --- | --- |
+| Edifício Exemplo A · São Paulo, SP | 12.400 m² | R$ 96.400.000,00 |
+| Edifício Exemplo B · Rio de Janeiro, RJ | 9.800 m² | R$ 71.200.000,00 |
+| Galpão Exemplo 1 · Guarulhos, SP | 28.600 m² | R$ 58.300.000,00 |
+| Galpão Exemplo 2 · Cajamar, SP | 31.200 m² | R$ 61.800.000,00 |
+
+## Comentário do gestor
+
+- Duas locações assinadas em novembro, ambas em São Paulo.
+- Dívida líquida de 18,4% do patrimônio.
+- Sem aquisições ou vendas no mês.
+
+## O que este arquivo não traz
+
+- Nenhuma checagem aritmética foi executada.
+- Nenhum valor foi conferido contra o informe do fundo ou a B3.
+`
+  }
+];
+
+/* E: a mesma fatura do A, reenviada pelo fornecedor como outro arquivo.
+   Mesmo CNPJ do emitente, mesmo numero de documento e mesmo valor. */
+const DOC_E = JSON.parse(JSON.stringify(DOCS.find((d) => d.id === 'A')));
+Object.assign(DOC_E, {
+  id: 'E',
+  codigo: 'E',
+  arquivo: 'fatura-cartao-alfa-2026-12 (2).pdf',
+  documentoId: 'doc_E_2026_12',
+  hashDocumento: '4726df80d72862a0fdde20a277064738c8aa74d22ae4da284d2b9351ffdb8b30',
+  chaveIdempotencia: '76490c73580e1da3b0df18c6',
+  esperado: 'excecao',
+  nota: 'Reenvio da fatura que já entrou como documento A.'
+});
+DOCS.push(DOC_E);
+
+/* F: fatura em que o numero do documento não pode ser lido no original. */
+DOCS.push({
+  id: 'F',
+  codigo: 'F',
+  arquivo: 'fatura-cartao-alfa-2027-01.pdf',
+  tipo: 'fatura_cartao',
+  tipoLabel: 'Fatura de cartão',
+  tipoCurto: 'fatura',
+  cliente: 'Alfa Comércio de Peças Ltda',
+  clienteCnpj: '00.000.000/0001-00',
+  paginas: 1,
+  documentoId: 'doc_F_2027_01',
+  hashDocumento: '0be3473554f5f6a31ce3258cbf7aad2b7447d2ac4babd701c38a6fd478f759fe',
+  chaveIdempotencia: 'ecbef7ff88db73264d2d4f2e',
+  valorTotalCentavos: 451280,
+  vencimento: '2027-01-20',
+  esperado: 'excecao',
+  preview: {
+    kind: 'fatura',
+    emissora: 'BANCO EXEMPLO',
+    emissoraLinha: 'S.A. · Cartões empresariais',
+    titulo: 'Fatura de cartão corporativo',
+    competencia: '01/2027',
+    documento: null,
+    titular: { nome: 'Alfa Comércio de Peças Ltda', cnpj: '00.000.000/0001-00', endereco: 'Rua Exemplo, 1.200, cj. 74 · São Paulo, SP' },
+    cartao: { final: '3091', bandeira: 'Visa Business', fechamento: '05/01/2027', vencimento: '20/01/2027', limite: '25.000,00' },
+    lancamentos: [
+      ['03/01', 'MERCADO MODELO', '1.140,50'],
+      ['06/01', 'PEÇAS ALFA', '2.180,00'],
+      ['09/01', 'HOTEL PADRÃO', '890,00'],
+      ['12/01', 'ESTACIONAMENTO CENTRAL', '302,30']
+    ],
+    totais: [
+      ['Lançamentos', '4.512,80'],
+      ['Encargos', '0,00'],
+      ['Pagamentos e créditos', '0,00'],
+      ['Total da fatura', '4.512,80']
+    ],
+    codigo: '39193169700004512800000000000000000000000003',
+    rodape: 'Documento sintético do protótipo. Não é fatura real e não é pagável.'
+  },
+  campos: [
+    { secao: 'Emissora', chave: 'emissora', rotulo: 'Emissora', valor: 'Banco Exemplo S.A.', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'BANCO EXEMPLO S.A. · Cartões empresariais', estimativa: 0.99 },
+    { secao: 'Emissora', chave: 'cnpj_emissora', rotulo: 'CNPJ', valor: '33.444.555/0001-81', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'CNPJ 33.444.555/0001-81', estimativa: 0.99 },
+    { secao: 'Emissora', chave: 'numero_documento', rotulo: 'Número do documento', valor: null, tipo: 'texto', origem: 'ausente', pagina: 1, regiao: 'emissora', trecho: 'A faixa com o número do documento chegou cortada na digitalização', estimativa: 0 },
+    { secao: 'Titular', chave: 'titular', rotulo: 'Titular', valor: 'Alfa Comércio de Peças Ltda', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'titular', trecho: 'TITULAR: ALFA COMÉRCIO DE PEÇAS LTDA.', estimativa: 0.98 },
+    { secao: 'Titular', chave: 'cnpj_titular', rotulo: 'CNPJ', valor: '00.000.000/0001-00', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'titular', trecho: 'CNPJ 00.000.000/0001-00 (sintético)', estimativa: 0.99 },
+    { secao: 'Titular', chave: 'cartao_final', rotulo: 'Cartão', valor: '3091', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Cartão final 3091 · Visa Business', estimativa: 0.99 },
+    { secao: 'Datas', chave: 'fechamento', rotulo: 'Fechamento', valor: '2027-01-05', tipo: 'data', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Fechamento 05/01/2027', estimativa: 0.99 },
+    { secao: 'Datas', chave: 'vencimento', rotulo: 'Vencimento', valor: '2027-01-20', tipo: 'data', origem: 'impresso', pagina: 1, regiao: 'cartao', trecho: 'Vencimento 20/01/2027', estimativa: 0.99 },
+    { secao: 'Valores', chave: 'valor_total_centavos', rotulo: 'Total da fatura', valor: 451280, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Total da fatura 4.512,80', estimativa: 0.99 },
+    { secao: 'Valores', chave: 'soma_lancamentos_centavos', rotulo: 'Soma dos lançamentos', valor: 451280, tipo: 'centavos', origem: 'calculado', pagina: 1, regiao: 'lancamentos', trecho: 'Quatro linhas da tabela de lançamentos somadas', estimativa: 0.97 },
+    { secao: 'Valores', chave: 'encargos_centavos', rotulo: 'Encargos', valor: 0, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Encargos 0,00', estimativa: 0.99 },
+    { secao: 'Valores', chave: 'pagamentos_centavos', rotulo: 'Pagamentos e créditos', valor: 0, tipo: 'centavos', origem: 'impresso', pagina: 1, regiao: 'totais', trecho: 'Pagamentos e créditos 0,00', estimativa: 0.99 },
+    { secao: 'Valores', chave: 'quantidade_lancamentos', rotulo: 'Lançamentos', valor: 4, tipo: 'inteiro', origem: 'calculado', pagina: 1, regiao: 'lancamentos', trecho: 'Tabela de lançamentos, 4 linhas', estimativa: 0.98 },
+    { secao: 'Código', chave: 'codigo_barras', rotulo: 'Código de barras', valor: '39193169700004512800000000000000000000000003', tipo: 'codigo', origem: 'impresso', pagina: 1, regiao: 'codigo', trecho: '39193.16970 00451.280000 00000.000000 3 00000000000000', estimativa: 0.96 },
+    { secao: 'Código', chave: 'valor_codigo_centavos', rotulo: 'Valor no código', valor: 451280, tipo: 'centavos', origem: 'codigo_barras', pagina: 1, regiao: 'codigo', trecho: 'Posições 10 a 19 do código: 0000451280', estimativa: 0.99 },
+    { secao: 'Código', chave: 'vencimento_codigo', rotulo: 'Vencimento no código', valor: '2027-01-20', tipo: 'data', origem: 'codigo_barras', pagina: 1, regiao: 'codigo', trecho: 'Fator 1697, base 22/02/2025', estimativa: 0.99 }
+  ],
+  itens: {
+    rotulo: 'Lançamentos',
+    linhas: [
+      { data: '2027-01-03', descricao: 'MERCADO MODELO', valor: 1140.50 },
+      { data: '2027-01-06', descricao: 'PEÇAS ALFA', valor: 2180.00 },
+      { data: '2027-01-09', descricao: 'HOTEL PADRÃO', valor: 890.00 },
+      { data: '2027-01-12', descricao: 'ESTACIONAMENTO CENTRAL', valor: 302.30 }
+    ]
+  },
+  naoVerificado: [
+    'Autenticidade da fatura e da emissora: o protótipo não consulta a emissora.',
+    'Saldo e limite reais: o limite impresso não foi conferido com o contrato.',
+    'Valor atualizado com juros e multa depois do vencimento.',
+    'As partes não são provadas pelo código de barras: ele carrega valor e vencimento.',
+    'Duplicidade fora da base do lote: o protótipo só compara com os documentos deste lote.'
+  ]
+});
+
+</script>
+<script>
+/* Juiz determinístico: só o que dá para conferir sem confiar na leitura. */
+
+const fmtBRL = (centavos) => (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtData = (iso) => { const p = iso.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; };
+const soDigitos = (s) => String(s).replace(/\D/g, '');
+
+/* ---- código de barras ---- */
+
+const BASE_FATOR = Date.UTC(2025, 1, 22); // fator reiniciado em 1000
+
+function dvBoleto43(d43) {
+  let peso = 2;
+  let soma = 0;
+  for (let i = d43.length - 1; i >= 0; i--) {
+    soma += Number(d43[i]) * peso;
+    peso = peso === 9 ? 2 : peso + 1;
+  }
+  const r = soma % 11;
+  const dv = 11 - r;
+  return dv === 0 || dv === 10 || dv === 11 ? 1 : dv;
+}
+
+function decodificarBoleto(codigo) {
+  const c = soDigitos(codigo);
+  if (c.length !== 44) return null;
+  const dvLido = Number(c[4]);
+  const dvCalc = dvBoleto43(c.slice(0, 4) + c.slice(5));
+  const fator = Number(c.slice(5, 9));
+  const valor = Number(c.slice(9, 19));
+  const data = new Date(BASE_FATOR + (fator - 1000) * 86400000);
+  const iso = data.toISOString().slice(0, 10);
+  return { dvLido, dvCalc, valor, vencimento: iso, tipo: 'cobranca' };
+}
+
+function dvMod10(digits) {
+  let peso = 2;
+  let soma = 0;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    const p = Number(digits[i]) * peso;
+    soma += p > 9 ? p - 9 : p;
+    peso = peso === 2 ? 1 : 2;
+  }
+  return (10 - (soma % 10)) % 10;
+}
+
+function decodificarArrecadacao(codigo) {
+  const c = soDigitos(codigo);
+  if (c.length !== 48) return null;
+  const dvLido = Number(c[3]);
+  const dvCalc = dvMod10(c.slice(0, 3) + c.slice(4));
+  const valor = Number(c.slice(4, 15));
+  return { dvLido, dvCalc, valor, vencimento: null, tipo: 'arrecadacao' };
+}
+
+/* ---- checagens ---- */
+
+function checagem(id, titulo, regra, status, determinante, esperado, encontrado, detalhe, motivoCodigo) {
+  return { id, titulo, regra, status, determinante, determinou: false, esperado, encontrado, detalhe, motivoCodigo: motivoCodigo || null };
+}
+
+function campo(doc, chave) { return doc.campos.find((c) => c.chave === chave); }
+
+const diasEntre = (de, ate) => Math.round((Date.parse(ate) - Date.parse(de)) / 86400000);
+const temValor = (c) => !!c && c.valor !== null && c.valor !== undefined && c.valor !== '';
+
+/* O que o schema de cada tipo exige, e a chave de comparação de duplicata. */
+const SCHEMAS = {
+  fatura_cartao: {
+    numero: 'numero_documento',
+    emitente: 'cnpj_emissora',
+    valor: 'valor_total_centavos',
+    obrigatorios: ['cnpj_emissora', 'numero_documento', 'titular', 'vencimento', 'valor_total_centavos', 'codigo_barras']
+  },
+  boleto: {
+    numero: 'identificador',
+    emitente: 'cnpj_beneficiario',
+    valor: 'valor_impresso_centavos',
+    obrigatorios: ['cnpj_beneficiario', 'identificador', 'vencimento', 'valor_impresso_centavos', 'codigo_barras']
+  }
+};
+
+function camposAusentes(doc) {
+  const schema = SCHEMAS[doc.tipo];
+  if (!schema) return [];
+  return schema.obrigatorios
+    .filter((k) => !temValor(campo(doc, k)))
+    .map((k) => { const c = campo(doc, k); return { chave: k, rotulo: c ? c.rotulo : k }; });
+}
+
+function checkObrigatorios(doc, faltando) {
+  const schema = SCHEMAS[doc.tipo];
+  return checagem('campos_obrigatorios', 'Campos que o schema exige',
+    'Cada campo exigido pelo schema do tipo é procurado no documento. Se algum não foi extraído, o documento não sai como aprovado.',
+    faltando.length ? 'reprovou' : 'passou', true,
+    schema.obrigatorios.length === 1 ? 'o campo do schema' : `os ${schema.obrigatorios.length} campos do schema`,
+    faltando.length ? faltando.map((f) => f.rotulo).join(', ') : 'nenhum ausente',
+    faltando.length
+      ? `Faltou ${faltando.length === 1 ? 'o campo' : 'os campos'} ${faltando.map((f) => f.rotulo).join(', ')}. Sem esse dado o documento não fecha e não pode ser lançado.`
+      : `${schema.obrigatorios.length === 1 ? 'O campo exigido foi encontrado' : `Os ${schema.obrigatorios.length} campos exigidos foram encontrados`} no documento.`,
+    'CAMPO_OBRIGATORIO_AUSENTE');
+}
+
+function chaveDuplicata(doc) {
+  const schema = SCHEMAS[doc.tipo];
+  if (!schema) return null;
+  const numero = campo(doc, schema.numero);
+  const emitente = campo(doc, schema.emitente);
+  const valor = campo(doc, schema.valor);
+  if (!temValor(numero) || !temValor(emitente) || !temValor(valor)) return null;
+  return `${soDigitos(emitente.valor)}|${soDigitos(numero.valor)}|${valor.valor}`;
+}
+
+function checkDuplicidade(doc, anteriores) {
+  const schema = SCHEMAS[doc.tipo];
+  const chave = chaveDuplicata(doc);
+  const regra = 'Mesmo CNPJ do emitente, mesmo número de documento e mesmo valor de um documento já processado neste lote.';
+  if (!chave) {
+    return checagem('duplicidade', 'Documento repetido no lote', regra,
+      'nao_aplicavel', true,
+      'chave de comparação montada',
+      `sem ${schema ? (campo(doc, schema.numero) ? campo(doc, schema.numero).rotulo.toLowerCase() : 'número do documento') : 'número do documento'}`,
+      'A chave é CNPJ do emitente mais número do documento mais valor. Sem o número, ela não fecha e a checagem não roda.',
+      null);
+  }
+  const igual = (anteriores || []).find((d) => chaveDuplicata(d) === chave);
+  if (!igual) {
+    return checagem('duplicidade', 'Documento repetido no lote', regra,
+      'passou', true, 'nenhum documento igual no lote', 'nenhum documento igual',
+      'CNPJ do emitente, número do documento e valor não repetem nenhum documento anterior do lote.',
+      'DUPLICADO');
+  }
+  const mesmoArquivo = igual.hashDocumento === doc.hashDocumento;
+  const c = checagem('duplicidade', 'Documento repetido no lote', regra,
+    'reprovou', true,
+    'nenhum documento igual no lote',
+    `${igual.documentoId} · ${igual.arquivo}`,
+    `Mesmo CNPJ do emitente, mesmo número de documento e mesmo valor do ${igual.documentoId}. ${mesmoArquivo ? 'O arquivo é o mesmo: o hash confere.' : 'O arquivo chegou com outro hash, mas os três dados batem.'}`,
+    'DUPLICADO');
+  c.igualA = igual.documentoId;
+  return c;
+}
+
+function checksFatura(doc, anteriores) {
+  const total = campo(doc, 'valor_total_centavos').valor;
+  const soma = campo(doc, 'soma_lancamentos_centavos').valor;
+  const encargos = campo(doc, 'encargos_centavos').valor;
+  const pagamentos = campo(doc, 'pagamentos_centavos').valor;
+  const somaConta = soma + encargos - pagamentos;
+  const codigo = decodificarBoleto(campo(doc, 'codigo_barras').valor);
+  const vencImpresso = campo(doc, 'vencimento').valor;
+  const fechamento = campo(doc, 'fechamento').valor;
+  const cnpjTitular = soDigitos(campo(doc, 'cnpj_titular').valor);
+  const noCadastro = CADASTRO.clientes[cnpjTitular];
+  return [
+    checkObrigatorios(doc, camposAusentes(doc)),
+    checagem('soma_fatura', 'Soma dos lançamentos, encargos e pagamentos contra o total',
+      'Lançamentos mais encargos, menos pagamentos e créditos, comparados ao total impresso.',
+      somaConta === total ? 'passou' : 'reprovou', true,
+      `R$ ${fmtBRL(total)}`, `R$ ${fmtBRL(somaConta)}`,
+      `R$ ${fmtBRL(soma)} em lançamentos, R$ ${fmtBRL(encargos)} em encargos, R$ ${fmtBRL(pagamentos)} em pagamentos.`,
+      'SOMA_DIVERGE'),
+    checagem('valor_codigo', 'Valor do código contra o valor impresso',
+      'O valor embutido nas posições 10 a 19 do código é comparado ao total impresso.',
+      codigo && codigo.valor === total ? 'passou' : 'reprovou', true,
+      `R$ ${fmtBRL(total)}`, codigo ? `R$ ${fmtBRL(codigo.valor)}` : 'código ilegível',
+      codigo && codigo.valor === total ? 'Os dois lados trazem o mesmo valor.' : 'Os dois lados discordam. O motor não escolhe um deles.',
+      'VALOR_CODIGO_DIVERGE'),
+    checagem('vencimento_codigo', 'Vencimento do código contra o vencimento impresso',
+      'O fator de vencimento do código é convertido em data e comparado ao impresso.',
+      codigo && codigo.vencimento === vencImpresso ? 'passou' : 'reprovou', true,
+      fmtData(vencImpresso), codigo && codigo.vencimento ? fmtData(codigo.vencimento) : 'sem vencimento no código',
+      'Fator convertido com a base de 22/02/2025.',
+      'VENCIMENTO_CODIGO_DIVERGE'),
+    checagem('dv_codigo', 'Dígito verificador do código',
+      'Dígito geral recalculado pelo módulo 11 sobre as 43 posições restantes.',
+      codigo && codigo.dvCalc === codigo.dvLido ? 'passou' : 'reprovou', true,
+      codigo ? String(codigo.dvCalc) : 'sem código', codigo ? String(codigo.dvLido) : 'sem código',
+      'O dígito confere com o código impresso.',
+      'DV_INVALIDO'),
+    checagem('titular_cadastro', 'Titular contra o cadastro do cliente',
+      'O CNPJ do titular é procurado no cadastro de clientes do BPO.',
+      noCadastro ? 'passou' : 'reprovou', true,
+      'CNPJ no cadastro', noCadastro ? `${noCadastro.nome} · ${campo(doc, 'cnpj_titular').valor}` : 'não encontrado',
+      noCadastro ? `Titular encontrado no cadastro. ${noCadastro.nota || ''}`.trim() : 'CNPJ não está no cadastro.',
+      'TITULAR_DIVERGE_CADASTRO'),
+    checagem('datas', 'Ordem das datas',
+      'Fechamento anterior ao vencimento.',
+      fechamento < vencImpresso ? 'passou' : 'reprovou', true,
+      'fechamento antes do vencimento', `${fmtData(fechamento)} e ${fmtData(vencImpresso)}`,
+      `Fechamento ${diasEntre(fechamento, vencImpresso)} dias antes do vencimento.`,
+      'DATA_INCOERENTE'),
+    checkDuplicidade(doc, anteriores)
+  ];
+}
+
+function checksBoleto(doc, anteriores) {
+  const codigo = decodificarArrecadacao(campo(doc, 'codigo_barras').valor);
+  const valorImpresso = campo(doc, 'valor_impresso_centavos').valor;
+  const vencimento = campo(doc, 'vencimento').valor;
+  const competencia = campo(doc, 'competencia').valor;
+  const cnpjBenef = soDigitos(campo(doc, 'cnpj_beneficiario').valor);
+  const noCadastro = CADASTRO.fornecedores[cnpjBenef];
+  const nomeImpresso = campo(doc, 'beneficiario').valor;
+  const razaoCadastro = noCadastro ? noCadastro.nome : null;
+  const nomeConfere = razaoCadastro && nomeImpresso.trim().toLowerCase() === razaoCadastro.trim().toLowerCase();
+  const cnpjPagador = soDigitos(campo(doc, 'cnpj_pagador').valor);
+  const pagadorNoCadastro = CADASTRO.clientes[cnpjPagador];
+  const compVenc = `${competencia}-01` <= vencimento;
+  return [
+    checkObrigatorios(doc, camposAusentes(doc)),
+    checagem('dv_codigo', 'Dígito verificador do código',
+      'Dígito da posição 4 recalculado pelo módulo 10 sobre as 47 posições restantes.',
+      codigo && codigo.dvCalc === codigo.dvLido ? 'passou' : 'reprovou', true,
+      codigo ? String(codigo.dvCalc) : 'sem código', codigo ? String(codigo.dvLido) : 'sem código',
+      'O dígito confere com o código impresso.',
+      'DV_INVALIDO'),
+    checagem('valor_codigo', 'Valor do código contra o valor impresso',
+      'O valor embutido nas posições 5 a 15 do código é comparado ao valor impresso.',
+      codigo && codigo.valor === valorImpresso ? 'passou' : 'reprovou', true,
+      `R$ ${fmtBRL(valorImpresso)}`, codigo ? `R$ ${fmtBRL(codigo.valor)}` : 'código ilegível',
+      'Os dois lados trazem o mesmo valor.',
+      'VALOR_CODIGO_DIVERGE'),
+    checagem('vencimento_codigo', 'Vencimento do código contra o vencimento impresso',
+      'Este layout de arrecadação não carrega vencimento no código.',
+      'nao_aplicavel', true,
+      'vencimento no código', 'não codificado neste layout',
+      'A checagem não pôde rodar. Entra como não aplicável, nunca como aprovada.',
+      null),
+    checagem('cnpj_beneficiario_cadastro', 'CNPJ do beneficiário contra o cadastro',
+      'O CNPJ impresso é comparado ao CNPJ do fornecedor no cadastro do BPO.',
+      noCadastro ? 'passou' : 'reprovou', true,
+      'CNPJ cadastrado', noCadastro ? `${noCadastro.nome} · ${campo(doc, 'cnpj_beneficiario').valor}` : 'não encontrado',
+      'CNPJ, raiz e filial conferem com o cadastro.',
+      'BENEFICIARIO_DIVERGE_CADASTRO'),
+    checagem('nome_beneficiario_cadastro', 'Nome do beneficiário contra o cadastro',
+      'O nome impresso é comparado à razão social do cadastro, com o CNPJ já confirmado.',
+      nomeConfere ? 'passou' : 'reprovou', false,
+      razaoCadastro || 'razão social no cadastro', nomeImpresso,
+      nomeConfere ? 'Nome igual à razão social.' : 'O nome impresso é o nome fantasia, diferente da razão social. O CNPJ confere.',
+      'NOME_BENEFICIARIO_DIVERGE'),
+    checagem('pagador_cadastro', 'Pagador contra o cadastro do cliente',
+      'O CNPJ do pagador é procurado no cadastro de clientes do BPO.',
+      pagadorNoCadastro ? 'passou' : 'reprovou', true,
+      'CNPJ no cadastro', pagadorNoCadastro ? pagadorNoCadastro.nome : 'não encontrado',
+      'Pagador confere com o cliente do cadastro.',
+      'PAGADOR_DIVERGE_CADASTRO'),
+    checagem('datas', 'Ordem das datas',
+      'Competência anterior ou igual ao vencimento.',
+      compVenc ? 'passou' : 'reprovou', true,
+      'competência até o vencimento', `${competencia} e ${fmtData(vencimento)}`,
+      'Competência de dezembro, vencimento em janeiro.',
+      'DATA_INCOERENTE'),
+    checkDuplicidade(doc, anteriores)
+  ];
+}
+
+function checksRelatorio() { return []; }
+
+const MOTORES = {
+  fatura_cartao: checksFatura,
+  boleto: checksBoleto,
+  relatorio_gerencial_fii: checksRelatorio
+};
+
+const PROXIMA_ACAO = {
+  lancar: { codigo: 'lancar', texto: 'Criar o lançamento a pagar, sem revisão humana.' },
+  lancar_apos_confirmacao: { codigo: 'lancar_apos_confirmacao', texto: 'Lançar depois de uma confirmação de quem opera a fila do comprador.' },
+  fila_comprador: { codigo: 'fila_comprador', texto: 'Não lançar. Abrir tarefa na fila do comprador para conferir o original ou pedir segunda via, e depois reprocessar.' },
+  ler_como_contexto: { codigo: 'ler_como_contexto', texto: 'Ler o relatório como contexto. Não é instrução de pagamento nem de lançamento.' }
+};
+
+const MOTIVOS = {
+  VALOR_CODIGO_DIVERGE: 'O valor do código não confere com o valor impresso.',
+  DV_INVALIDO: 'O dígito verificador do código não confere.',
+  VENCIMENTO_CODIGO_DIVERGE: 'O vencimento do código não confere com o impresso.',
+  SOMA_DIVERGE: 'A soma dos lançamentos não fecha com o total da fatura.',
+  TITULAR_DIVERGE_CADASTRO: 'O titular não corresponde ao cliente no cadastro.',
+  PAGADOR_DIVERGE_CADASTRO: 'O pagador não corresponde ao cliente no cadastro.',
+  BENEFICIARIO_DIVERGE_CADASTRO: 'O CNPJ do beneficiário não está no cadastro.',
+  NOME_BENEFICIARIO_DIVERGE: 'O nome do beneficiário diverge da razão social no cadastro.',
+  DATA_INCOERENTE: 'As datas do documento não fazem sentido entre si.',
+  DUPLICADO: 'O documento já foi processado neste lote.',
+  CAMPO_OBRIGATORIO_AUSENTE: 'Um campo obrigatório não foi encontrado no documento.'
+};
+
+function motivoDe(doc, decisiva) {
+  if (doc.veredito === 'aprovado') {
+    return 'Soma, código e cadastro fecham. O documento pode ser lançado sem revisão humana.';
+  }
+  if (doc.veredito === 'sem_checagem') {
+    return 'Nenhuma checagem aritmética foi executada. A saída serve para um agente ler, não para pagar.';
+  }
+  if (doc.veredito === 'aprovado_com_ressalva') {
+    if (decisiva && decisiva.id === 'nome_beneficiario_cadastro') {
+      return 'O valor do código confere com o impresso e o CNPJ do beneficiário está no cadastro. O nome impresso é o nome fantasia, diferente da razão social. Lançável com uma confirmação.';
+    }
+    return decisiva ? decisiva.detalhe : '';
+  }
+  if (decisiva && decisiva.id === 'duplicidade') {
+    return `Este documento já entrou no lote como ${decisiva.igualA}. Mesmo CNPJ do emitente, mesmo número de documento e mesmo valor. Não é lançado de novo.`;
+  }
+  if (decisiva && decisiva.id === 'campos_obrigatorios') {
+    const quais = doc.camposAusentes.map((f) => f.rotulo).join(', ');
+    return `Falta ${doc.camposAusentes.length === 1 ? 'o campo' : 'os campos'} ${quais}, que o schema exige. Sem esse dado o documento não pode ser lançado.`;
+  }
+  if (decisiva && decisiva.id === 'valor_codigo') {
+    const total = campo(doc, 'valor_total_centavos');
+    const noCodigo = campo(doc, 'valor_codigo_centavos');
+    if (temValor(total) && temValor(noCodigo)) {
+      return `O total impresso e o valor do código discordam em R$ ${fmtBRL(Math.abs(total.valor - noCodigo.valor))}. O motor não escolhe um dos valores e não lança.`;
+    }
+  }
+  return decisiva ? decisiva.detalhe : '';
+}
+
+function prepararDocumento(doc, anteriores) {
+  doc.geradoEm = new Date().toISOString();
+  doc.camposAusentes = camposAusentes(doc);
+  doc.checagens = MOTORES[doc.tipo](doc, anteriores || []);
+  const determinantes = doc.checagens.filter((c) => c.determinante && c.status === 'reprovou');
+  const outras = doc.checagens.filter((c) => !c.determinante && c.status === 'reprovou');
+  if (!doc.checagens.length) {
+    doc.veredito = 'sem_checagem';
+  } else if (determinantes.length) {
+    doc.veredito = 'excecao';
+  } else if (outras.length) {
+    doc.veredito = 'aprovado_com_ressalva';
+  } else {
+    doc.veredito = 'aprovado';
+  }
+  const decisiva = determinantes[0] || outras[0] || null;
+  if (decisiva) decisiva.determinou = true;
+  doc.checagemDecisiva = decisiva;
+  doc.excecoes = determinantes.map((c) => ({ codigo: c.motivoCodigo, texto: MOTIVOS[c.motivoCodigo] || c.detalhe }));
+  doc.ressalvas = outras.map((c) => ({ codigo: c.motivoCodigo, texto: MOTIVOS[c.motivoCodigo] || c.detalhe }));
+
+  if (doc.veredito === 'aprovado') {
+    doc.proximaAcao = PROXIMA_ACAO.lancar;
+    doc.requerDecisaoHumana = false;
+    doc.valorLancavelCentavos = doc.valorTotalCentavos;
+  } else if (doc.veredito === 'aprovado_com_ressalva') {
+    doc.proximaAcao = PROXIMA_ACAO.lancar_apos_confirmacao;
+    doc.requerDecisaoHumana = true;
+    doc.valorLancavelCentavos = doc.valorTotalCentavos;
+  } else if (doc.veredito === 'excecao') {
+    doc.proximaAcao = PROXIMA_ACAO.fila_comprador;
+    doc.requerDecisaoHumana = true;
+    doc.valorLancavelCentavos = null;
+  } else {
+    doc.proximaAcao = PROXIMA_ACAO.ler_como_contexto;
+    doc.requerDecisaoHumana = false;
+    doc.valorLancavelCentavos = null;
+  }
+  doc.motivo = motivoDe(doc, decisiva);
+  return doc;
+}
+
+/* Processa na ordem do lote: cada documento compara com os anteriores. */
+const DOCS_PREPARADOS = [];
+DOCS.forEach((d) => { DOCS_PREPARADOS.push(prepararDocumento(d, DOCS_PREPARADOS.slice())); });
+
+</script>
+<script>
+/* Marcação das seis telas. Sem estado aqui. */
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const brl = (centavos) => (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dataBR = (iso) => { const p = iso.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; };
+
+const ROTULO = {
+  aprovado: 'Aprovado',
+  aprovado_com_ressalva: 'Aprovado com ressalva',
+  excecao: 'Exceção',
+  sem_checagem: 'Sem checagem'
+};
+const CLASSE = { aprovado: 'ok', aprovado_com_ressalva: 'warn', excecao: 'bad', sem_checagem: 'neutro' };
+const ROTULO_STATUS = { passou: 'passou', reprovou: 'reprovou', nao_aplicavel: 'não aplicável' };
+
+function valorCampo(c) {
+  if (c.valor === null || c.valor === undefined || c.valor === '') return 'não encontrado no documento';
+  switch (c.tipo) {
+    case 'centavos': return `R$ ${brl(c.valor)}`;
+    case 'data': return dataBR(c.valor);
+    case 'competencia': { const [a, m] = c.valor.split('-'); return `${m}/${a}`; }
+    case 'percentual': return `${c.valor.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}%`;
+    case 'codigo': return String(c.valor).replace(/(.{4})/g, '$1 ').trim();
+    case 'inteiro': return String(c.valor).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    default: return String(c.valor);
+  }
+}
+
+function pl(n, singular, plural) { return `${n} ${n === 1 ? singular : plural}`; }
+
+function selo(v) {
+  return `<span class="verdict ${CLASSE[v]}"><span class="dot"></span>${ROTULO[v]}</span>`;
+}
+
+/* ---------- código de barras desenhado a partir dos dígitos ---------- */
+
+function barras(codigo) {
+  const d = String(codigo).replace(/\D/g, '').split('');
+  return `<div class="barcode" aria-hidden="true">${d.map((x) => `<i style="width:${1 + (Number(x) % 3)}px"></i>`).join('')}</div>`;
+}
+
+/* ---------- documentos sintéticos ---------- */
+
+function previewFatura(doc) {
+  const p = doc.preview;
+  return `
+  <div data-region="emissora" class="bloco">
+    <div class="row" style="align-items:flex-start">
+      <div>
+        <h4 style="font-size:13px;letter-spacing:.04em">${esc(p.emissora)}</h4>
+        <div class="muted" style="font-size:8px">${esc(p.emissoraLinha)}</div>
+        <div class="muted" style="font-size:8px">CNPJ 33.444.555/0001-81</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:10px;font-weight:600">${esc(p.titulo)}</div>
+        <div class="muted" style="font-size:8px">Competência ${esc(p.competencia)}</div>
+        <div class="muted" style="font-size:8px">Documento ${p.documento ? esc(p.documento) : '<span class="ilegivel">faixa ilegível</span>'}</div>
+      </div>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="row" style="gap:18px">
+    <div style="flex:1" data-region="titular">
+      <div class="cap">Titular</div>
+      <div style="font-size:9px;font-weight:600">${esc(p.titular.nome)}</div>
+      <div class="muted" style="font-size:8px">CNPJ ${esc(p.titular.cnpj)}</div>
+      <div class="muted" style="font-size:8px">${esc(p.titular.endereco)}</div>
+    </div>
+    <div style="width:150px" data-region="cartao">
+      <div class="cap">Cartão</div>
+      <div style="font-size:9px">final ${esc(p.cartao.final)} · ${esc(p.cartao.bandeira)}</div>
+      <div class="muted" style="font-size:8px">Fechamento ${esc(p.cartao.fechamento)}</div>
+      <div class="muted" style="font-size:8px">Vencimento ${esc(p.cartao.vencimento)}</div>
+      <div class="muted" style="font-size:8px">Limite R$ ${esc(p.cartao.limite)}</div>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="cap">Lançamentos</div>
+  <table data-region="lancamentos">
+    <thead><tr><th style="width:44px">Data</th><th>Estabelecimento</th><th class="n" style="width:74px">Valor</th></tr></thead>
+    <tbody>${p.lancamentos.map((l) => `<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="n">${esc(l[2])}</td></tr>`).join('')}</tbody>
+  </table>
+  <div class="hr"></div>
+  <div style="margin-left:auto;width:62%" data-region="totais">
+    ${p.totais.map((t, i) => `<div class="row" style="font-size:9px;padding:2px 0;${i === 3 ? 'border-top:1px solid #cfcfcf;margin-top:3px;padding-top:4px;font-weight:600' : ''}"><span>${esc(t[0])}</span><span class="tot">${esc(t[1])}</span></div>`).join('')}
+  </div>
+  <div class="hr"></div>
+  <div data-region="codigo">
+    <div class="cap">Código de barras</div>
+    ${barras(p.codigo)}
+    <div class="chave">${esc(p.codigo.replace(/(.{4})/g, '$1 ').trim())}</div>
+  </div>
+  <div class="hr"></div>
+  <div class="muted" style="font-size:7.5px">${esc(p.rodape)}</div>`;
+}
+
+function previewBoleto(doc) {
+  const p = doc.preview;
+  return `
+  <div class="row" style="align-items:flex-start">
+    <div>
+      <h4 style="font-size:12px;letter-spacing:.04em">${esc(p.banco)}</h4>
+      <div class="muted" style="font-size:8px">${esc(p.titulo)}</div>
+    </div>
+    <div class="stamp">Sintético</div>
+  </div>
+  <div class="hr"></div>
+  <div class="row" style="gap:14px">
+    <div class="box" style="flex:1.2" data-region="beneficiario">
+      <div class="cap">Beneficiário</div>
+      <div style="font-size:9px;font-weight:600">${esc(p.beneficiario.nome)}</div>
+      <div class="muted" style="font-size:8px">CNPJ ${esc(p.beneficiario.cnpj)}</div>
+    </div>
+    <div class="box" style="flex:1" data-region="pagador">
+      <div class="cap">Pagador</div>
+      <div style="font-size:9px;font-weight:600">${esc(p.pagador.nome)}</div>
+      <div class="muted" style="font-size:8px">CNPJ ${esc(p.pagador.cnpj)}</div>
+    </div>
+  </div>
+  <div class="row" style="gap:14px;margin-top:8px">
+    <div class="box" style="flex:1" data-region="valor">
+      <div class="cap">Valor do documento</div>
+      <div style="font-size:13px;font-weight:600" class="tot">R$ ${esc(p.valor)}</div>
+      <div class="muted" style="font-size:8px">Vencimento ${esc(p.vencimento)}</div>
+    </div>
+    <div class="box" style="flex:1" data-region="competencia">
+      <div class="cap">Competência</div>
+      <div style="font-size:9px">${esc(p.competencia)}</div>
+      <div class="muted" style="font-size:8px">${esc(p.unidade)}</div>
+      <div class="muted" style="font-size:8px">Documento ${esc(p.documento)}</div>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div data-region="instrucoes">
+    <div class="cap">Instruções</div>
+    <div class="muted" style="font-size:8px;line-height:1.5">${esc(p.instrucoes)}</div>
+  </div>
+  <div class="hr"></div>
+  <div data-region="codigo">
+    <div class="cap">Código de arrecadação</div>
+    ${barras(p.codigo)}
+    <div class="chave">${esc(p.codigo.replace(/(.{4})/g, '$1 ').trim())}</div>
+  </div>
+  <div class="hr"></div>
+  <div class="muted" style="font-size:7.5px">${esc(p.rodape)}</div>`;
+}
+
+function previewRelatorio(doc) {
+  const p = doc.preview;
+  return `
+  <div data-region="identificacao">
+    <div class="row" style="align-items:flex-start">
+      <div>
+        <h4 style="font-size:12px;letter-spacing:.04em">${esc(p.fundo)}</h4>
+        <div class="muted" style="font-size:8px">${esc(p.gestora)} · CNPJ ${esc(p.cnpj)}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:10px;font-weight:600">${esc(p.titulo)}</div>
+        <div class="muted" style="font-size:8px">${esc(p.competencia)}</div>
+      </div>
+    </div>
+  </div>
+  ${p.secoes.map((s, i) => `
+    <div class="hr"></div>
+    <div data-region="${['indicadores', 'carteira', 'comentario'][i]}">
+      <div class="cap">${esc(s[0])}</div>
+      ${s[1].map((l) => `<div class="row" style="font-size:8.5px;padding:1px 0"><span class="muted">${esc(l[0])}</span><span>${esc(l[1])}</span></div>`).join('')}
+    </div>`).join('')}
+  <div class="hr"></div>
+  <div class="muted" style="font-size:7.5px">${esc(p.rodape)}</div>`;
+}
+
+function previewDoc(doc) {
+  const inner = doc.preview.kind === 'fatura' ? previewFatura(doc) : doc.preview.kind === 'boleto' ? previewBoleto(doc) : previewRelatorio(doc);
+  return `<div class="doc-frame"><span class="page-label">${esc(doc.arquivo)}</span>${inner}</div>`;
+}
+
+/* ---------- 01 · lote ---------- */
+
+function telaLote(processados, contagem) {
+  const linhas = DOCS_PREPARADOS.map((doc) => {
+    const feito = processados.has(doc.id);
+    return `<tr class="${doc.casoDiferente ? 'linha-diferente' : ''}" data-row="${doc.id}">
+      <td>
+        <div class="celula-tipo">${esc(doc.tipoLabel)}${doc.casoDiferente ? '<span class="badge-diferente">caso diferente</span>' : ''}</div>
+        <div class="celula-sub">${esc(doc.arquivo)}${feito && doc.checagens.some((c) => c.id === 'duplicidade' && c.status === 'reprovou') ? ' · repetido no lote' : ''}</div>
+      </td>
+      <td>${esc(doc.cliente)}</td>
+      <td class="num">${doc.valorTotalCentavos === null ? '<span class="na">não se aplica</span>' : 'R$ ' + brl(doc.valorTotalCentavos)}</td>
+      <td class="num">${doc.vencimento ? dataBR(doc.vencimento) : '<span class="na">não se aplica</span>'}</td>
+      <td>${feito ? selo(doc.veredito) : '<span class="na">na fila</span>'}</td>
+      <td style="text-align:right"><button class="btn ghost small" data-abrir="${doc.id}">${feito ? 'Abrir' : 'Processar'}</button></td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="entry-head">
+    <div>
+      <div class="label">01 · Lote · 17/12/2026</div>
+      <h1 class="screen-title">${DOCS_PREPARADOS.length} ${DOCS_PREPARADOS.length === 1 ? 'documento' : 'documentos'} na entrada do lote.</h1>
+      <p class="lede">O motor classifica, extrai e confere o que dá para conferir sem confiar na leitura. O que não fecha sai com motivo escrito. O lote é sintético e nada aqui é pagável.</p>
+    </div>
+    <div class="entry-side">
+      ${DOCS_PREPARADOS.filter((d) => d.checagens.length).length} com juiz aritmético<br>
+      ${DOCS_PREPARADOS.filter((d) => !d.checagens.length).length} só de leitura<br>
+      saída em JSON e markdown
+    </div>
+  </div>
+
+  <div class="lote-bar">
+    <div class="contadores">
+      <span><b>${contagem.processados}</b> de ${DOCS_PREPARADOS.length} ${DOCS_PREPARADOS.length === 1 ? 'processado' : 'processados'}</span>
+      <span><b>${contagem.aprovado}</b> ${contagem.aprovado === 1 ? 'aprovado' : 'aprovados'}</span>
+      <span><b>${contagem.aprovado_com_ressalva}</b> com ressalva</span>
+      <span><b>${contagem.excecao}</b> ${contagem.excecao === 1 ? 'exceção' : 'exceções'}</span>
+      <span><b>${contagem.sem_checagem}</b> sem checagem</span>
+    </div>
+    <button class="btn" id="processarLote" ${contagem.processados === DOCS_PREPARADOS.length ? 'disabled' : ''}>${contagem.processados === DOCS_PREPARADOS.length ? 'Lote processado' : 'Processar o lote'}</button>
+  </div>
+
+  <table class="tbl lote">
+    <thead><tr><th>Documento</th><th>Cliente</th><th class="num">Valor</th><th class="num">Vencimento</th><th>Status</th><th></th></tr></thead>
+    <tbody>${linhas}</tbody>
+  </table>
+
+  <p class="nota">O relatório de fundo imobiliário é o caso diferente: ele não tem juiz aritmético, a saída é leitura para um agente e o veredito é <span class="mono">sem checagem</span>. Os outros ${DOCS_PREPARADOS.filter((d) => d.checagens.length).length} passam por checagem de campos, de código de barras, de cadastro e de repetição no lote.</p>`;
+}
+
+/* ---------- 02 · documento ---------- */
+
+function listaCampos(doc) {
+  let secao = null;
+  return doc.campos.map((c, i) => {
+    let cab = '';
+    if (c.secao !== secao) {
+      secao = c.secao;
+      cab = `<div class="fsec">${esc(secao)}</div>`;
+    }
+    return `${cab}<div class="campo" data-campo="${i}" data-regiao="${c.regiao}" tabindex="0">
+      <div class="campo-nome">${esc(c.rotulo)}</div>
+      <div class="campo-valor${c.valor === null ? ' ausente' : ''}">${esc(valorCampo(c))}</div>
+      <div class="campo-meta"><span class="origem ${c.origem}">${esc(c.origem.replace('_', ' '))}</span><span>pág. ${c.pagina}</span><span>${c.estimativa.toFixed(2).replace('.', ',')}</span></div>
+      <div class="campo-trecho">${esc(c.trecho)}</div>
+    </div>`;
+  }).join('');
+}
+
+function telaDocumento(doc) {
+  return `
+  <div class="res-head">
+    <div>
+      <div class="label">02 · Documento · lote 17/12</div>
+      <div style="margin-top:12px">${selo(doc.veredito)}</div>
+      <h2 class="res-title">${esc(doc.tipoLabel)}</h2>
+      <div class="res-issuer"><span>${esc(doc.cliente)}</span>${doc.valorTotalCentavos !== null ? `<span class="mono">R$ ${brl(doc.valorTotalCentavos)}</span>` : '<span class="mono">sem valor a pagar</span>'}</div>
+      <p class="motivo">${esc(doc.motivo)}</p>
+      <div class="actions">
+        <button class="btn" data-ir="checagens">Checagens (${doc.checagens.length})</button>
+        <button class="btn ghost" data-ir="saida">Saída para o agente</button>
+        <button class="btn ghost" data-ver-doc>Ampliar documento</button>
+        <button class="btn ghost" data-reprocessar>Reprocessar</button>
+      </div>
+      <div class="lote-nav">
+        <span class="label">Outros documentos do lote</span>
+        ${DOCS_PREPARADOS.map((d) => `<button data-trocar="${d.id}" class="${d.id === doc.id ? 'atual' : ''}">${d.codigo} · ${esc(d.tipoCurto)}</button>`).join('')}
+      </div>
+    </div>
+    <dl class="res-facts">
+      <div class="fact"><dt>Documento</dt><dd>${esc(doc.documentoId)} · ${doc.paginas} ${doc.paginas === 1 ? 'página' : 'páginas'}</dd></div>
+      <div class="fact"><dt>Tipo</dt><dd><span class="mono">${esc(doc.tipo)}</span></dd></div>
+      <div class="fact"><dt>Próxima ação</dt><dd><span class="mono">${esc(doc.proximaAcao.codigo)}</span></dd></div>
+      <div class="fact"><dt>Decisão humana</dt><dd>${doc.requerDecisaoHumana ? 'sim' : 'não'}</dd></div>
+      <div class="fact"><dt>Chave de idempotência</dt><dd class="mono">${esc(doc.chaveIdempotencia)}</dd></div>
+    </dl>
+  </div>
+  <div class="split doc-split">
+    <div class="doc-wrap">${previewDoc(doc)}</div>
+    <div class="campos-lado">
+      <div class="campos-head">
+        <span class="label">Campos extraídos</span>
+        <span class="label">${doc.campos.length}</span>
+      </div>
+      ${listaCampos(doc)}
+      <p class="nota-mini">A coluna de estimativa é a leitura do motor, não é probabilidade de acerto. Cada campo traz a origem e o trecho de onde saiu.</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- 03 · checagens ---------- */
+
+function telaChecagens(doc) {
+  const lista = doc.checagens.length
+    ? doc.checagens.map((c) => `
+      <div class="check ${c.determinou ? 'decisiva' : ''}">
+        <span class="mark ${c.status}"></span>
+        <div>
+          <div class="check-title">${esc(c.titulo)}
+            <span class="sev ${c.determinante ? '' : 'ressalva'}">${c.determinante ? 'determinante' : 'não determinante'}</span>
+            ${c.determinou ? '<span class="sev decisiva-tag">determinou o veredito</span>' : ''}
+          </div>
+          <div class="check-regra">${esc(c.regra)}</div>
+          <div class="check-detalhe">${esc(c.detalhe)}</div>
+          ${c.motivoCodigo && c.status === 'reprovou' ? `<div class="motivo-code">${esc(c.motivoCodigo)}</div>` : ''}
+        </div>
+        <div class="check-fig">
+          <span>esperado</span> ${esc(c.esperado)}<br>
+          <span>encontrado</span> ${esc(c.encontrado)}<br>
+          <span>${ROTULO_STATUS[c.status]}</span>
+        </div>
+      </div>`).join('')
+    : `<div class="vazio-checagem">
+        <p>Checagens executadas: <span class="mono">0</span>. O veredito fica registrado como <span class="mono">sem checagem</span>.</p>
+      </div>`;
+
+  return `
+  <div class="entry-head">
+    <div>
+      <div class="label">03 · Checagens · ${esc(doc.tipoLabel)} · ${esc(doc.cliente)}</div>
+      <h1 class="screen-title">${doc.checagens.length ? 'O que o próprio documento permite conferir.' : 'Este tipo não tem juiz aritmético.'}</h1>
+      <p class="lede">${doc.checagens.length
+        ? 'Cada linha compara dois lados sem confiar na leitura. A checagem marcada como determinante foi a que decidiu o veredito. Checagem que não pôde rodar aparece como não aplicável, nunca como aprovada.'
+        : 'Nenhum número deste relatório é conferido por soma. A saída existe para um agente ler o conteúdo, não para pagar ou lançar.'}</p>
+    </div>
+    <div class="entry-side">${selo(doc.veredito)}</div>
+  </div>
+  <div class="checks">${lista}</div>
+  <div class="nao-afirma">
+    <div class="label">O que esta tela não afirma</div>
+    <ul>${doc.naoVerificado.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+  </div>
+  <div class="acoes-fim">
+    <button class="btn ghost" data-ir="documento">Voltar ao documento</button>
+    <button class="btn ghost" data-ir="saida">Saída para o agente</button>
+    ${doc.veredito === 'excecao' || doc.veredito === 'aprovado_com_ressalva' ? '<button class="btn" data-ir="fila">Abrir a fila</button>' : ''}
+  </div>`;
+}
+
+/* ---------- 04 · fila ---------- */
+
+function telaFila(pendentes, resolvidas) {
+  const linhas = pendentes.map((item) => {
+    const d = item.doc;
+    return `<tr>
+      <td>
+        <div class="celula-tipo">${esc(d.tipoLabel)}</div>
+        <div class="celula-sub">${esc(d.documentoId)} · ${esc(d.cliente)}</div>
+      </td>
+      <td>
+        <div class="motivo-code">${esc(item.codigo)}</div>
+        <div class="motivo-texto">${esc(item.texto)}</div>
+      </td>
+      <td class="num">${d.valorLancavelCentavos === null ? '<span class="na">não lançável</span>' : 'R$ ' + brl(d.valorLancavelCentavos)}</td>
+      <td>
+        <div class="acao-sugerida">${esc(d.proximaAcao.texto)}</div>
+        <div class="botoes-fila">
+          ${d.veredito === 'aprovado_com_ressalva' ? `<button class="btn small" data-resolver="confirmar" data-doc="${d.id}">Confirmar ressalva</button>` : ''}
+          <button class="btn ghost small" data-resolver="segunda_via" data-doc="${d.id}">Pedir segunda via</button>
+          <button class="btn ghost small" data-resolver="reprocessar" data-doc="${d.id}">Reprocessar</button>
+          <button class="btn link" data-abrir-fila="${d.id}">Ver documento</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="queue-head">
+    <div>
+      <div class="label">04 · Fila do comprador</div>
+      <h1 class="screen-title">O que precisa de gente, com o motivo escrito.</h1>
+      <p class="lede">Só entra aqui o documento com ressalva ou exceção. A fila é do comprador: o motor não confirma, não pede segunda via e não decide por ela.</p>
+    </div>
+    <div class="entry-side">${pendentes.length} ${pendentes.length === 1 ? 'documento aberto' : 'documentos abertos'}<br>${pl(resolvidas.length, 'resolvido', 'resolvidos')} nesta sessão</div>
+  </div>
+  ${pendentes.length ? `<table class="tbl fila">
+      <thead><tr><th>Documento</th><th>Motivo</th><th class="num">Valor lançável</th><th>Ação</th></tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>` : `<div class="empty"><p>A fila está vazia. Nenhum documento processado nesta sessão ficou com ressalva ou exceção.</p><button class="btn ghost small" data-ir="lote">Voltar ao lote</button></div>`}
+  ${resolvidas.length ? `<div class="label" style="margin-top:34px">Resolvidas nesta sessão</div>
+    <table class="tbl" style="margin-top:8px"><tbody>
+      ${resolvidas.map((r) => `<tr><td>${esc(r.documento)}</td><td>${esc(r.acao)}</td><td class="num">${esc(r.quando)}</td></tr>`).join('')}
+    </tbody></table>` : ''}`;
+}
+
+/* ---------- 05 · saída ---------- */
+
+function telaSaida(doc) {
+  const frase = {
+    lancar: 'Um agente cria o lançamento a pagar com o valor e o vencimento abaixo, sem pedir revisão.',
+    lancar_apos_confirmacao: 'Um agente cria o lançamento depois que alguém da fila confirmar a ressalva. A ressalva fica no registro.',
+    fila_comprador: 'Um agente não lança. Ele abre uma tarefa na fila do comprador com o motivo e espera a segunda via ou a conferência.',
+    ler_como_contexto: 'Um agente lê o relatório para responder perguntas. Nada aqui é instrução de pagamento.'
+  }[doc.proximaAcao.codigo];
+
+  return `
+  <div class="entry-head">
+    <div>
+      <div class="label">05 · Saída para o agente · ${esc(doc.documentoId)}</div>
+      <h1 class="screen-title">O que sai daqui, pronto para ser consumido.</h1>
+      <p class="lede">${doc.tipo === 'relatorio_gerencial_fii'
+        ? 'O JSON traz o veredito, os campos com proveniência e o markdown do relatório. Nada aqui é instrução de pagamento, e o documento original não sai.'
+        : 'O JSON traz o veredito, o valor lançável, o vencimento, os dois lados de cada checagem, os motivos em código e a chave de idempotência. O documento original não sai.'}</p>
+    </div>
+    <div class="entry-side">${selo(doc.veredito)}</div>
+  </div>
+  <div class="saida-split">
+    <div class="saida-json">
+      <div class="saida-json-head">
+        <span class="label">JSON</span>
+        <span class="mono" style="font-size:10.5px;color:var(--muted)">documento.extraido/v1.0.0</span>
+      </div>
+      <pre class="export" id="saidaPre">${esc(exportJSON(doc))}</pre>
+      <div class="saida-json-foot">
+        <button class="btn small" id="copiarSaida">Copiar JSON</button>
+        <button class="btn ghost small" data-export="json">Baixar JSON</button>
+        <button class="btn ghost small" data-export="md">Baixar markdown</button>
+      </div>
+    </div>
+    <div class="saida-lado">
+      <div class="label">O que um agente faz com isso</div>
+      <p class="saida-frase">${esc(frase)}</p>
+      <dl class="res-facts saida-fatos">
+        <div class="fact"><dt>Veredito</dt><dd>${esc(doc.veredito)}</dd></div>
+        <div class="fact"><dt>Decisão humana</dt><dd>${doc.requerDecisaoHumana ? 'sim' : 'não'}</dd></div>
+        <div class="fact"><dt>Valor lançável</dt><dd class="mono">${doc.valorLancavelCentavos === null ? 'null' : 'R$ ' + brl(doc.valorLancavelCentavos) + ' (' + doc.valorLancavelCentavos + ' centavos)'}</dd></div>
+        <div class="fact"><dt>Vencimento</dt><dd class="mono">${doc.vencimento || 'null'}</dd></div>
+        <div class="fact"><dt>Próxima ação</dt><dd class="mono">${esc(doc.proximaAcao.codigo)}</dd></div>
+        <div class="fact"><dt>Idempotência</dt><dd class="mono">${esc(doc.chaveIdempotencia)}</dd></div>
+        <div class="fact"><dt>Motivos</dt><dd>${doc.excecoes.concat(doc.ressalvas).map((m) => m.codigo).join(', ') || 'nenhum'}</dd></div>
+      </dl>
+      ${doc.tipo === 'relatorio_gerencial_fii' ? `<div class="bloco-md"><div class="label">Markdown gerado</div><pre class="md-pre">${esc(doc.markdown)}</pre></div>` : ''}
+      <div class="acoes-fim">
+        <button class="btn ghost" data-ir="documento">Voltar ao documento</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 06 · trilha e resumo ---------- */
+
+function telaTrilha(eventos, contagem) {
+  return `
+  <div class="entry-head">
+    <div>
+      <div class="label">06 · Trilha e resumo do lote</div>
+      <h1 class="screen-title">Quem fez o quê, e quando.</h1>
+      <p class="lede">O motor e o operador da fila aparecem na mesma linha do tempo. O protótipo não mede acurácia, custo nem taxa de exceção, e esta tela não sugere que mede.</p>
+    </div>
+    <div class="entry-side">schema 1.0.0<br>motor mock 0.1.0<br>17/12/2026</div>
+  </div>
+  <div class="resumo">
+    <div class="resumo-item"><span class="label">Processados</span><b>${contagem.processados} de ${DOCS_PREPARADOS.length}</b></div>
+    <div class="resumo-item"><span class="label">Aprovados</span><b>${contagem.aprovado}</b></div>
+    <div class="resumo-item"><span class="label">Com ressalva</span><b>${contagem.aprovado_com_ressalva}</b></div>
+    <div class="resumo-item"><span class="label">Exceções</span><b>${contagem.excecao}</b></div>
+    <div class="resumo-item"><span class="label">Sem checagem</span><b>${contagem.sem_checagem}</b></div>
+  </div>
+  ${eventos.length ? `<ul class="eventos">${eventos.map((e) => `
+    <li><span class="t mono">${esc(e.hora)}</span><span class="quem ${e.quem}">${esc(e.quem)}</span><span>${esc(e.texto)}</span></li>`).join('')}
+  </ul>` : `<div class="empty"><p>Nada processado nesta sessão. Volte ao lote e processe os documentos.</p><button class="btn ghost small" data-ir="lote">Ir para o lote</button></div>`}
+  <div class="nao-afirma">
+    <div class="label">Fora da saída</div>
+    <ul>
+      <li>O documento original não sai no JSON.</li>
+      <li>Nenhum campo entra sem proveniência.</li>
+      <li>Nenhuma métrica de acurácia, custo ou taxa de exceção é calculada ou sugerida.</li>
+    </ul>
+  </div>`;
+}
+
+/* Estado, navegação, execução, export e ações da fila. */
+
+const state = { tela: 'lote', doc: null, processados: new Set(), eventos: [], resolvidas: [], rodando: null };
+const $ = (sel, raiz = document) => raiz.querySelector(sel);
+const $$ = (sel, raiz = document) => Array.from(raiz.querySelectorAll(sel));
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function hora() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function registrar(quem, texto) {
+  state.eventos.unshift({ hora: hora(), quem, texto });
+}
+
+function contagem() {
+  const c = { processados: 0, aprovado: 0, aprovado_com_ressalva: 0, excecao: 0, sem_checagem: 0 };
+  DOCS_PREPARADOS.forEach((d) => {
+    if (state.processados.has(d.id)) { c.processados++; c[d.veredito]++; }
+  });
+  return c;
+}
+
+function pendentesFila() {
+  return DOCS_PREPARADOS
+    .filter((d) => state.processados.has(d.id))
+    .filter((d) => d.veredito === 'excecao' || d.veredito === 'aprovado_com_ressalva')
+    .filter((d) => !state.resolvidas.some((r) => r.docId === d.id))
+    .map((d) => {
+      const motivo = d.veredito === 'excecao' ? d.excecoes[0] : d.ressalvas[0];
+      return { doc: d, codigo: motivo.codigo, texto: d.motivo || motivo.texto };
+    });
+}
+
+/* ---------- navegação ---------- */
+
+const TELAS = ['lote', 'execucao', 'documento', 'checagens', 'fila', 'saida', 'trilha'];
+
+function ir(nome) {
+  state.tela = nome;
+  const secs = {
+    lote: $('#screen-lote'),
+    execucao: $('#screen-execucao'),
+    documento: $('#screen-documento'),
+    checagens: $('#screen-checagens'),
+    fila: $('#screen-fila'),
+    saida: $('#screen-saida'),
+    trilha: $('#screen-trilha')
+  };
+  TELAS.forEach((t) => { if (secs[t]) secs[t].hidden = t !== nome; });
+
+  if (nome === 'lote') { secs.lote.innerHTML = telaLote(state.processados, contagem()); ligarLote(); }
+  if (nome === 'documento' && state.doc) { secs.documento.innerHTML = telaDocumento(state.doc); ligarDocumento(); }
+  if (nome === 'checagens' && state.doc) { secs.checagens.innerHTML = telaChecagens(state.doc); ligarChecagens(); }
+  if (nome === 'fila') { secs.fila.innerHTML = telaFila(pendentesFila(), state.resolvidas); ligarFila(); }
+  if (nome === 'saida' && state.doc) { secs.saida.innerHTML = telaSaida(state.doc); ligarSaida(); }
+  if (nome === 'trilha') { secs.trilha.innerHTML = telaTrilha(state.eventos, contagem()); ligarGenerico('#screen-trilha'); }
+
+  $$('.nav-link').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === nome || (nome !== 'fila' && nome !== 'trilha' && b.dataset.nav === 'lote')));
+  atualizarContador();
+  window.scrollTo(0, 0);
+}
+
+function atualizarContador() {
+  $('#navFilaCount').textContent = String(pendentesFila().length);
+}
+
+/* ---------- execução ---------- */
+
+function etapasDe(doc) {
+  const camposPreview = doc.campos.slice(0, 5);
+  const checagens = doc.checagens.length
+    ? doc.checagens.map((c) => [c.id, `${ROTULO_STATUS[c.status]} · esperado ${c.esperado} · encontrado ${c.encontrado}`])
+    : [['checagens', 'nenhuma checagem aritmética para este tipo de documento']];
+  return [
+    { titulo: 'Leitura do arquivo', linhas: [
+      ['arquivo', doc.arquivo],
+      ['páginas', `${doc.paginas} ${doc.paginas === 1 ? 'página' : 'páginas'}, texto nativo, sem OCR`],
+      ['estrutura', `${pl(doc.campos.length, 'campo', 'campos')} e ${pl(doc.itens.linhas.length, 'linha', 'linhas')} de ${doc.itens.rotulo.toLowerCase()}`]
+    ] },
+    { titulo: 'Classificação', linhas: [
+      ['tipo', doc.tipo],
+      ['sinais', 'cabeçalho, blocos de identificação e de totais'],
+      ['caso', doc.casoDiferente ? 'tipo sem juiz aritmético' : 'tipo com juiz aritmético']
+    ] },
+    { titulo: 'Extração com proveniência', linhas: camposPreview.map((c) => [c.chave, valorCampo(c)])
+      .concat([['mais', `${pl(doc.campos.length - camposPreview.length, 'campo', 'campos')}, cada um com origem e trecho`]]) },
+    { titulo: 'Checagens', linhas: checagens },
+    { titulo: 'Veredito', linhas: [
+      ['estado', ROTULO[doc.veredito]],
+      ['próxima ação', doc.proximaAcao.codigo],
+      ['saída', doc.tipo === 'relatorio_gerencial_fii' ? 'JSON e markdown do relatório' : 'JSON e markdown com campos e checagens']
+    ] }
+  ];
+}
+
+function telaExecucao(doc) {
+  return `
+  <div class="exec-head">
+    <div>
+      <div class="label">Processando · lote 17/12</div>
+      <h2>${esc(doc.tipoLabel)} · ${esc(doc.cliente)}</h2>
+      <div class="meta">${esc(doc.arquivo)} · ${doc.paginas} ${doc.paginas === 1 ? 'página' : 'páginas'} · documento sintético</div>
+    </div>
+    <div class="side">nenhum modelo chamado<br>nada sai do navegador</div>
+  </div>
+  <div class="split">
+    <div id="execDoc">${previewDoc(doc)}</div>
+    <div class="pipeline">
+      <div class="pipe-head"><span class="label">Etapas</span><span class="label" id="execClock">0,0 s</span></div>
+      <div class="pipe-progress"><i id="execBar"></i></div>
+      <div id="execStages"></div>
+      <div class="exec-actions">
+        <button class="btn" id="execSkip">Pular etapas</button>
+        <button class="btn link" id="execBack">Voltar ao lote</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function rodar(doc) {
+  const token = Symbol('run');
+  state.rodando = token;
+  state.doc = doc;
+  const sec = $('#screen-execucao');
+  sec.innerHTML = telaExecucao(doc);
+  ir('execucao');
+
+  const etapas = etapasDe(doc);
+  const box = $('#execStages');
+  const barra = $('#execBar');
+  const relogio = $('#execClock');
+  const inicio = performance.now();
+  let pulou = false;
+  const totalLinhas = etapas.reduce((a, e) => a + e.linhas.length, 0);
+  let feitas = 0;
+
+  const tick = setInterval(() => {
+    if (state.rodando !== token) return clearInterval(tick);
+    relogio.textContent = ((performance.now() - inicio) / 1000).toFixed(1).replace('.', ',') + ' s';
+  }, 100);
+
+  $('#execSkip').addEventListener('click', () => { pulou = true; });
+  $('#execBack').addEventListener('click', () => { state.rodando = null; clearInterval(tick); ir('lote'); });
+
+  for (let i = 0; i < etapas.length; i++) {
+    if (state.rodando !== token) return;
+    const e = etapas[i];
+    const bloco = document.createElement('div');
+    bloco.className = 'stage';
+    bloco.innerHTML = `<div class="stage-num">${String(i + 1).padStart(2, '0')}</div>
+      <div>
+        <div class="stage-head"><span class="stage-title">${esc(e.titulo)}</span><span class="stage-status run">em curso</span></div>
+        <div class="stage-lines"></div>
+      </div>`;
+    box.appendChild(bloco);
+    const linhasBox = $('.stage-lines', bloco);
+    const status = $('.stage-status', bloco);
+    for (const [k, v] of e.linhas) {
+      if (state.rodando !== token) return;
+      const l = document.createElement('div');
+      l.className = 'stage-line';
+      l.innerHTML = `<span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>`;
+      linhasBox.appendChild(l);
+      requestAnimationFrame(() => l.classList.add('in'));
+      feitas++;
+      barra.style.width = Math.round((feitas / totalLinhas) * 100) + '%';
+      await dormir(pulou ? 15 : (i === 3 ? 160 : 210));
+    }
+    const reprovou = i === 3 && doc.checagens.some((c) => c.status === 'reprovou');
+    status.textContent = reprovou ? 'com falha' : 'concluído';
+    status.className = 'stage-status ' + (reprovou ? 'fail' : 'done');
+    await dormir(pulou ? 25 : 160);
+  }
+
+  clearInterval(tick);
+  if (state.rodando !== token) return;
+  barra.style.width = '100%';
+  state.rodando = null;
+  state.processados.add(doc.id);
+  registrar('motor', `${doc.documentoId} · leitura, classificação e extração concluídas`);
+  const reprovadas = doc.checagens.filter((c) => c.status === 'reprovou').map((c) => c.id);
+  registrar('motor', `${doc.documentoId} · veredito ${ROTULO[doc.veredito]}${doc.checagens.length ? ` · ${doc.checagens.filter((c) => c.status === 'passou').length} de ${doc.checagens.length} checagens passaram` : ' · sem checagem aritmética'}${reprovadas.length ? ' · falhou em ' + reprovadas.join(', ') : ''}`);
+  await dormir(pulou ? 80 : 600);
+  ir('documento');
+}
+
+/* ---------- processar o lote ---------- */
+
+async function processarLote() {
+  const botao = $('#processarLote');
+  if (botao) { botao.disabled = true; botao.textContent = 'Processando...'; }
+  for (const doc of DOCS_PREPARADOS) {
+    if (state.processados.has(doc.id)) continue;
+    const linha = $(`[data-row="${doc.id}"]`);
+    if (linha) {
+      const celula = linha.children[4];
+      if (celula) celula.innerHTML = '<span class="na">processando...</span>';
+      linha.classList.add('processando');
+    }
+    await dormir(420);
+    state.processados.add(doc.id);
+    const motivoCodigo = doc.checagemDecisiva && doc.checagemDecisiva.status === 'reprovou' ? ` · ${doc.checagemDecisiva.motivoCodigo}` : '';
+    registrar('motor', `${doc.documentoId} · ${doc.tipoLabel} · veredito ${ROTULO[doc.veredito]}${motivoCodigo}`);
+    if (linha) linha.classList.remove('processando');
+    const sec = $('#screen-lote');
+    sec.innerHTML = telaLote(state.processados, contagem());
+    ligarLote();
+    await dormir(160);
+  }
+  ir('lote');
+}
+
+/* ---------- ligações ---------- */
+
+function ligarGenerico(raizSel) {
+  const raiz = raizSel ? $(raizSel) : document;
+  $$('[data-ir]', raiz).forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
+}
+
+function ligarLote() {
+  $$('[data-abrir]').forEach((b) => b.addEventListener('click', () => {
+    const doc = DOCS_PREPARADOS.find((d) => d.id === b.dataset.abrir);
+    if (!doc) return;
+    if (state.processados.has(doc.id)) { state.doc = doc; ir('documento'); }
+    else rodar(doc);
+  }));
+  const lote = $('#processarLote');
+  if (lote) lote.addEventListener('click', processarLote);
+  $$('[data-row]').forEach((tr) => tr.addEventListener('dblclick', () => {
+    const doc = DOCS_PREPARADOS.find((d) => d.id === tr.dataset.row);
+    if (doc && state.processados.has(doc.id)) { state.doc = doc; ir('documento'); }
+  }));
+}
+
+function ligarDocumento() {
+  ligarGenerico('#screen-documento');
+  $$('.campo').forEach((c) => {
+    const regiao = c.dataset.regiao;
+    const alvo = $(`[data-region="${regiao}"]`, $('#screen-documento'));
+    const acender = () => alvo && alvo.classList.add('hl');
+    const apagar = () => alvo && alvo.classList.remove('hl');
+    c.addEventListener('mouseenter', acender);
+    c.addEventListener('mouseleave', apagar);
+    c.addEventListener('focus', acender);
+    c.addEventListener('blur', apagar);
+  });
+  const ver = $('[data-ver-doc]');
+  if (ver) ver.addEventListener('click', () => {
+    $('#docModalBody').innerHTML = previewDoc(state.doc);
+    $('#docModal').hidden = false;
+    document.body.style.overflow = 'hidden';
+  });
+  $$('[data-trocar]').forEach((b) => b.addEventListener('click', () => {
+    const doc = DOCS_PREPARADOS.find((d) => d.id === b.dataset.trocar);
+    if (doc) { state.doc = doc; ir('documento'); }
+  }));
+  const reprocessar = $('[data-reprocessar]');
+  if (reprocessar) reprocessar.addEventListener('click', () => {
+    registrar('operador', `reprocessou o ${state.doc.documentoId}`);
+    rodar(state.doc);
+  });
+}
+
+function ligarChecagens() { ligarGenerico('#screen-checagens'); }
+
+function ligarFila() {
+  ligarGenerico('#screen-fila');
+  $$('[data-abrir-fila]').forEach((b) => b.addEventListener('click', () => {
+    const doc = DOCS_PREPARADOS.find((d) => d.id === b.dataset.abrirFila);
+    if (doc) { state.doc = doc; ir('documento'); }
+  }));
+  $$('[data-resolver]').forEach((b) => b.addEventListener('click', () => {
+    const doc = DOCS_PREPARADOS.find((d) => d.id === b.dataset.doc);
+    if (!doc) return;
+    const acao = b.dataset.resolver;
+    const rotulos = {
+      confirmar: 'confirmou a ressalva',
+      segunda_via: 'pediu segunda via',
+      reprocessar: 'reprocessou o documento'
+    };
+    state.resolvidas.push({ docId: doc.id, documento: doc.documentoId, acao: rotulos[acao], quando: hora() });
+    registrar('operador', `${rotulos[acao]} no ${doc.documentoId}`);
+    if (acao === 'reprocessar') {
+      state.doc = doc;
+      rodar(doc);
+      return;
+    }
+    ir('fila');
+  }));
+}
+
+function ligarSaida() {
+  ligarGenerico('#screen-saida');
+  const copiar = $('#copiarSaida');
+  if (copiar) copiar.addEventListener('click', async () => {
+    const texto = exportJSON(state.doc);
+    try {
+      await navigator.clipboard.writeText(texto);
+      copiar.textContent = 'Copiado';
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); copiar.textContent = 'Copiado'; } catch (e2) { copiar.textContent = 'Selecione e copie'; }
+      document.body.removeChild(ta);
+    }
+    setTimeout(() => { copiar.textContent = 'Copiar JSON'; }, 1600);
+  });
+  $$('[data-export]').forEach((b) => b.addEventListener('click', () => baixar(state.doc, b.dataset.export)));
+}
+
+/* ---------- export ---------- */
+
+function objetoExport(doc) {
+  const campos = {};
+  const proveniencia = {};
+  doc.campos.forEach((c) => {
+    campos[c.chave] = c.valor;
+    proveniencia[c.chave] = { origem: c.origem, pagina: c.pagina, trecho: c.trecho };
+  });
+  const obj = {
+    schema_version: '1.0.0',
+    documento_id: doc.documentoId,
+    hash_documento: 'sha256:' + doc.hashDocumento,
+    tipo: doc.tipo,
+    veredito: doc.veredito,
+    moeda: 'BRL',
+    checagens: doc.checagens.map((c) => ({
+      id: c.id,
+      titulo: c.titulo,
+      status: c.status,
+      determinante: c.determinante,
+      determinou_veredito: c.determinou,
+      esperado: c.esperado,
+      encontrado: c.encontrado,
+      detalhe: c.detalhe,
+      motivo_codigo: c.status === 'reprovou' ? c.motivoCodigo : null
+    })),
+    ressalvas: doc.ressalvas,
+    excecoes: doc.excecoes,
+    proxima_acao: doc.proximaAcao,
+    requer_decisao_humana: doc.requerDecisaoHumana,
+    valor_lancavel_centavos: doc.valorLancavelCentavos,
+    vencimento: doc.vencimento,
+    campos,
+    proveniencia,
+    campos_ausentes: (doc.camposAusentes || []).map((f) => f.chave),
+    chave_idempotencia: doc.chaveIdempotencia,
+    trilha: {
+      processado_em: doc.geradoEm,
+      motor: 'mock-0.1.0',
+      schema: '1.0.0',
+      origem: 'documento sintético do protótipo'
+    }
+  };
+  if (doc.tipo === 'relatorio_gerencial_fii') {
+    obj.observacao = 'Tipo sem juiz aritmético: nenhuma checagem foi executada.';
+    obj.markdown = doc.markdown;
+  }
+  return obj;
+}
+
+function exportJSON(doc) { return JSON.stringify(objetoExport(doc), null, 2); }
+
+function exportMD(doc) {
+  if (doc.tipo === 'relatorio_gerencial_fii') {
+    return `${doc.markdown}
+---
+
+## Veredito do motor
+
+- **Estado:** sem checagem
+- **Próxima ação:** ler_como_contexto
+- **Documento:** ${doc.documentoId}
+- **Hash:** sha256:${doc.hashDocumento}
+- **Chave de idempotência:** ${doc.chaveIdempotencia}
+`;
+  }
+  const L = [];
+  L.push(`# ${doc.tipoLabel} · ${doc.cliente}`);
+  L.push('');
+  L.push(`**Veredito:** ${ROTULO[doc.veredito]}`);
+  L.push('');
+  L.push(doc.motivo);
+  L.push('');
+  L.push('## Para um agente');
+  L.push('');
+  L.push(`- valor_lancavel_centavos: ${doc.valorLancavelCentavos === null ? 'null' : doc.valorLancavelCentavos}`);
+  L.push(`- vencimento: ${doc.vencimento || 'null'}`);
+  L.push(`- proxima_acao: ${doc.proximaAcao.codigo}`);
+  L.push(`- requer_decisao_humana: ${doc.requerDecisaoHumana}`);
+  L.push(`- chave_idempotencia: ${doc.chaveIdempotencia}`);
+  L.push(`- documento_id: ${doc.documentoId}`);
+  L.push('');
+  L.push('## Campos');
+  L.push('');
+  L.push('| Campo | Valor | Origem | Página |');
+  L.push('| --- | --- | --- | --- |');
+  doc.campos.forEach((c) => {
+    L.push(`| ${c.secao} · ${c.rotulo} | ${valorCampo(c).replace(/\|/g, '\\|')} | ${c.origem} | ${c.pagina} |`);
+  });
+  L.push('');
+  L.push(`## ${doc.itens.rotulo} (${doc.itens.linhas.length})`);
+  L.push('');
+  if (doc.itens.linhas[0].data) {
+    L.push('| Data | Descrição | Valor |');
+    L.push('| --- | --- | --- |');
+    doc.itens.linhas.forEach((l) => L.push(`| ${dataBR(l.data)} | ${l.descricao} | R$ ${brl(Math.round(l.valor * 100))} |`));
+  } else if (doc.itens.linhas[0].area) {
+    L.push('| Imóvel | Área | Valor de aquisição |');
+    L.push('| --- | --- | --- |');
+    doc.itens.linhas.forEach((l) => L.push(`| ${l.descricao} | ${l.area} | R$ ${brl(Math.round(l.valor * 100))} |`));
+  } else {
+    L.push('| Descrição | Valor |');
+    L.push('| --- | --- |');
+    doc.itens.linhas.forEach((l) => L.push(`| ${l.descricao} | R$ ${brl(Math.round(l.valor * 100))} |`));
+  }
+  L.push('');
+  L.push('## Checagens');
+  L.push('');
+  L.push('| Checagem | Status | Esperado | Encontrado |');
+  L.push('| --- | --- | --- | --- |');
+  doc.checagens.forEach((c) => L.push(`| ${c.titulo} | ${c.status}${c.determinou ? ' (determinou)' : ''} | ${c.esperado} | ${c.encontrado} |`));
+  L.push('');
+  L.push('## O que não foi verificado');
+  L.push('');
+  doc.naoVerificado.forEach((p) => L.push(`- ${p}`));
+  L.push('');
+  L.push('## Trilha');
+  L.push('');
+  L.push(`- processado em ${doc.geradoEm} · motor mock-0.1.0 · schema 1.0.0 · origem documento sintético`);
+  L.push('');
+  return L.join('\n');
+}
+
+function baixar(doc, fmt) {
+  const texto = fmt === 'json' ? exportJSON(doc) : exportMD(doc);
+  const nome = doc.arquivo.replace(/\.pdf$/, '') + (fmt === 'json' ? '.json' : '.md');
+  const blob = new Blob([texto], { type: fmt === 'json' ? 'application/json;charset=utf-8' : 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nome;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+/* ---------- modal ---------- */
+
+function fecharDocModal() { $('#docModal').hidden = true; document.body.style.overflow = ''; }
+
+/* ---------- início ---------- */
+
+$$('.nav-link, .brand').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.nav === 'fila') ir('fila');
+  else if (b.dataset.nav === 'trilha') ir('trilha');
+  else ir('lote');
+}));
+$('#docModalClose').addEventListener('click', fecharDocModal);
+$('#docModal').addEventListener('click', (e) => { if (e.target.id === 'docModal') fecharDocModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharDocModal(); });
+
+ir('lote');
+
+/* Gancho de verificação, sem efeito na interface. */
+window.__mock = {
+  ir, rodar, processarLote, exportJSON, exportMD, objetoExport,
+  state, DOCS: DOCS_PREPARADOS,
+  abrirDocumento: (id) => { const d = DOCS_PREPARADOS.find((x) => x.id === id); if (d) { state.processados.add(d.id); state.doc = d; ir('documento'); } }
+};
+
+</script>
+</body>
+</html>
