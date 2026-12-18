@@ -2598,7 +2598,9 @@ const guia = (() => {
     },
     {
       rotulo: 'Tutorial concluído', titulo: 'Fim do percurso',
-      texto: 'Você passou pelo lote, pelo documento e checagens, pela fila e pela saída. O lote continua disponível nesta sessão. Use Tutorial na barra superior para percorrer o fluxo de novo.',
+      texto: () => (state.lote
+        ? 'Você passou pelo lote, pelo documento e checagens, pela fila e pela saída. O lote continua disponível nesta sessão. Use Tutorial na barra superior para percorrer o fluxo de novo.'
+        : 'Você encerrou o tutorial antes de o lote de exemplo ser processado, então não houve percurso nesta sessão: nada foi processado e Saídas continua vazia. Use Tutorial na barra superior para começar pelo lote.'),
       escopo: true, alvo: () => $('#guia-abrir'),
       principal: { rotulo: 'Fechar', acao: fechar }
     }
