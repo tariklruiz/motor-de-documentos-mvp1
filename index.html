@@ -3,390 +3,383 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Razão · motor de documentos</title>
+<title>Confere · conferido antes de lançar</title>
 <meta name="description" content="Conferência de documentos de fornecedor: classificação, extração com proveniência, checagens e veredito.">
-<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAADQElEQVR4nGOUlJZlGMqAaaAdQCkY9cBAg1EPDDQY9cBAg1EPDDQY9cBAg1EPDDRgIVXD6WO7eHl4SNX179+/r9++ffny9fnzlzdu3bl46cqefYe+fv1GqjmYgJHU5jR5HsAEP37+3LJ1V//kmW/fvqPEnAFLQhzs7CFBvjs3r7SzsaTEHJJjABlsWb9URVkRU7y9a+LCJSsZGBhYWFgEBPh1tNR9fTw83ZyYmLCE158/f7Lyyg8dOU6eG2gbA3/+/Hnz5u2BQ8eKy+rSsop//PyJqYaFhaW1sYqPl8xkSb8kdOTYydb2fqxSoqLCQQE+5BlL1zywbsOWV6/fYJVydbEnz0y6euDvv3+nTp/DKqWoIE+emfQuhV68fIVVXFCAH2sWJwjo7QFGRkas4j9//vz37x8ZBtLbAxLiYljFHzx8Qp6BdPUAMzOzuakRVqkDh46QZyZdPRAa7CciIowp/uXL10VLVpFnJv08YGdjWVmajyn+9+/f4vK6d+8/kGcsya1RkgAzM7OgoICOlrqfj4enuzNmDn727EVZVeOZcxfJtoImbSGC4N+/fxcuXtmwadv6Tdt///5NtgMYaB0DmODt23fLVq5bsWr923fvqWIgvYtRYWGh3KyURfOmWlmYUsVAmnigvWuipr61taNPckYB1raDspLC7Bn93h4ulNtFqxj4////27fvjh47lZCat2PXPkwFzExMHa21ykoKFFpE8yT079+/6vq25y9eYkqxsrI21ZdTaD498sDXr9/auyZilTI21Pd0d6bEcDpl4l17Dpw7fwmrVHFBJhsbK9km068U6ps4Hau4jLRUTFQo2cbSzwNnzl08eBh7zz0jNUFAgJ88Y+laD/RNnP7//39McT5enpyMJPLMpKsHbt66s3X7bqxSkeFBCvJyZJhJ75p44pRZf/78wRRnZmYuLcomw0B6e+Dxk2er1m7CKuXsaGuGo7uDB9B8bHTR0lVtnROQRUREhHdvXcXJyYlH1527930Co4kxfwDGRt+8ebtoKZn9L0wwMIO7c+Yt/fjxE1WMoqhDMxjAkJ+hGfXAQINRDww0GPXAQINRDww0GPXAQINRDww0GPXAQINRDww0AADf7v7c6A6zUAAAAABJRU5ErkJggg==">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239C3A20'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='%23fff' stroke-width='3.4' fill='none'/%3E%3C/svg%3E">
 <style>
 :root{
   --tinta:#191B1D;
-  --tinta2:#3E444A;
-  --tinta3:#6E757B;
-  --papel:#F1EDE3;
-  --papel2:#E8E2D4;
-  --superficie:#F7F4EC;
-  --folha:#FFFFFF;
-  --linha:#DAD3C3;
-  --linha2:#BFB5A1;
+  --tinta2:#464C52;
+  --tinta3:#61676C;
+  --creme:#F1ECE1;
+  --creme2:#E8E2D3;
+  --linha-creme:#D8D1BF;
+  --trabalho:#FBFBFA;
+  --superficie:#FFFFFF;
+  --linha:#E4E2DC;
+  --linha2:#C9C6BD;
+  --ferrugem:#9C3A20;
+  --ferrugem-fraca:#F2E2DA;
   --ok:#2B5740;
-  --ok-bg:#E4EDE1;
-  --alerta:#7B5A11;
-  --alerta-bg:#F3E9CD;
+  --ok-bg:#E8EFE4;
+  --alerta:#6B4F0F;
+  --alerta-bg:#F4EBD2;
   --erro:#8A3324;
-  --erro-bg:#F4DFD7;
+  --erro-bg:#F6E1DA;
   --neutro:#4F575D;
-  --neutro-bg:#E6E2D7;
-  --serif:Charter,"Bitstream Charter","Iowan Old Style","TeX Gyre Schola",Palatino,"Palatino Linotype",Georgia,serif;
-  --sans:"Avenir Next",Avenir,"Segoe UI","Helvetica Neue",Carlito,"Liberation Sans",Arial,sans-serif;
-  --mono:"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
-  --rail:226px;
+  --neutro-bg:#ECEBE5;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --rail:224px;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--trabalho);color:var(--tinta);font-family:var(--sans);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button{font:inherit;color:inherit}
 h1,h2,h3,h4{margin:0;font-weight:600}
 p{margin:0}
 ul{margin:0;padding:0;list-style:none}
-.rot{display:block;font:600 10.5px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3)}
+::selection{background:var(--ferrugem-fraca);color:var(--tinta)}
+:focus-visible{outline:2px solid var(--ferrugem);outline-offset:2px}
+.rot{display:block;font:600 10px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3)}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.num{text-align:right;font-variant-numeric:tabular-nums}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
 
-/* ---------- estrutura ---------- */
+/* ---------- moldura (creme) e área de trabalho (quase branca) ---------- */
 .app{min-height:100vh}
-.rail{position:fixed;top:0;left:0;bottom:0;width:var(--rail);display:flex;flex-direction:column;border-right:1px solid var(--linha);padding:20px 0 16px;background:var(--papel)}
-.marca{display:flex;align-items:center;gap:10px;padding:0 18px 20px;text-decoration:none;border-bottom:1px solid var(--linha)}
-.marca-simbolo{width:26px;height:26px;color:var(--tinta);flex:none}
-.marca-simbolo svg{width:26px;height:26px;display:block}
-.marca-texto{display:flex;flex-direction:column;line-height:1.1}
-.marca-nome{font-family:var(--serif);font-size:19px;letter-spacing:.005em}
-.marca-sub{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3);margin-top:4px}
-.rail-nav{padding:14px 0 0}
-.rail-nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:var(--tinta2);text-decoration:none;border-left:2px solid transparent}
-.rail-nav a:hover{background:#ECE7DA;color:var(--tinta)}
-.rail-nav a[aria-current]{color:var(--tinta);background:#E8E2D4;border-left-color:var(--tinta);font-weight:600}
-.rail-nav b{margin-left:auto;font:500 11px/1 var(--mono);color:var(--tinta3)}
+.rail{position:fixed;top:0;left:0;bottom:0;width:var(--rail);display:flex;flex-direction:column;border-right:1px solid var(--linha-creme);padding:18px 0 14px;background:var(--creme)}
+.marca{display:flex;align-items:center;gap:11px;padding:0 16px 16px;text-decoration:none;border-bottom:1px solid var(--linha-creme)}
+.marca-simbolo{width:30px;height:30px;color:var(--ferrugem);flex:none;transform:rotate(-2.5deg)}
+.marca-simbolo svg{width:30px;height:30px;display:block}
+.marca-texto{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.marca-nome{font-family:var(--serif);font-size:20px;letter-spacing:.01em;color:var(--tinta)}
+.marca-sub{font-size:8.5px;letter-spacing:.035em;text-transform:uppercase;color:var(--ferrugem);margin-top:5px;white-space:nowrap}
+.rail-nav{padding:12px 0 0}
+.rail-nav a{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13px;color:var(--tinta2);text-decoration:none;border-left:2px solid transparent}
+.rail-nav a:hover{background:var(--creme2);color:var(--tinta)}
+.rail-nav a[aria-current]{color:var(--tinta);background:var(--creme2);border-left-color:var(--ferrugem);font-weight:600}
+.rail-nav b{margin-left:auto;font:500 11px/1 var(--mono);color:var(--tinta3);font-variant-numeric:tabular-nums}
 .rail-nav a[aria-current] b{color:var(--tinta)}
-.rail-pe{margin-top:auto;padding:16px 18px 0;border-top:1px solid var(--linha);font:11px/1.7 var(--mono);color:var(--tinta3)}
-.rail-aviso{font-family:var(--sans);font-size:10.5px;letter-spacing:.02em;margin-top:6px;color:var(--tinta3)}
+.rail-pe{margin-top:auto;padding:14px 16px 0;border-top:1px solid var(--linha-creme);font:11px/1.7 var(--mono);color:var(--tinta3)}
+.rail-aviso{font-family:var(--sans);font-size:10px;letter-spacing:.03em;margin-top:6px;color:var(--tinta3)}
 .principal{margin-left:var(--rail);min-width:0}
-.barra{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:26px;height:58px;padding:0 30px;background:var(--papel);border-bottom:1px solid var(--linha)}
+.barra{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:24px;height:54px;padding:0 26px;background:var(--creme);border-bottom:1px solid var(--linha-creme)}
 .cliente-campo{display:flex;align-items:center;gap:9px;flex:none}
 .cliente-campo .rot{margin:0}
 .select{position:relative;display:inline-flex;align-items:center}
-.select select{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid var(--linha2);border-radius:2px;padding:5px 26px 5px 9px;font:500 12.5px var(--sans);color:var(--tinta);cursor:pointer;max-width:260px}
+.select select{appearance:none;-webkit-appearance:none;background:var(--trabalho);border:1px solid var(--linha2);border-radius:2px;padding:4px 24px 4px 8px;font:500 12.5px var(--sans);color:var(--tinta);cursor:pointer;max-width:250px}
 .select select:hover{border-color:var(--tinta2)}
-.select::after{content:"";position:absolute;right:10px;top:50%;margin-top:-2px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--tinta2);pointer-events:none}
+.select::after{content:"";position:absolute;right:9px;top:50%;margin-top:-2px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--tinta2);pointer-events:none}
 .migalha{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--tinta3);min-width:0;overflow:hidden;white-space:nowrap}
 .migalha a{text-decoration:none;color:var(--tinta3)}
 .migalha a:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
 .migalha b{font-weight:600;color:var(--tinta);overflow:hidden;text-overflow:ellipsis}
 .migalha i{font-style:normal;color:var(--linha2)}
 .usuario{margin-left:auto;display:flex;align-items:center;gap:9px;flex:none}
-.avatar{width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--linha2);font:600 10px var(--sans);letter-spacing:.06em;color:var(--tinta2)}
+.avatar{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--linha2);font:600 10px var(--sans);letter-spacing:.06em;color:var(--tinta2);background:var(--trabalho)}
 .usuario-texto{display:flex;flex-direction:column;line-height:1.2}
 .usuario-texto b{font-size:12.5px;font-weight:600}
 .usuario-texto span{font-size:10.5px;color:var(--tinta3)}
-.conteudo{padding:28px 30px 90px;max-width:1260px}
+.conteudo{padding:24px 26px 80px;max-width:1320px;background:var(--trabalho)}
 
 /* ---------- tipografia de tela ---------- */
-.titulo{font-family:var(--serif);font-size:32px;line-height:1.14;letter-spacing:-.008em;margin:9px 0 9px;font-weight:600}
-.lede{font-size:13.5px;color:var(--tinta2);max-width:68ch;line-height:1.55}
-.cabeca{display:flex;justify-content:space-between;align-items:flex-start;gap:34px;padding-bottom:22px;border-bottom:1px solid var(--linha2);margin-bottom:24px}
-.cabeca-lado{flex:none;text-align:right;font-size:12px;color:var(--tinta3);line-height:1.7}
-.secao{margin-top:30px}
-.secao-cabeca{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:8px;border-bottom:1px solid var(--linha2);margin-bottom:0}
-.secao-cabeca h2{font-family:var(--serif);font-size:18px;letter-spacing:-.005em}
-.nota{font-size:12px;color:var(--tinta3);line-height:1.6;max-width:78ch;margin-top:12px}
+.titulo{font-family:var(--sans);font-size:21px;line-height:1.25;letter-spacing:-.01em;margin:7px 0 0;font-weight:600}
+.lede{font-size:13px;color:var(--tinta2);max-width:74ch;line-height:1.5;margin-top:6px}
+.cabeca{display:flex;justify-content:space-between;align-items:flex-start;gap:30px;padding-bottom:16px;border-bottom:1px solid var(--linha2);margin-bottom:18px}
+.cabeca-lado{flex:none;text-align:right;font-size:11.5px;color:var(--tinta3);line-height:1.7;font-variant-numeric:tabular-nums}
+.secao{margin-top:24px}
+.secao-cabeca{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:7px;border-bottom:1px solid var(--linha2)}
+.secao-cabeca h2{font-family:var(--sans);font-size:13px;letter-spacing:.02em;font-weight:600}
+.nota{font-size:12px;color:var(--tinta3);line-height:1.55;max-width:80ch;margin-top:10px}
 .nota b{color:var(--tinta2);font-weight:600}
 
 /* ---------- botões ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--tinta);background:var(--tinta);color:#FBF9F3;font:600 12.5px/1 var(--sans);border-radius:2px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border:1px solid var(--tinta);background:var(--tinta);color:#FBF9F3;font:600 12.5px/1 var(--sans);border-radius:2px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:hover{background:#000;border-color:#000}
-.btn:disabled{background:var(--papel2);border-color:var(--linha2);color:var(--tinta3);cursor:default}
-.btn.sec{background:transparent;color:var(--tinta);border-color:var(--linha2)}
-.btn.sec:hover{background:#EAE4D6;border-color:var(--tinta2)}
-.btn.mini{padding:6px 10px;font-size:11.5px}
+.btn:disabled{background:var(--neutro-bg);border-color:var(--linha2);color:var(--tinta3);cursor:default}
+.btn.sec{background:var(--superficie);color:var(--tinta);border-color:var(--linha2)}
+.btn.sec:hover{background:#F1F0EC;border-color:var(--tinta2)}
+.btn.mini{padding:5px 9px;font-size:11.5px}
 .btn.limpo{border:0;background:none;padding:0;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:var(--tinta2)}
 .btn.limpo:hover{color:var(--tinta);background:none}
-.acoes{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* ---------- selo de veredito ---------- */
-.selo{display:inline-flex;align-items:center;gap:7px;font:600 11px/1 var(--sans);letter-spacing:.02em;padding:5px 11px;border:1px solid;border-radius:999px;white-space:nowrap}
-.selo i{width:6px;height:6px;display:block;flex:none}
-.selo.ok{color:var(--ok);background:var(--ok-bg);border-color:#C6D6BD}
+/* ---------- veredito: sempre com palavra ---------- */
+.selo{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--sans);letter-spacing:.01em;padding:4px 9px;border:1px solid;border-radius:2px;white-space:nowrap}
+.selo i{width:5px;height:5px;display:block;flex:none}
+.selo.ok{color:var(--ok);background:var(--ok-bg);border-color:#C3D3BA}
 .selo.ok i{background:var(--ok)}
-.selo.warn{color:var(--alerta);background:var(--alerta-bg);border-color:#E0CB93}
+.selo.warn{color:var(--alerta);background:var(--alerta-bg);border-color:#DDC98E}
 .selo.warn i{background:var(--alerta)}
-.selo.bad{color:var(--erro);background:var(--erro-bg);border-color:#DFB6A7}
+.selo.bad{color:var(--erro);background:var(--erro-bg);border-color:#DEB3A4}
 .selo.bad i{background:var(--erro)}
-.selo.neutro{color:var(--neutro);background:var(--neutro-bg);border-color:#CDC6B4}
+.selo.neutro{color:var(--neutro);background:var(--neutro-bg);border-color:#CAC5B5}
 .selo.neutro i{background:var(--neutro)}
 
-/* ---------- tabelas ---------- */
-.tab{width:100%;border-collapse:collapse;font-size:13px}
-.tab th{text-align:left;font:600 10px/1.2 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--tinta3);padding:10px 12px 8px;border-bottom:1px solid var(--linha2);white-space:nowrap}
+/* ---------- tabelas densas ---------- */
+.tab{width:100%;border-collapse:collapse;font-size:12.5px}
+.tab th{text-align:left;font:600 9.5px/1.2 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--tinta3);padding:8px 10px 7px;border-bottom:1px solid var(--linha2);white-space:nowrap;background:var(--superficie)}
 .tab th.num{text-align:right}
-.tab td{padding:9px 12px;border-bottom:1px solid var(--linha);vertical-align:middle}
+.tab td{padding:7px 10px;border-bottom:1px solid var(--linha);vertical-align:middle;background:var(--superficie)}
 .tab tr.clicavel{cursor:pointer}
-.tab tr.clicavel:hover td{background:#EAE4D6}
-.tab .celula-tipo{font-weight:600;font-size:13px}
-.tab .celula-sub{font-size:11.5px;color:var(--tinta3);margin-top:2px}
-.tab .na{color:var(--tinta3);font-size:12px}
+.tab tr.clicavel:hover td{background:#F4F3EF}
+.tab .celula-tipo{font-weight:600;font-size:12.5px}
+.tab .celula-sub{font-size:11px;color:var(--tinta3);margin-top:1px}
+.tab .na{color:var(--tinta3);font-size:11.5px;font-family:var(--sans)}
 .tab .fim{text-align:right}
+.tab-wrap{width:100%;overflow-x:auto}
+.tab-rodape{display:flex;justify-content:space-between;gap:16px;padding:8px 10px 0;font-size:11.5px;color:var(--tinta3);font-variant-numeric:tabular-nums}
 
 /* ---------- entrada ---------- */
-.duas{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:34px;align-items:start}
-.solta{border:1px dashed var(--linha2);background:var(--superficie);padding:44px 28px;text-align:center;transition:background .12s,border-color .12s}
-.solta.ativo{background:#EFE9D9;border-color:var(--tinta2)}
-.solta h3{font-family:var(--serif);font-size:19px;margin-bottom:6px}
-.solta p{font-size:12.5px;color:var(--tinta3);max-width:46ch;margin:0 auto}
-.solta .acoes{justify-content:center;margin-top:18px}
-.painel{border:1px solid var(--linha);background:var(--superficie)}
-.painel-cabeca{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--linha)}
-.painel-corpo{padding:16px}
-.exemplo-lista{margin-top:14px;font-size:12.5px;color:var(--tinta2);line-height:1.75}
-.exemplo-lista li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dotted var(--linha)}
-.exemplo-lista li span:last-child{color:var(--tinta3);font-variant-numeric:tabular-nums}
-.fila-up{margin-top:22px}
-.fila-up-pe{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 0;border-top:1px solid var(--linha2);margin-top:2px}
-.fila-up-pe .resumo{font-size:12.5px;color:var(--tinta3)}
+.solta{border:1px dashed var(--linha2);background:var(--superficie);padding:40px 24px;text-align:center}
+.solta.ativo{background:#F7F5F0;border-color:var(--tinta2)}
+.solta h3{font-size:14px;margin-bottom:5px}
+.solta p{font-size:12.5px;color:var(--tinta3);max-width:48ch;margin:0 auto}
+.solta .acoes{justify-content:center;margin-top:16px}
+.exemplo-linha{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid var(--linha);border-top:0;background:var(--superficie);padding:11px 16px}
+.exemplo-linha p{font-size:12.5px;color:var(--tinta2);line-height:1.45}
+.exemplo-linha p b{font-weight:600}
+.prog-linha{display:grid;grid-template-columns:1fr 140px 180px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--linha);font-size:12.5px}
+.prog-linha .etapa{font-size:11.5px;color:var(--tinta3);text-align:right;font-variant-numeric:tabular-nums}
+.prog-barra{height:3px;background:var(--linha);position:relative;overflow:hidden}
+.prog-barra i{position:absolute;inset:0 auto 0 0;background:var(--ferrugem);width:0;transition:width .18s linear}
 .remover{border:0;background:none;padding:2px 4px;cursor:pointer;color:var(--tinta3);font-size:15px;line-height:1}
 .remover:hover{color:var(--erro)}
-.tag{display:inline-block;font:600 10px/1.5 var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--linha2);color:var(--tinta2);border-radius:2px}
+.tag{display:inline-block;font:600 10px/1.5 var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--linha2);color:var(--tinta2);border-radius:2px;white-space:nowrap}
 .tag.pronto{color:var(--ok);border-color:#BFD3B8;background:var(--ok-bg)}
 .tag.fora{color:var(--erro);border-color:#DDB5A8;background:var(--erro-bg)}
-.tag.neutro{color:var(--neutro);border-color:#CBC5B5;background:var(--neutro-bg)}
-
-/* progresso do lote */
-.prog-linha{display:grid;grid-template-columns:1fr 150px 190px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--linha);font-size:12.5px}
-.prog-linha .etapa{font-size:11.5px;color:var(--tinta3);text-align:right;font-variant-numeric:tabular-nums}
-.prog-barra{height:3px;background:var(--papel2);position:relative;overflow:hidden}
-.prog-barra i{position:absolute;inset:0 auto 0 0;background:var(--tinta);width:0;transition:width .18s linear}
 
 /* ---------- documento ---------- */
-.doc-cabeca{display:flex;justify-content:space-between;gap:30px;align-items:flex-start;padding-bottom:18px}
-.doc-cabeca h1{font-family:var(--serif);font-size:27px;line-height:1.16;margin:12px 0 6px;letter-spacing:-.008em}
-.doc-sub{font-size:12.5px;color:var(--tinta3);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.doc-motivo{font-size:13.5px;color:var(--tinta2);line-height:1.6;max-width:70ch;margin-top:12px}
-.abas{display:flex;gap:2px;border-bottom:1px solid var(--linha2);margin:22px 0 0}
-.abas a{padding:9px 14px 10px;font-size:12.5px;color:var(--tinta3);text-decoration:none;border:1px solid transparent;border-bottom:0;margin-bottom:-1px}
+.doc-cabeca{display:flex;justify-content:space-between;gap:28px;align-items:flex-start;padding-bottom:14px}
+.doc-cabeca h1{font-family:var(--sans);font-size:20px;line-height:1.25;margin:9px 0 5px;letter-spacing:-.01em}
+.doc-sub{font-size:12px;color:var(--tinta3);display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.doc-sub b{color:var(--tinta2);font-weight:600}
+.doc-motivo{font-size:13px;color:var(--tinta2);line-height:1.55;max-width:72ch;margin-top:10px}
+.abas{display:flex;gap:0;border-bottom:1px solid var(--linha2);margin:16px 0 0}
+.abas a{padding:8px 14px 9px;font-size:12.5px;color:var(--tinta3);text-decoration:none;border:1px solid transparent;border-bottom:0;margin-bottom:-1px}
 .abas a:hover{color:var(--tinta)}
-.abas a[aria-current]{color:var(--tinta);background:var(--papel);border-color:var(--linha2);font-weight:600}
+.abas a[aria-current]{color:var(--tinta);background:var(--trabalho);border-color:var(--linha2);font-weight:600}
 .abas a b{font-weight:500;font-family:var(--mono);font-size:11px;color:var(--tinta3);margin-left:5px}
-.doc-split{display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:26px;align-items:start;margin-top:24px}
+.doc-split{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:22px;align-items:start;margin-top:20px}
 .doc-wrap{min-width:0}
-.campos{border:1px solid var(--linha);background:var(--superficie);position:sticky;top:76px;max-height:calc(100vh - 100px);display:flex;flex-direction:column}
-.campos-cabeca{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--linha2);background:var(--papel2)}
+.campos{border:1px solid var(--linha2);background:var(--superficie);position:sticky;top:70px;max-height:calc(100vh - 96px);display:flex;flex-direction:column}
+.campos-cabeca{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--linha2);background:#F4F3EF}
 .campos-lista{overflow:auto}
-.campo-sec{padding:9px 14px 6px;font:600 9.5px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3);background:#EFEADC;border-bottom:1px solid var(--linha)}
-.campo{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);border-left:2px solid transparent;padding:10px 14px 11px;cursor:pointer}
-.campo:hover,.campo.aceso{background:#F0EBDE;border-left-color:var(--tinta)}
-.campo-rot{display:block;font:600 10px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--tinta3)}
-.campo-val{display:block;font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.35}
-.campo-val.ausente{color:var(--erro);font-style:italic;font-size:12.5px}
-.campo-meta{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:10.5px;color:var(--tinta3)}
-.conf-baixa{color:#8A6516;font-variant-numeric:tabular-nums}
-.campo-trecho{display:block;margin-top:5px;font-size:10.5px;line-height:1.45;color:var(--tinta3)}
-.origem{font:600 9px/1.4 var(--sans);letter-spacing:.07em;text-transform:uppercase;padding:1px 4px;border:1px solid var(--linha2);color:var(--tinta2)}
+.campo-sec{padding:8px 12px 5px;font:600 9px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3);background:#F7F6F2;border-bottom:1px solid var(--linha)}
+.campo{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);border-left:2px solid transparent;padding:8px 12px 9px;cursor:pointer;font-family:inherit}
+.campo:hover,.campo.aceso{background:#F7F6F2;border-left-color:var(--ferrugem)}
+.campo-rot{display:block;font:600 9.5px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--tinta3)}
+.campo-val{display:block;font-size:12.5px;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.35;font-family:var(--mono)}
+.campo-val.ausente{color:var(--erro);font-family:var(--sans);font-style:italic;font-size:12px}
+.campo-meta{display:flex;gap:7px;align-items:center;margin-top:5px;font-size:10px;color:var(--tinta3);font-family:var(--sans)}
+.conf-baixa{color:var(--alerta);font-variant-numeric:tabular-nums}
+.campo-trecho{display:block;margin-top:4px;font-size:10.5px;line-height:1.45;color:var(--tinta3);font-family:var(--sans)}
+.origem{font:600 8.5px/1.4 var(--sans);letter-spacing:.07em;text-transform:uppercase;padding:0 4px;border:1px solid var(--linha2);color:var(--tinta2)}
 .origem.impresso{color:var(--tinta)}
 .origem.calculado{border-style:dashed}
 .origem.codigo_barras{border-style:double;border-width:2px}
 .origem.cadastro{border-style:dotted}
 .origem.ausente{color:var(--erro);border-color:#DDB5A8}
-.campos-pe{padding:10px 14px;border-top:1px solid var(--linha);font-size:10.5px;color:var(--tinta3);line-height:1.5;background:var(--papel2)}
+.campos-pe{padding:9px 12px;border-top:1px solid var(--linha);font-size:10.5px;color:var(--tinta3);line-height:1.5;background:#F4F3EF;font-family:var(--sans)}
 
-/* ---------- folha do documento ---------- */
-.folha{background:var(--folha);border:1px solid var(--linha2);padding:32px 34px 26px;font-size:11.5px;line-height:1.45;color:#1A1C1E;box-shadow:0 14px 26px -22px rgba(0,0,0,.45)}
+/* ---------- a folha: fora da ferramenta ---------- */
+.mat{margin-top:0;background:#E9E7E0;border:1px solid #D5D2C8;padding:18px}
+.mat-rot{display:flex;justify-content:space-between;gap:14px;font:600 9.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#6A6C68;margin-bottom:12px}
+.mat-rot span:last-child{font-weight:500;letter-spacing:.04em;text-transform:none;font-family:var(--mono);font-size:10px}
+.folha{background:#FFFFFF;border:1px solid #B9B5A9;padding:30px 32px 24px;font-size:11.5px;line-height:1.45;color:#1A1C1E;box-shadow:0 16px 30px -24px rgba(0,0,0,.55),0 1px 0 rgba(0,0,0,.05);font-family:var(--sans)}
 .folha .rot{color:#6B6F73}
+.folha h3{font-family:var(--serif);font-size:15px}
 .folha [data-regiao]{outline:1px solid transparent;outline-offset:3px;transition:background .1s,outline-color .1s}
-.folha [data-regiao].aceso{background:#FBF2C9;outline-color:#D9BC5E}
-.folha-topo{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;padding-bottom:14px;border-bottom:2px solid #1A1C1E}
-.emissor{display:flex;gap:11px;align-items:center}
-.logo-banco{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#1A1C1E;color:#fff;font-family:var(--serif);font-size:15px}
-.emissor-nome{font-family:var(--serif);font-size:14.5px;letter-spacing:.06em}
+.folha [data-regiao].aceso{background:#FBF1D2;outline-color:#C9A84E}
+.folha-topo{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;padding-bottom:12px;border-bottom:2px solid #1A1C1E}
+.emissor{display:flex;gap:10px;align-items:center}
+.logo-banco{width:32px;height:32px;flex:none;display:grid;place-items:center;background:#1A1C1E;color:#fff;font-family:var(--serif);font-size:14px}
+.emissor-nome{font-family:var(--serif);font-size:14px;letter-spacing:.06em}
 .emissor-sub{font-size:9px;color:#6B6F73;margin-top:2px}
 .folha-meta{text-align:right;font-size:9.5px;color:#4A4F54;line-height:1.55}
 .folha-meta b{display:block;font-size:11px;color:#1A1C1E;letter-spacing:.02em}
-.folha-grade{display:grid;grid-template-columns:1fr 186px;gap:22px;padding:14px 0;border-bottom:1px solid #D6D2C8}
+.folha-grade{display:grid;grid-template-columns:1fr 180px;gap:20px;padding:12px 0;border-bottom:1px solid #D6D2C8}
 .dados-sacado span,.dados-cartao span{display:block;font-size:9.5px;color:#4A4F54;line-height:1.55}
 .dados-sacado strong{display:block;font-size:11px;margin:2px 0 1px}
 .dados-cartao .rot{margin-bottom:2px}
 .lanc{width:100%;border-collapse:collapse;margin-top:4px}
-.lanc caption{caption-side:top;text-align:left;padding-bottom:6px}
-.lanc th{font:600 8.5px/1.2 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:#6B6F73;text-align:left;padding:5px 0;border-bottom:1px solid #C9C4B8}
+.lanc caption{caption-side:top;text-align:left;padding-bottom:5px}
+.lanc th{font:600 8.5px/1.2 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:#6B6F73;text-align:left;padding:5px 0;border-bottom:1px solid #C9C4B8;background:none}
 .lanc th.num{text-align:right}
-.lanc td{padding:4.5px 0;border-bottom:1px dotted #DCD8CE;font-variant-numeric:tabular-nums}
+.lanc td{padding:4px 0;border-bottom:1px dotted #DCD8CE;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:10.5px;background:none}
+.lanc td:nth-child(2){font-family:var(--sans);font-size:10.5px}
 .lanc td.num{text-align:right}
 .lanc tbody tr:last-child td{border-bottom:1px solid #C9C4B8}
-.totais{margin:12px 0 0 auto;width:64%}
-.totais div{display:flex;justify-content:space-between;gap:16px;padding:3px 0;font-variant-numeric:tabular-nums}
-.totais div.tot-final{border-top:1px solid #1A1C1E;margin-top:4px;padding-top:5px;font-weight:600;font-size:12.5px}
-.codigo{margin-top:16px;padding-top:12px;border-top:1px solid #D6D2C8}
-.barcode{display:flex;align-items:flex-end;height:44px;margin:6px 0 5px;width:100%}
+.totais{margin:10px 0 0 auto;width:62%}
+.totais div{display:flex;justify-content:space-between;gap:16px;padding:3px 0;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:10.5px}
+.totais div span:first-child{font-family:var(--sans)}
+.totais div.tot-final{border-top:1px solid #1A1C1E;margin-top:4px;padding-top:5px;font-weight:600;font-size:12px}
+.codigo{margin-top:14px;padding-top:11px;border-top:1px solid #D6D2C8}
+.barcode{display:flex;align-items:flex-end;height:42px;margin:6px 0 5px;width:100%}
 .barcode i{display:block;height:100%;flex-basis:0;flex-shrink:1;min-width:1px}
 .barcode i.b{background:#141618}
 .barcode i.e{background:transparent}
 .linha-digitavel{font:9.5px/1.5 var(--mono);letter-spacing:.04em;color:#2A2D30}
-.folha-rodape{margin-top:14px;padding-top:9px;border-top:1px solid #E2DED4;font-size:8.5px;color:#7A7E82;line-height:1.5;display:flex;justify-content:space-between;gap:16px}
+.folha-rodape{margin-top:12px;padding-top:8px;border-top:1px solid #E2DED4;font-size:8.5px;color:#7A7E82;line-height:1.5;display:flex;justify-content:space-between;gap:16px}
 .folha-rodape .pag{white-space:nowrap;font-variant-numeric:tabular-nums}
-.folha-boleto .caixas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.folha-boleto .caixa{border:1px solid #C9C4B8;padding:7px 9px}
+.folha-boleto .caixas{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.folha-boleto .caixa{border:1px solid #C9C4B8;padding:6px 8px}
 .folha-boleto .caixa .rot{margin-bottom:3px}
 .folha-boleto .caixa strong{display:block;font-size:10.5px}
-.folha-boleto .valor{font-family:var(--serif);font-size:17px;font-variant-numeric:tabular-nums}
-.folha-boleto .instrucoes{font-size:9px;color:#4A4F54;line-height:1.55;margin-top:10px}
-.folha-rel .secao-rel{margin-top:14px}
+.folha-boleto .caixa span{display:block;font-size:9.5px;color:#4A4F54;line-height:1.5}
+.folha-boleto .valor{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums}
+.folha-boleto .instrucoes{font-size:9px;color:#4A4F54;line-height:1.55;margin-top:9px}
+.folha-rel .secao-rel{margin-top:13px}
 .folha-rel .secao-rel .rot{margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #D6D2C8}
 .folha-rel .linha-rel{display:flex;justify-content:space-between;gap:16px;padding:3px 0;font-size:10px;border-bottom:1px dotted #E2DED4}
 .folha-rel .linha-rel span:first-child{color:#5A5F64}
-.folha-rel .linha-rel span:last-child{font-variant-numeric:tabular-nums}
-.folha-rel h3{font-family:var(--serif);font-size:15px;margin-bottom:2px}
+.folha-rel .linha-rel span:last-child{font-variant-numeric:tabular-nums;font-family:var(--mono)}
 
 /* ---------- checagens ---------- */
-.checks{margin-top:4px}
-.check{display:grid;grid-template-columns:18px minmax(0,1fr) 262px;gap:16px;padding:15px 0 16px;border-bottom:1px solid var(--linha)}
-.check.decisiva{border-left:2px solid var(--erro);padding-left:14px;background:#F6EDE8}
-.mark{width:9px;height:9px;margin-top:5px;display:block}
+.checks{margin-top:2px}
+.check{display:grid;grid-template-columns:16px minmax(0,1fr) 250px;gap:14px;padding:13px 0 14px;border-bottom:1px solid var(--linha)}
+.check.decisiva{border-left:2px solid var(--erro);padding-left:12px;background:#FBF1EC}
+.mark{width:8px;height:8px;margin-top:5px;display:block}
 .mark.passou{background:var(--ok)}
 .mark.reprovou{background:var(--erro)}
 .mark.nao_aplicavel{border:1px solid var(--tinta3);background:transparent}
-.check-titulo{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.check-regra{font-size:12px;color:var(--tinta3);margin-top:3px;line-height:1.5}
-.check-detalhe{font-size:12.5px;color:var(--tinta2);margin-top:5px;line-height:1.55}
-.check-fig{font-size:11.5px;color:var(--tinta2);line-height:1.75;font-variant-numeric:tabular-nums}
-.check-fig span{display:inline-block;min-width:74px;color:var(--tinta3);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
-.sev{font:600 9.5px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border:1px solid var(--linha2);color:var(--tinta3)}
-.sev.decisiva-tag{color:var(--erro);border-color:#DDB5A8;background:#F4DFD7}
-.motivo-code{display:inline-block;font:600 10px/1.6 var(--mono);letter-spacing:.04em;color:#7C5A14;border:1px solid #E1CB93;background:#F6EBD1;padding:0 6px;margin-top:7px}
-.fila-resp{margin-top:9px;font-size:11.5px;color:var(--tinta3)}
+.check-titulo{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.check-regra{font-size:11.5px;color:var(--tinta3);margin-top:2px;line-height:1.5}
+.check-detalhe{font-size:12.5px;color:var(--tinta2);margin-top:4px;line-height:1.55}
+.check-fig{font-size:11.5px;color:var(--tinta2);line-height:1.7;font-variant-numeric:tabular-nums}
+.check-fig span{display:inline-block;min-width:70px;color:var(--tinta3);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+.sev{font:600 9px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:0 5px;border:1px solid var(--linha2);color:var(--tinta3)}
+.sev.decisiva-tag{color:var(--erro);border-color:#DDB5A8;background:var(--erro-bg)}
+.motivo-code{display:inline-block;font:600 10px/1.6 var(--mono);letter-spacing:.03em;color:#6E4E10;border:1px solid #DFC98E;background:#F7EED6;padding:0 5px;margin-top:6px}
+.fila-resp{margin-top:8px;font-size:11.5px;color:var(--tinta3)}
 .fila-resp b{font-weight:600;color:var(--tinta2)}
-.nao-afirma{margin-top:30px;border-top:1px solid var(--linha2);padding-top:14px}
-.nao-afirma ul{margin-top:9px;display:grid;gap:5px;font-size:12.5px;color:var(--tinta2);line-height:1.5}
-.nao-afirma li{padding-left:14px;position:relative}
+.nao-afirma{margin-top:26px;border-top:1px solid var(--linha2);padding-top:12px}
+.nao-afirma ul{margin-top:8px;display:grid;gap:4px;font-size:12px;color:var(--tinta2);line-height:1.5}
+.nao-afirma li{padding-left:13px;position:relative}
 .nao-afirma li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:1px;background:var(--tinta3)}
-.vazio-checagem{border:1px solid var(--linha);background:var(--superficie);padding:20px 18px;font-size:13px;color:var(--tinta2)}
+.vazio-checagem{border:1px solid var(--linha);background:var(--superficie);padding:18px 16px;font-size:12.5px;color:var(--tinta2)}
 
-/* ---------- integração ---------- */
-.integra{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:26px;align-items:start;margin-top:24px}
-.def{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 14px;font-size:12.5px}
-.def dt{color:var(--tinta3);padding:7px 0;border-bottom:1px solid var(--linha)}
-.def dd{margin:0;padding:7px 0;border-bottom:1px solid var(--linha);font-variant-numeric:tabular-nums}
+/* ---------- saída ---------- */
+.resumo-saida{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--linha2);background:var(--superficie);margin-top:14px}
+.resumo-saida div{padding:12px 14px 13px;border-right:1px solid var(--linha)}
+.resumo-saida div:last-child{border-right:0}
+.resumo-saida b{display:block;font-family:var(--mono);font-size:17px;line-height:1.3;margin-top:5px;font-variant-numeric:tabular-nums}
+.resumo-saida .destaque b{font-size:19px}
+.resumo-saida .fraco b{font-size:12.5px;font-family:var(--sans);font-weight:600;line-height:1.4}
+.saida-linha{display:flex;gap:18px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--linha);font-size:12.5px}
+.saida-linha dt{flex:none;width:172px;color:var(--tinta3)}
+.saida-linha dd{margin:0;color:var(--tinta);font-variant-numeric:tabular-nums}
+.integra{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start;margin-top:20px}
+.def{display:grid;grid-template-columns:150px minmax(0,1fr);gap:1px 14px;font-size:12.5px;margin:10px 0 0}
+.def dt{color:var(--tinta3);padding:6px 0;border-bottom:1px solid var(--linha)}
+.def dd{margin:0;padding:6px 0;border-bottom:1px solid var(--linha);font-variant-numeric:tabular-nums}
 .def dd.mono{font-family:var(--mono);font-size:11.5px}
-pre.codigo{background:#1B1D1F;color:#E7E2D6;padding:15px 16px;font:11px/1.65 var(--mono);overflow:auto;margin:0;border-radius:2px;tab-size:2}
-pre.codigo .k{color:#C9B27A}
-pre.codigo .s{color:#A9C4A2}
-.pre-payload{margin-top:14px;border:1px solid var(--linha);background:#FBF9F4}
-.pre-payload pre{max-height:520px;overflow:auto;margin:0;padding:14px 16px;font:11px/1.6 var(--mono);color:var(--tinta2);background:#FBF9F4}
-.aviso-lista{margin-top:10px;display:grid;gap:5px;font-size:12px;color:var(--tinta2)}
-.aviso-lista li{padding-left:14px;position:relative}
+pre.codigo{background:#1B1D1F;color:#E7E2D6;padding:13px 14px;font:10.5px/1.6 var(--mono);overflow:auto;margin:0;border-radius:2px;tab-size:2}
+.pre-payload{margin-top:12px;border:1px solid var(--linha2);background:var(--superficie)}
+.pre-payload pre{max-height:520px;overflow:auto;margin:0;padding:12px 14px;font:10.5px/1.55 var(--mono);color:var(--tinta2);background:var(--superficie)}
+.aviso-lista{margin-top:10px;display:grid;gap:4px;font-size:12px;color:var(--tinta2)}
+.aviso-lista li{padding-left:13px;position:relative}
 .aviso-lista li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:1px;background:var(--tinta3)}
 
 /* ---------- schemas ---------- */
-.schema-grade{display:grid;grid-template-columns:274px minmax(0,1fr);gap:26px;align-items:start;margin-top:24px}
-.tipos{border:1px solid var(--linha);background:var(--superficie)}
-.tipos a{display:block;padding:12px 14px;border-bottom:1px solid var(--linha);text-decoration:none;border-left:2px solid transparent}
+.schema-grade{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.tipos{border:1px solid var(--linha2);background:var(--superficie)}
+.tipos a{display:block;padding:10px 12px;border-bottom:1px solid var(--linha);text-decoration:none;border-left:2px solid transparent}
 .tipos a:last-child{border-bottom:0}
-.tipos a:hover{background:#EFEADC}
-.tipos a[aria-current]{background:#E8E2D4;border-left-color:var(--tinta)}
-.tipos .nome{font-size:13px;font-weight:600;display:block}
-.tipos .meta{font-size:11px;color:var(--tinta3);margin-top:2px;display:block}
-.chk{width:17px;height:17px;border:1px solid var(--linha2);background:#fff;display:inline-grid;place-items:center;cursor:pointer;padding:0}
-.chk[aria-checked="true"]{background:var(--tinta);border-color:var(--tinta)}
-.chk[aria-checked="true"]::after{content:"";width:9px;height:4.5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(-1px,-2px)}
-.impacto{margin-top:16px;border:1px solid var(--linha);background:var(--superficie);padding:13px 15px;font-size:12.5px;color:var(--tinta2);line-height:1.6}
+.tipos a:hover{background:#F4F3EF}
+.tipos a[aria-current]{background:#F1EFE9;border-left-color:var(--ferrugem)}
+.tipos .nome{font-size:12.5px;font-weight:600;display:block}
+.tipos .meta{font-size:11px;color:var(--tinta3);margin-top:1px;display:block}
+.tipos a[aria-current] .meta{color:var(--tinta2)}
+.impacto{margin-top:14px;border:1px solid var(--linha2);background:var(--superficie);padding:12px 14px;font-size:12.5px;color:var(--tinta2);line-height:1.55}
 .impacto b{font-weight:600;color:var(--tinta)}
 
 /* ---------- fila e trilha ---------- */
-.linha-resumo{display:flex;border-top:1px solid var(--linha2);border-bottom:1px solid var(--linha2);margin:24px 0 26px}
-.linha-resumo div{flex:1;padding:12px 16px 13px;border-right:1px solid var(--linha)}
+.linha-resumo{display:flex;border-top:1px solid var(--linha2);border-bottom:1px solid var(--linha2);margin:20px 0 22px;background:var(--superficie)}
+.linha-resumo div{flex:1;padding:10px 14px 12px;border-right:1px solid var(--linha)}
 .linha-resumo div:last-child{border-right:0}
-.linha-resumo b{display:block;font-family:var(--serif);font-size:23px;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
-.eventos li{display:grid;grid-template-columns:82px 92px minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:12.5px;align-items:baseline}
+.linha-resumo b{display:block;font-family:var(--mono);font-size:21px;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums;font-weight:600}
+.eventos li{display:grid;grid-template-columns:76px 88px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--linha);font-size:12.5px;align-items:baseline}
 .eventos .t{font-family:var(--mono);font-size:11px;color:var(--tinta3)}
-.eventos .quem{font:600 9.5px/1.6 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--tinta2);border:1px solid var(--linha2);padding:0 5px;text-align:center}
+.eventos .quem{font:600 9px/1.6 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--tinta2);border:1px solid var(--linha2);padding:0 5px;text-align:center}
 .eventos .quem.operador{border-style:dashed}
-.vazio{border:1px dashed var(--linha2);padding:34px 24px;text-align:center;color:var(--tinta2);font-size:13px}
-.vazio p{margin-bottom:14px}
-.acao-cel{display:flex;gap:7px;flex-wrap:wrap}
-.motivo-cel{font-size:12px;color:var(--tinta3);margin-top:4px;line-height:1.5;max-width:52ch}
-.aviso-flutuante{position:sticky;top:58px;z-index:40;display:flex;align-items:center;gap:10px;background:var(--tinta);color:#FBF9F3;padding:9px 30px;font-size:12.5px;line-height:1.45;border-bottom:1px solid #2A2D30}
+.vazio{border:1px dashed var(--linha2);padding:32px 22px;text-align:center;color:var(--tinta2);font-size:13px;background:var(--superficie)}
+.vazio p{margin-bottom:12px}
+.acao-cel{display:flex;gap:6px;flex-wrap:wrap}
+.motivo-cel{font-size:12px;color:var(--tinta3);margin-top:3px;line-height:1.5;max-width:54ch}
+.aviso-flutuante{position:sticky;top:54px;z-index:40;display:flex;align-items:center;gap:10px;background:var(--tinta);color:#FBF9F3;padding:8px 26px;font-size:12.5px;line-height:1.45}
 .aviso-flutuante[hidden]{display:none}
 .aviso-flutuante::before{content:"";width:6px;height:6px;background:#C9A227;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px;align-items:center}
+.chips .rot{margin-right:4px}
+.chip{padding:4px 9px;border:1px solid var(--linha2);background:var(--superficie);font-size:12px;border-radius:2px;cursor:pointer;color:var(--tinta2)}
+.chip:hover{border-color:var(--tinta2);background:#F1F0EC}
+.chip[aria-pressed="true"]{background:var(--tinta);color:#FBF9F3;border-color:var(--tinta)}
+.chip b{font-family:var(--mono);font-size:11px;margin-left:6px;opacity:.8;font-weight:500}
+.ficha{display:grid;grid-template-columns:1.5fr .8fr 1fr 1.2fr;gap:0;margin-top:14px;border-top:1px solid var(--linha2);background:var(--superficie)}
+.ficha div{padding:9px 12px 0 0;border-right:1px solid var(--linha);margin-right:12px;min-width:0}
+.ficha div:last-child{border-right:0;margin-right:0}
+.ficha b{display:block;font-size:11px;font-weight:500;margin-top:4px;word-break:break-all;line-height:1.4;overflow-wrap:anywhere;font-family:var(--mono)}
+.excecao-card{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-top:12px;background:var(--superficie);border:1px solid var(--linha2);border-left:3px solid var(--erro);padding:11px 14px;max-width:80ch}
+.excecao-card .rot{color:var(--erro)}
+.exc-motivo{font-size:12.5px;line-height:1.55;color:var(--tinta2);margin-top:5px}
+.exc-lado{flex:none;text-align:right;display:flex;flex-direction:column;gap:2px;min-width:128px}
+.exc-lado b{font-size:12px;font-weight:600}
+.exc-lado a{font-size:11.5px;color:var(--ferrugem);text-underline-offset:3px}
+.schema-grade>*, .integra>*, .duas>*, .doc-split>*{min-width:0}
 
-@media (max-width:1080px){
+@media (max-width:1100px){
   .doc-split{grid-template-columns:1fr}
   .campos{position:static;max-height:none}
   .integra{grid-template-columns:1fr}
   .schema-grade{grid-template-columns:1fr}
+  .resumo-saida{grid-template-columns:1fr 1fr}
+  .resumo-saida div:nth-child(2){border-right:0}
+  .resumo-saida div:nth-child(n+3){border-top:1px solid var(--linha)}
 }
 @media (max-width:900px){
   :root{--rail:0px}
-  .rail{position:static;width:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--linha);overflow-x:auto}
-  .marca{padding:0 14px 0 0;border:0}
+  .rail{position:static;width:auto;flex-direction:row;align-items:center;gap:8px;padding:9px 12px;border-right:0;border-bottom:1px solid var(--linha-creme);overflow-x:auto}
+  .marca{padding:0 12px 0 0;border:0}
   .marca-sub{display:none}
   .rail-nav{display:flex;padding:0}
-  .rail-nav a{padding:7px 9px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
-  .rail-nav a[aria-current]{border-left:0;border-bottom-color:var(--tinta)}
+  .rail-nav a{padding:6px 8px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
+  .rail-nav a[aria-current]{border-left:0;border-bottom-color:var(--ferrugem)}
   .rail-pe{display:none}
   .principal{margin-left:0}
-  .barra{height:auto;flex-wrap:wrap;gap:10px;padding:9px 14px}
-  .conteudo{padding:20px 14px 70px}
-  .cabeca{flex-direction:column;gap:14px}
+  .barra{height:auto;flex-wrap:wrap;gap:9px;padding:8px 12px}
+  .conteudo{padding:16px 12px 60px}
+  .cabeca{flex-direction:column;gap:12px}
   .cabeca-lado{text-align:left}
-  .duas{grid-template-columns:1fr}
-  .titulo{font-size:26px}
-  .folha{padding:20px 18px}
-  .check{grid-template-columns:16px minmax(0,1fr)}
+  .titulo{font-size:18px}
+  .mat{padding:10px}
+  .folha{padding:18px 16px}
+  .check{grid-template-columns:15px minmax(0,1fr)}
   .check-fig{grid-column:2}
-  .aviso-flutuante{padding:9px 18px}
+  .aviso-flutuante{padding:8px 14px}
+  .ficha{grid-template-columns:1fr 1fr}
+  .excecao-card{flex-direction:column;gap:10px}
+  .exc-lado{text-align:left}
 }
-
-/* complementos */
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px}
-.chip{padding:5px 10px;border:1px solid var(--linha2);background:transparent;font-size:12px;border-radius:2px;cursor:pointer;color:var(--tinta2)}
-.chip:hover{border-color:var(--tinta2);background:#EAE4D6}
-.chip[aria-pressed="true"]{background:var(--tinta);color:#FBF9F3;border-color:var(--tinta)}
-.chip b{font-family:var(--mono);font-size:11px;margin-left:6px;opacity:.75;font-weight:500}
-.folha-boleto .caixa span{display:block;font-size:9.5px;color:#4A4F54;line-height:1.5}
-.folha-boleto .caixa .rot{margin-bottom:3px}
-.campo{font-family:inherit}
-.abas a b{font-weight:500}
-.tag{white-space:nowrap}
-.tipos a[aria-current] .meta{color:var(--tinta2)}
-
-.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:26px;border-top:1px solid var(--linha2)}
-.passos div{padding:14px 16px 4px 0;border-right:1px solid var(--linha);margin-right:16px}
-.passos div:last-child{border-right:0;margin-right:0;padding-right:0}
-.passos b{display:block;font-family:var(--serif);font-size:15px;font-weight:600;color:var(--tinta3)}
-.passos span{display:block;font-size:12.5px;font-weight:600;margin-top:3px}
-.passos p{font-size:11.5px;color:var(--tinta3);line-height:1.5;margin-top:5px;max-width:26ch}
-@media (max-width:900px){.passos{grid-template-columns:1fr 1fr}.passos div:nth-child(2){border-right:0}}
-
-.ficha{display:grid;grid-template-columns:1.5fr .8fr 1fr 1.2fr;gap:0;margin-top:18px;border-top:1px solid var(--linha2)}
-.ficha div{padding:11px 14px 0 0;border-right:1px solid var(--linha);margin-right:14px;min-width:0}
-.ficha div:last-child{border-right:0;margin-right:0}
-.ficha b{display:block;font-size:11px;font-weight:500;margin-top:5px;word-break:break-all;line-height:1.4;overflow-wrap:anywhere}
-@media (max-width:900px){.ficha{grid-template-columns:1fr 1fr}.ficha div:nth-child(2){border-right:0}}
-.tab-wrap{width:100%;overflow-x:auto}
-.schema-grade>*, .integra>*, .duas>*, .doc-split>*{min-width:0}
-
-.excecao-card{display:flex;justify-content:space-between;gap:26px;align-items:flex-start;margin-top:16px;background:#F6EBD1;border:1px solid #E1CB93;border-left:3px solid #A8761A;padding:13px 16px;max-width:78ch}
-.excecao-card .rot{color:#7C5A14}
-.exc-motivo{font-size:13px;line-height:1.55;color:#4B3A15;margin-top:6px}
-.exc-lado{flex:none;text-align:right;display:flex;flex-direction:column;gap:3px;min-width:132px}
-.exc-lado b{font-size:12.5px;font-weight:600;color:#3E3013}
-.exc-lado a{font-size:11.5px;color:#6B4E10;text-underline-offset:3px}
-.tab-rodape{display:flex;justify-content:space-between;gap:16px;padding:10px 12px 0;font-size:11.5px;color:var(--tinta3);font-variant-numeric:tabular-nums}
-@media (max-width:900px){.excecao-card{flex-direction:column;gap:12px}.exc-lado{text-align:left}}
-
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="rail">
-    <a class="marca" href="#/lotes" aria-label="Razão, ir para lotes">
-      <span class="marca-simbolo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="0.6" y="0.6" width="22.8" height="22.8" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="12" y="17.4" text-anchor="middle" font-family="Charter,Georgia,serif" font-size="14.5" fill="currentColor">R</text></svg></span>
+    <a class="marca" href="#/lotes" aria-label="Confere, ir para lotes">
+      <span class="marca-simbolo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1.1" y="1.1" width="29.8" height="29.8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.6" y="4.6" width="22.8" height="22.8" fill="none" stroke="currentColor" stroke-width="0.7"/><path d="M9.6 16.6l4.4 4.4L22.6 11" fill="none" stroke="currentColor" stroke-width="2.7"/></svg></span>
       <span class="marca-texto">
-        <span class="marca-nome">Razão</span>
-        <span class="marca-sub">motor de documentos</span>
+        <span class="marca-nome">Confere</span>
+        <span class="marca-sub">conferido antes de lançar</span>
       </span>
     </a>
     <nav class="rail-nav" id="railNav" aria-label="Seções"></nav>
     <div class="rail-pe">
       <div>schema 1.0.0</div>
       <div>motor 0.2.0</div>
-      <div class="rail-aviso">Documentos sintéticos</div>
+      <div class="rail-aviso">Dados sintéticos</div>
     </div>
   </aside>
   <div class="principal">
@@ -1236,133 +1229,9 @@ function prepararDocumento(doc, anteriores) {
 
 </script>
 <script>
-function objetoExport(doc) {
-  const campos = {};
-  const proveniencia = {};
-  doc.campos.forEach((c) => {
-    campos[c.chave] = c.valor;
-    proveniencia[c.chave] = { origem: c.origem, pagina: c.pagina, trecho: c.trecho };
-  });
-  const obj = {
-    schema_version: '1.0.0',
-    documento_id: doc.documentoId,
-    hash_documento: 'sha256:' + doc.hashDocumento,
-    tipo: doc.tipo,
-    veredito: doc.veredito,
-    moeda: 'BRL',
-    checagens: doc.checagens.map((c) => ({
-      id: c.id,
-      titulo: c.titulo,
-      status: c.status,
-      determinante: c.determinante,
-      determinou_veredito: c.determinou,
-      esperado: c.esperado,
-      encontrado: c.encontrado,
-      detalhe: c.detalhe,
-      motivo_codigo: c.status === 'reprovou' ? c.motivoCodigo : null
-    })),
-    ressalvas: doc.ressalvas,
-    excecoes: doc.excecoes,
-    proxima_acao: doc.proximaAcao,
-    requer_decisao_humana: doc.requerDecisaoHumana,
-    valor_lancavel_centavos: doc.valorLancavelCentavos,
-    vencimento: doc.vencimento,
-    campos,
-    proveniencia,
-    campos_ausentes: (doc.camposAusentes || []).map((f) => f.chave),
-    chave_idempotencia: doc.chaveIdempotencia,
-    trilha: {
-      processado_em: doc.geradoEm,
-      motor: '0.2.0',
-      schema: '1.0.0',
-      origem: 'documento sintético de demonstração'
-    }
-  };
-  if (doc.tipo === 'relatorio_gerencial_fii') {
-    obj.observacao = 'Tipo sem juiz aritmético: nenhuma checagem foi executada.';
-    obj.markdown = doc.markdown;
-  }
-  return obj;
-}
+/* Interface: estado, rotas e telas. Extração e checagem vêm dos blocos anteriores. */
 
-function exportJSON(doc) { return JSON.stringify(objetoExport(doc), null, 2); }
-
-function exportMD(doc) {
-  if (doc.tipo === 'relatorio_gerencial_fii') {
-    return `${doc.markdown}
----
-
-## Veredito do motor
-
-- **Estado:** sem checagem
-- **Próxima ação:** ler_como_contexto
-- **Documento:** ${doc.documentoId}
-- **Hash:** sha256:${doc.hashDocumento}
-- **Chave de idempotência:** ${doc.chaveIdempotencia}
-`;
-  }
-  const L = [];
-  L.push(`# ${doc.tipoLabel} · ${doc.cliente}`);
-  L.push('');
-  L.push(`**Veredito:** ${ROTULO[doc.veredito]}`);
-  L.push('');
-  L.push(doc.motivo);
-  L.push('');
-  L.push('## Para um agente');
-  L.push('');
-  L.push(`- valor_lancavel_centavos: ${doc.valorLancavelCentavos === null ? 'null' : doc.valorLancavelCentavos}`);
-  L.push(`- vencimento: ${doc.vencimento || 'null'}`);
-  L.push(`- proxima_acao: ${doc.proximaAcao.codigo}`);
-  L.push(`- requer_decisao_humana: ${doc.requerDecisaoHumana}`);
-  L.push(`- chave_idempotencia: ${doc.chaveIdempotencia}`);
-  L.push(`- documento_id: ${doc.documentoId}`);
-  L.push('');
-  L.push('## Campos');
-  L.push('');
-  L.push('| Campo | Valor | Origem | Página |');
-  L.push('| --- | --- | --- | --- |');
-  doc.campos.forEach((c) => {
-    L.push(`| ${c.secao} · ${c.rotulo} | ${valorCampo(c).replace(/\|/g, '\\|')} | ${c.origem} | ${c.pagina} |`);
-  });
-  L.push('');
-  L.push(`## ${doc.itens.rotulo} (${doc.itens.linhas.length})`);
-  L.push('');
-  if (doc.itens.linhas[0].data) {
-    L.push('| Data | Descrição | Valor |');
-    L.push('| --- | --- | --- |');
-    doc.itens.linhas.forEach((l) => L.push(`| ${dataBR(l.data)} | ${l.descricao} | R$ ${brl(Math.round(l.valor * 100))} |`));
-  } else if (doc.itens.linhas[0].area) {
-    L.push('| Imóvel | Área | Valor de aquisição |');
-    L.push('| --- | --- | --- |');
-    doc.itens.linhas.forEach((l) => L.push(`| ${l.descricao} | ${l.area} | R$ ${brl(Math.round(l.valor * 100))} |`));
-  } else {
-    L.push('| Descrição | Valor |');
-    L.push('| --- | --- |');
-    doc.itens.linhas.forEach((l) => L.push(`| ${l.descricao} | R$ ${brl(Math.round(l.valor * 100))} |`));
-  }
-  L.push('');
-  L.push('## Checagens');
-  L.push('');
-  L.push('| Checagem | Status | Esperado | Encontrado |');
-  L.push('| --- | --- | --- | --- |');
-  doc.checagens.forEach((c) => L.push(`| ${c.titulo} | ${c.status}${c.determinou ? ' (determinou)' : ''} | ${c.esperado} | ${c.encontrado} |`));
-  L.push('');
-  L.push('## O que não foi verificado');
-  L.push('');
-  doc.naoVerificado.forEach((p) => L.push(`- ${p}`));
-  L.push('');
-  L.push('## Trilha');
-  L.push('');
-  L.push(`- processado em ${doc.geradoEm} · motor 0.2.0 · schema 1.0.0 · origem documento sintético`);
-  L.push('');
-  return L.join('\n');
-}
-
-
-/* Interface: estado, rotas e as telas. A lógica de extração e de checagem vem antes. */
-
-/* Identidade num ponto só: nome e assinatura. Cor e tipografia ficam no :root do CSS. */
-const MARCA = { nome: 'Razão', assinatura: 'motor de documentos' };
+const MARCA = { nome: 'Confere', assinatura: 'conferido antes de lançar' };
 
 function aplicarMarca() {
   document.title = MARCA.nome + ' · ' + MARCA.assinatura;
@@ -1391,9 +1260,9 @@ const TIPOS = [
   { tipo: 'relatorio_gerencial_fii', nome: 'Relatório gerencial de FII', meta: 'Sem juiz aritmético: só leitura' }
 ];
 const ABAS = [
-  { id: 'campos', nome: 'Campos' },
+  { id: 'documento', nome: 'Documento' },
   { id: 'checagens', nome: 'Checagens' },
-  { id: 'integracao', nome: 'Integração' }
+  { id: 'saida', nome: 'Saída' }
 ];
 
 function valorCampo(c) {
@@ -1475,11 +1344,11 @@ function contagem() {
 function pendentesFila() {
   return DOCS_PREPARADOS
     .filter((d) => state.processados.has(d.id))
-    .filter((d) => d.veredito === 'excecao' || d.veredito === 'aprovado_com_ressalva')
+    .filter((d) => d.veredito === 'excecao')
     .filter((d) => !state.resolvidas.some((r) => r.docId === d.id))
     .filter((d) => state.cliente === 'todos' || d.cliente === state.cliente)
     .map((d) => {
-      const motivo = d.veredito === 'excecao' ? d.excecoes[0] : d.ressalvas[0];
+      const motivo = d.excecoes[0] || { codigo: null, texto: d.motivo };
       return { doc: d, codigo: motivo.codigo, texto: d.motivo || motivo.texto };
     });
 }
@@ -1500,12 +1369,13 @@ function parseRota() {
   const bruto = location.hash.replace(/^#\/?/, '');
   const p = bruto.split('/').filter(Boolean);
   if (!p.length) return { tela: 'entrada' };
+  if (p[0] === 'entrada') return { tela: 'entrada' };
   if (p[0] === 'lotes') return { tela: 'lotes' };
-  if (p[0] === 'documentos') return { tela: 'documentos' };
   if (p[0] === 'fila') return { tela: 'fila' };
+  if (p[0] === 'saidas') return { tela: 'saidas' };
   if (p[0] === 'trilha') return { tela: 'trilha' };
   if (p[0] === 'schemas') return { tela: 'schemas', tipo: p[1] || 'fatura_cartao' };
-  if (p[0] === 'doc') return { tela: 'doc', docId: p[1], aba: p[2] || 'campos' };
+  if (p[0] === 'doc') return { tela: 'doc', docId: p[1], aba: p[2] || 'documento' };
   return { tela: 'entrada' };
 }
 
@@ -1526,8 +1396,8 @@ function navegar(caminho) {
 }
 
 function secaoAtiva(tela) {
-  if (tela === 'entrada' || tela === 'lotes') return 'lotes';
-  if (tela === 'documentos' || tela === 'doc') return 'documentos';
+  if (tela === 'entrada') return 'entrada';
+  if (tela === 'lotes' || tela === 'doc') return 'lotes';
   return tela;
 }
 
@@ -1535,12 +1405,12 @@ function migalha() {
   const r = state.rota;
   const lt = state.lote ? state.lote.id : 'sem lote';
   const sep = '<i>/</i>';
-  if (r.tela === 'entrada') return '<b>Novo lote</b>';
-  if (r.tela === 'lotes') return `<b>Lotes</b>${state.lote ? `${sep}<a href="#/documentos">${lt}</a>` : ''}`;
-  if (r.tela === 'documentos') return `<a href="#/lotes">Lotes</a>${sep}<a href="#/lotes">${lt}</a>${sep}<b>Documentos</b>`;
-  if (r.tela === 'doc' && state.doc) return `<a href="#/documentos">Documentos</a>${sep}<a href="#/doc/${state.doc.id}/campos">${state.doc.documentoId}</a>${sep}<b>${(ABAS.find((a) => a.id === r.aba) || ABAS[0]).nome}</b>`;
-  if (r.tela === 'fila') return '<b>Fila do comprador</b>';
+  if (r.tela === 'entrada') return '<b>Entrada</b>';
+  if (r.tela === 'lotes') return `<b>Lotes</b>${state.lote ? `${sep}<a href="#/doc/A/documento">${lt}</a>` : ''}`;
+  if (r.tela === 'doc' && state.doc) return `<a href="#/lotes">${lt}</a>${sep}<a href="#/doc/${state.doc.id}/documento">${state.doc.documentoId}</a>${sep}<b>${(ABAS.find((a) => a.id === r.aba) || ABAS[0]).nome}</b>`;
+  if (r.tela === 'fila') return '<b>Fila</b>';
   if (r.tela === 'schemas') return `<a href="#/schemas">Schemas</a>${sep}<b>${(TIPOS.find((t) => t.tipo === state.schemaTipo) || TIPOS[0]).nome}</b>`;
+  if (r.tela === 'saidas') return '<b>Saídas</b>';
   if (r.tela === 'trilha') return '<b>Trilha</b>';
   return '';
 }
@@ -1580,9 +1450,9 @@ function previewFatura(doc) {
       </div>
     </div>
     <div data-regiao="lancamentos">
-      <div class="rot" style="margin-top:12px">Lançamentos</div>
+      <div class="rot" style="margin-top:10px">Lançamentos</div>
       <table class="lanc">
-        <thead><tr><th style="width:58px">Data</th><th>Estabelecimento</th><th class="num" style="width:94px">Valor</th></tr></thead>
+        <thead><tr><th style="width:56px">Data</th><th>Estabelecimento</th><th class="num" style="width:92px">Valor</th></tr></thead>
         <tbody>${p.lancamentos.map((l) => `<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="num">${esc(l[2])}</td></tr>`).join('')}</tbody>
       </table>
     </div>
@@ -1672,7 +1542,7 @@ function previewDoc(doc) {
   return previewRelatorio(doc);
 }
 
-/* ---------- tela: entrada ---------- */
+/* ---------- entrada ---------- */
 
 function formatarTamanho(bytes) {
   if (bytes >= 1048576) return (bytes / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB';
@@ -1709,9 +1579,9 @@ function filaUploadTabela() {
       <thead><tr><th>Arquivo</th><th>Tipo detectado</th><th class="num">Tamanho</th><th>Status</th><th></th></tr></thead>
       <tbody>${linhas}</tbody>
     </table>
-    <div class="fila-up-pe">
-      <span class="resumo">${pl(state.filaUpload.length, 'arquivo', 'arquivos')} · ${formatarTamanho(kb * 1024)}</span>
-      <button class="btn" data-acao="processar" ${prontos ? '' : 'disabled'}>Processar lote</button>
+    <div class="tab-rodape">
+      <span>${pl(state.filaUpload.length, 'arquivo', 'arquivos')} · ${formatarTamanho(kb * 1024)}</span>
+      <span><button class="btn" data-acao="processar" ${prontos ? '' : 'disabled'}>Processar lote</button></span>
     </div>
   </div>`;
 }
@@ -1720,110 +1590,30 @@ function telaEntrada() {
   return `
   <div class="cabeca">
     <div>
-      <span class="rot">Novo lote · 17/12/2026</span>
+      <span class="rot">Entrada</span>
       <h1 class="titulo">Carregar documentos</h1>
-      <p class="lede">Arraste os arquivos que o fornecedor mandou. O motor classifica o tipo, extrai cada campo com a origem, confere o que o próprio documento permite conferir e devolve um veredito com o motivo escrito.</p>
     </div>
     <div class="cabeca-lado">um lote por vez<br>tipos diferentes no mesmo lote</div>
   </div>
-  <div class="duas">
-    <div>
-      <div class="solta" id="solta">
-        <h3>Arraste os PDFs para cá</h3>
-        <p>Ou escolha os arquivos. A classificação é feita documento por documento, então fatura, boleto e relatório podem entrar juntos.</p>
-        <div class="acoes">
-          <button class="btn" data-acao="escolher">Escolher arquivos</button>
-          <button class="btn sec" data-acao="exemplo">Carregar exemplo</button>
-        </div>
-        <input type="file" id="arquivoInput" multiple accept=".pdf,.xml" hidden>
-      </div>
-      ${state.filaUpload.length ? (state.processando
-        ? `<div class="secao"><div class="secao-cabeca"><h2>Processando</h2><span class="rot">${state.filaUpload.filter((f) => f.docId).length} documentos</span></div>${filaProgresso()}</div>`
-        : filaUploadTabela()) : ''}
-      ${state.filaUpload.some((f) => !f.docId) ? '<p class="nota">O arquivo enviado ficou na fila sem processar. Esta demonstração lê apenas o lote de exemplo, que é sintético, e nada sai do navegador.</p>' : ''}
-      ${state.filaUpload.length ? '' : `<div class="passos">
-        <div><b>1</b><span>Leitura</span><p>Texto nativo do PDF, página por página, sem OCR.</p></div>
-        <div><b>2</b><span>Classificação</span><p>O tipo sai do cabeçalho e dos blocos de identificação e de totais.</p></div>
-        <div><b>3</b><span>Extração</span><p>Cada campo guarda a origem: impresso, calculado, cadastro ou código de barras.</p></div>
-        <div><b>4</b><span>Checagem</span><p>Dois lados do próprio documento comparados. O que não fecha vira exceção com motivo.</p></div>
-      </div>`}
+  <div class="solta" id="solta">
+    <h3>Arraste os PDFs para cá</h3>
+    <p>Ou escolha os arquivos. A classificação é feita documento por documento, então fatura, boleto e relatório podem entrar juntos.</p>
+    <div class="acoes">
+      <button class="btn" data-acao="escolher">Escolher arquivos</button>
     </div>
-    <aside>
-      <div class="painel">
-        <div class="painel-cabeca"><span class="rot">Lote de exemplo</span><span class="tag neutro">sintético</span></div>
-        <div class="painel-corpo">
-          <p class="nota" style="margin:0">Seis documentos, três tipos, uma fatura reenviada e um número que não pôde ser lido. É o que mostra o motor inteiro.</p>
-          <ul class="exemplo-lista">
-            <li><span>Faturas de cartão</span><span>4</span></li>
-            <li><span>Boleto de concessionária</span><span>1</span></li>
-            <li><span>Relatório de FII</span><span>1</span></li>
-          </ul>
-          <ul class="exemplo-lista">
-            <li><span>Fatura reenviada no lote</span><span>1</span></li>
-            <li><span>Número do documento ilegível</span><span>1</span></li>
-          </ul>
-        </div>
-      </div>
-      <p class="nota" style="margin-top:16px">Tudo é sintético e declarado. O motor roda no navegador, sem chamar modelo e sem rede.</p>
-    </aside>
-  </div>`;
-}
-
-/* ---------- tela: lotes ---------- */
-
-function telaLotes() {
-  const c = contagem();
-  const abertos = state.lote ? 1 : 0;
-  const corpo = state.lote ? `
-    <table class="tab">
-      <thead><tr><th>Lote</th><th>Documentos</th><th class="num">Aprovados</th><th class="num">Com ressalva</th><th class="num">Exceções</th><th class="num">Sem checagem</th><th></th></tr></thead>
-      <tbody>
-        <tr class="clicavel" data-acao="abrir-lote">
-          <td>
-            <div class="celula-tipo">${state.lote.id}</div>
-            <div class="celula-sub">aberto às ${state.lote.abertoEm} · processado</div>
-          </td>
-          <td>${c.processados} de ${DOCS_PREPARADOS.length}</td>
-          <td class="num">${c.aprovado}</td>
-          <td class="num">${c.aprovado_com_ressalva}</td>
-          <td class="num">${c.excecao}</td>
-          <td class="num">${c.sem_checagem}</td>
-          <td class="fim"><button class="btn sec mini" data-acao="abrir-lote">Abrir documentos</button></td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="secao">
-      <div class="secao-cabeca"><h2>Documentos do lote</h2><span class="rot">${pl(c.processados, 'documento', 'documentos')}</span></div>
-      <table class="tab">
-        <thead><tr><th>Documento</th><th>Cliente</th><th class="num">Valor</th><th class="num">Vencimento</th><th>Veredito</th></tr></thead>
-        <tbody>${DOCS_PREPARADOS.filter((d) => state.processados.has(d.id)).map((d) => `<tr class="clicavel" data-doc="${d.id}">
-          <td><div class="celula-tipo">${esc(d.tipoLabel)}</div><div class="celula-sub">${esc(d.arquivo)}</div></td>
-          <td>${esc(d.cliente)}</td>
-          <td class="num">${d.valorTotalCentavos === null ? '<span class="na">não se aplica</span>' : 'R$ ' + brl(d.valorTotalCentavos)}</td>
-          <td class="num">${d.vencimento ? dataBR(d.vencimento) : '<span class="na">não se aplica</span>'}</td>
-          <td>${selo(d.veredito)}</td>
-        </tr>`).join('')}</tbody>
-      </table>
-      <div class="tab-rodape"><span>mostrando ${c.processados} de ${DOCS_PREPARADOS.length}</span><span>${pl(c.aprovado, 'aprovado', 'aprovados')} · ${pl(c.excecao, 'exceção', 'exceções')}</span></div>
-    </div>` : `
-    <div class="vazio">
-      <p>Nenhum lote nesta sessão. O lote começa na tela de carregar documentos.</p>
-      <button class="btn" data-acao="novo-lote">Carregar documentos</button>
-    </div>`;
-
-  return `
-  <div class="cabeca">
-    <div>
-      <span class="rot">Lotes</span>
-      <h1 class="titulo">${abertos === 0 ? 'Nenhum lote aberto.' : abertos === 1 ? 'Um lote aberto.' : `${abertos} lotes abertos.`}</h1>
-      <p class="lede">Cada lote é um conjunto de arquivos recebidos de uma vez. O veredito de cada documento vale para o lote: a checagem de repetição só compara com o que entrou antes.</p>
-    </div>
-    <div class="acoes"><button class="btn sec" data-acao="novo-lote">Novo lote</button></div>
+    <input type="file" id="arquivoInput" multiple accept=".pdf,.xml" hidden>
   </div>
-  ${corpo}`;
+  <div class="exemplo-linha">
+    <p><b>Lote de exemplo.</b> 6 documentos sintéticos, 3 tipos, uma fatura reenviada e um número de documento ilegível. Nada sai do navegador.</p>
+    <button class="btn sec mini" data-acao="exemplo">Carregar lote de exemplo</button>
+  </div>
+  ${state.filaUpload.length ? (state.processando
+    ? `<div class="secao"><div class="secao-cabeca"><h2>Processando</h2><span class="rot">${pl(state.filaUpload.filter((f) => f.docId).length, 'documento', 'documentos')}</span></div>${filaProgresso()}</div>`
+    : filaUploadTabela()) : ''}
+  ${state.filaUpload.some((f) => !f.docId) ? '<p class="nota">O arquivo enviado ficou na fila sem processar. Esta demonstração lê apenas o lote de exemplo, que é sintético.</p>' : ''}`;
 }
 
-/* ---------- tela: documentos ---------- */
+/* ---------- lotes ---------- */
 
 function docsProcessados() {
   return DOCS_PREPARADOS.filter((d) => state.processados.has(d.id))
@@ -1834,12 +1624,16 @@ function docsFiltrados() {
   return docsProcessados().filter((d) => state.filtro === 'todos' || d.veredito === state.filtro);
 }
 
-function telaDocumentos() {
+function chipsFiltro(base) {
+  const conta = (v) => base.filter((d) => d.veredito === v).length;
+  return [['todos', 'Todos', base.length], ['aprovado', 'Aprovados', conta('aprovado')], ['aprovado_com_ressalva', 'Com ressalva', conta('aprovado_com_ressalva')], ['excecao', 'Exceções', conta('excecao')], ['sem_checagem', 'Sem checagem', conta('sem_checagem')]]
+    .map(([id, nome, n]) => `<button class="chip" data-acao="filtrar" data-filtro="${id}" aria-pressed="${state.filtro === id}">${nome}<b>${n}</b></button>`).join('');
+}
+
+function telaLotes() {
+  const c = contagem();
   const base = docsProcessados();
   const lista = docsFiltrados();
-  const conta = (v) => base.filter((d) => d.veredito === v).length;
-  const chips = [['todos', 'Todos', base.length], ['aprovado', 'Aprovados', conta('aprovado')], ['aprovado_com_ressalva', 'Com ressalva', conta('aprovado_com_ressalva')], ['excecao', 'Exceções', conta('excecao')], ['sem_checagem', 'Sem checagem', conta('sem_checagem')]]
-    .map(([id, nome, n]) => `<button class="chip" data-acao="filtrar" data-filtro="${id}" aria-pressed="${state.filtro === id}">${nome}<b>${n}</b></button>`).join('');
 
   const linhas = lista.map((d) => `
     <tr class="clicavel" data-doc="${d.id}">
@@ -1854,31 +1648,57 @@ function telaDocumentos() {
       <td class="fim"><span class="btn sec mini">Abrir</span></td>
     </tr>`).join('');
 
+  const corpo = state.lote ? `
+    <table class="tab">
+      <thead><tr><th>Lote</th><th>Aberto</th><th class="num">Documentos</th><th class="num">Aprovados</th><th class="num">Com ressalva</th><th class="num">Exceções</th><th class="num">Sem checagem</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><div class="celula-tipo">${esc(state.lote.id)}</div><div class="celula-sub">processado</div></td>
+          <td class="mono">${esc(state.lote.abertoEm)}</td>
+          <td class="num">${c.processados}</td>
+          <td class="num">${c.aprovado}</td>
+          <td class="num">${c.aprovado_com_ressalva}</td>
+          <td class="num">${c.excecao}</td>
+          <td class="num">${c.sem_checagem}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="secao">
+      <div class="secao-cabeca"><h2>Documentos do lote</h2><span class="rot">${pl(base.length, 'documento', 'documentos')}</span></div>
+      <div class="chips"><span class="rot">Veredito</span>${chipsFiltro(base)}</div>
+      <table class="tab">
+        <thead><tr><th>Documento</th><th>Cliente</th><th class="num">Valor</th><th class="num">Vencimento</th><th>Veredito</th><th></th></tr></thead>
+        <tbody>${linhas || `<tr><td colspan="6"><span class="na">Nenhum documento com esse veredito.</span></td></tr>`}</tbody>
+      </table>
+      <div class="tab-rodape">
+        <span>mostrando ${lista.length} de ${base.length}</span>
+        <span>${pl(c.aprovado, 'aprovado', 'aprovados')} · ${pl(c.excecao, 'exceção', 'exceções')}</span>
+      </div>
+    </div>` : `
+    <div class="vazio">
+      <p>Nenhum lote nesta sessão.</p>
+      <button class="btn" data-acao="novo-lote">Ir para a entrada</button>
+    </div>`;
+
   return `
   <div class="cabeca">
     <div>
-      <span class="rot">Documentos${state.lote ? ' · ' + state.lote.id : ''}</span>
-      <h1 class="titulo">${pl(base.length, 'documento processado', 'documentos processados')}${state.cliente === 'todos' ? '' : ' · ' + esc(state.cliente)}</h1>
-      <p class="lede">O veredito vem antes da tela: aprovado, aprovado com ressalva, exceção ou sem checagem. Cada linha leva ao documento, aos campos com origem e às checagens que rodaram.</p>
+      <span class="rot">Lotes</span>
+      <h1 class="titulo">${state.lote ? esc(state.lote.id) : 'Nenhum lote aberto'}</h1>
     </div>
-    <div class="cabeca-lado">${state.lote ? 'lote ' + state.lote.id + '<br>' : ''}schema 1.0.0</div>
+    <div class="acoes"><button class="btn sec" data-acao="novo-lote">Novo lote</button></div>
   </div>
-  ${base.length ? `<div class="chips">${chips}</div>
-  <table class="tab">
-    <thead><tr><th>Documento</th><th>Cliente</th><th class="num">Valor</th><th class="num">Vencimento</th><th>Veredito</th><th></th></tr></thead>
-    <tbody>${linhas || `<tr><td colspan="6"><span class="na">Nenhum documento com esse veredito.</span></td></tr>`}</tbody>
-  </table>
-  <div class="tab-rodape"><span>mostrando ${lista.length} de ${base.length}</span><span>${state.lote ? 'lote ' + state.lote.id : ''}</span></div>` : `<div class="vazio"><p>Nenhum documento processado ainda. O lote começa na tela de carregar documentos.</p><button class="btn" data-acao="novo-lote">Carregar documentos</button></div>`}`;
+  ${corpo}`;
 }
 
-/* ---------- tela: documento ---------- */
+/* ---------- documento ---------- */
 
 function ficha(doc) {
   return `<div class="ficha">
     <div><span class="rot">Arquivo</span><b>${esc(doc.arquivo)}</b></div>
-    <div><span class="rot">Tipo</span><b class="mono">${esc(doc.tipo)}</b></div>
-    <div><span class="rot">Hash do arquivo</span><b class="mono">${esc(doc.hashDocumento.slice(0, 8))}…${esc(doc.hashDocumento.slice(-6))}</b></div>
-    <div><span class="rot">Chave de idempotência</span><b class="mono">${esc(doc.chaveIdempotencia)}</b></div>
+    <div><span class="rot">Tipo</span><b>${esc(doc.tipo)}</b></div>
+    <div><span class="rot">Hash do arquivo</span><b>${esc(doc.hashDocumento.slice(0, 8))}…${esc(doc.hashDocumento.slice(-6))}</b></div>
+    <div><span class="rot">Chave de idempotência</span><b>${esc(doc.chaveIdempotencia)}</b></div>
   </div>`;
 }
 
@@ -1897,9 +1717,66 @@ function painelCampos(doc) {
   return `<aside class="campos">
     <div class="campos-cabeca"><span class="rot">Campos extraídos</span><span class="mono" style="font-size:11px">${doc.campos.length}</span></div>
     <div class="campos-lista">${html}</div>
-    <div class="campos-pe">Passe o mouse em um campo para acender o trecho no documento. O último número é a leitura do motor, não probabilidade de acerto.</div>
+    <div class="campos-pe">Passe o mouse em um campo para acender o trecho na folha. O número menor é a leitura do motor, não probabilidade de acerto.</div>
   </aside>`;
 }
+
+function telaDoc() {
+  const d = state.doc;
+  if (!d) return `<div class="vazio"><p>Documento não encontrado neste lote.</p><button class="btn" data-acao="ir-lotes">Ver lotes</button></div>`;
+  const aba = state.rota.aba || 'documento';
+  const abas = ABAS.map((a) => {
+    const n = a.id === 'checagens' ? `<b>${d.checagens.length}</b>` : a.id === 'documento' ? `<b>${d.campos.length}</b>` : '';
+    return `<a href="#/doc/${d.id}/${a.id}" ${a.id === aba ? 'aria-current="page"' : ''}>${a.nome}${n}</a>`;
+  }).join('');
+
+  const corpo = aba === 'checagens' ? telaChecagens(d)
+    : aba === 'saida' ? telaSaida(d)
+    : `<div class="doc-split">
+        <div class="doc-wrap">
+          <div class="mat">
+            <div class="mat-rot"><span>Documento original</span><span>${esc(d.arquivo)} · página 1 de ${d.paginas}</span></div>
+            ${previewDoc(d)}
+          </div>
+          ${ficha(d)}
+        </div>
+        ${painelCampos(d)}
+      </div>`;
+
+  return `
+  <div class="doc-cabeca">
+    <div>
+      <span class="rot">Documento · ${state.lote ? esc(state.lote.id) : 'lote'}</span>
+      <h1>${esc(d.tipoLabel)}</h1>
+      <div class="doc-sub">
+        <b>${esc(d.cliente)}</b><i>·</i>
+        <span class="mono">${esc(d.documentoId)}</span><i>·</i>
+        <span>${pl(d.paginas, 'página', 'páginas')}</span><i>·</i>
+        <span class="mono">${d.valorTotalCentavos === null ? 'sem valor a pagar' : 'R$ ' + brl(d.valorTotalCentavos)}</span>
+      </div>
+      <div style="margin-top:12px">${selo(d.veredito)}</div>
+      ${(d.veredito === 'excecao' || d.veredito === 'aprovado_com_ressalva')
+        ? `<div class="excecao-card">
+            <div>
+              <span class="rot">${d.veredito === 'excecao' ? 'Exceção' : 'Ressalva'} · ${esc((d.checagemDecisiva && d.checagemDecisiva.motivoCodigo) || '')}</span>
+              <p class="exc-motivo">${esc(d.motivo)}</p>
+            </div>
+            <div class="exc-lado">
+              <span class="rot">Responsável</span>
+              <b>Marina Duarte</b>
+              <a href="#/fila">Abrir na fila</a>
+            </div>
+          </div>`
+        : `<p class="doc-motivo">${esc(d.motivo)}</p>`}
+    </div>
+    <div class="acoes">
+      <button class="btn sec mini" data-acao="reprocessar" data-doc="${d.id}">Reprocessar</button>
+    </div>
+  </div>
+  <nav class="abas">${abas}</nav>
+  ${corpo}`;
+}
+/* ---------- checagens ---------- */
 
 function telaChecagens(doc) {
   const lista = doc.checagens.length
@@ -1924,10 +1801,7 @@ function telaChecagens(doc) {
     : `<div class="vazio-checagem">Checagens executadas: <span class="mono">0</span>. O veredito fica registrado como <span class="mono">sem checagem</span> e a saída serve para leitura, não para pagamento.</div>`;
 
   return `
-  <div class="secao" style="margin-top:26px">
-    <p class="lede" style="margin-bottom:18px">${doc.checagens.length
-      ? 'Cada linha compara dois lados do próprio documento, sem confiar na leitura. A checagem marcada como determinante foi a que decidiu o veredito; checagem que não pôde rodar aparece como não aplicável, nunca como aprovada.'
-      : 'Nenhum número deste relatório é conferido por soma. Este tipo não tem juiz aritmético, e o motor registra isso em vez de inventar um veredito.'}</p>
+  <div class="secao" style="margin-top:20px">
     <div class="checks">${lista}</div>
     <div class="nao-afirma">
       <div class="rot">O que esta tela não afirma</div>
@@ -1935,6 +1809,8 @@ function telaChecagens(doc) {
     </div>
   </div>`;
 }
+
+/* ---------- saída ---------- */
 
 function mapeamento(doc) {
   const v = (k) => valorCampo(campo(doc, k));
@@ -1968,7 +1844,14 @@ function mapeamento(doc) {
   ];
 }
 
-function telaIntegracao(doc) {
+const ACAO_CURTA = {
+  lancar: 'Criar o lançamento, sem revisão humana',
+  lancar_apos_confirmacao: 'Lançar depois de uma confirmação',
+  fila_comprador: 'Não lançar: conferir o original na fila',
+  ler_como_contexto: 'Ler como contexto, sem lançar'
+};
+
+function telaSaida(doc) {
   const rel = doc.tipo === 'relatorio_gerencial_fii';
   const destino = rel
     ? { nome: 'Índice de leitura do agente', host: 'indice.exemplo.com.br', metodo: 'PUT', rota: '/v1/relatorios', idem: false }
@@ -1998,123 +1881,82 @@ ${destino.idem ? `Idempotency-Key: ${doc.chaveIdempotencia}\n` : ''}Content-Type
 ${corpo}`;
 
   const mapa = mapeamento(doc).map(([origem, alvo, valor]) => `<tr><td class="mono" style="font-size:11.5px">${esc(origem)}</td><td class="mono" style="font-size:11.5px">${esc(alvo)}</td><td>${esc(valor)}</td></tr>`).join('');
+  const valorLancavel = doc.valorLancavelCentavos === null ? '—' : 'R$ ' + brl(doc.valorLancavelCentavos);
 
   return `
-  <div class="secao" style="margin-top:26px">
-    <div class="integra">
-      <div>
-        <div class="secao-cabeca"><h2>Destino</h2><span class="rot">${rel ? 'leitura' : 'lançamento'}</span></div>
-        <dl class="def" style="margin-top:12px">
-          <dt>Sistema</dt><dd>${esc(destino.nome)}</dd>
-          <dt>Endpoint</dt><dd class="mono">${esc(destino.metodo)} ${esc(destino.rota)}</dd>
-          <dt>Host</dt><dd class="mono">${esc(destino.host)}</dd>
-          <dt>Autenticação</dt><dd>Bearer, token guardado no cofre do comprador</dd>
-          <dt>Repetição</dt><dd>${destino.idem ? 'cabeçalho Idempotency-Key com a chave do documento' : 'sem chave de repetição: o índice aceita reenvio'}</dd>
-          <dt>Em caso de erro</dt><dd>3 tentativas, 30 s, 2 min e 10 min. Depois disso o documento volta para a fila.</dd>
-        </dl>
-
-        <div class="secao-cabeca" style="margin-top:30px"><h2>O que é enviado</h2><span class="rot">${mapeamento(doc).length} campos</span></div>
-        <table class="tab" style="margin-top:12px">
-          <thead><tr><th>Campo no motor</th><th>Campo no destino</th><th>Valor neste documento</th></tr></thead>
-          <tbody>${mapa}</tbody>
-        </table>
-
-        <div class="secao-cabeca" style="margin-top:30px"><h2>O que não sai</h2></div>
-        <ul class="aviso-lista" style="margin-top:12px">
-          <li>O PDF original. O destino recebe os campos, não o arquivo.</li>
-          ${rel ? '<li>Nenhum valor é lançado: o destino só indexa o texto do relatório.</li>' : '<li>O número completo do cartão. Só os quatro últimos dígitos.</li>'}
-          <li>Os trechos de onde cada campo saiu. Eles ficam na trilha, para auditoria.</li>
-          <li>Qualquer dado de outro documento do lote.</li>
-        </ul>
-      </div>
-      <div>
-        <div class="secao-cabeca"><h2>Exemplo de chamada</h2></div>
-        <pre class="codigo" style="margin-top:12px">${esc(chamada)}</pre>
-        <div class="acoes" style="margin-top:12px">
-          <button class="btn sec mini" data-acao="ver-payload">${state.payload ? 'Ocultar payload' : 'Ver payload'}</button>
-          <button class="btn sec mini" data-acao="copiar">Copiar JSON</button>
-          <button class="btn sec mini" data-acao="baixar-json">Baixar JSON</button>
-          <button class="btn sec mini" data-acao="baixar-md">Baixar markdown</button>
-        </div>
-        <p class="nota">O payload inteiro fica atrás do botão: ${rel ? 'o JSON traz os campos e o markdown do relatório' : 'o JSON traz o veredito, o valor lançável, os dois lados de cada checagem e a chave de idempotência'}.</p>
-      </div>
+  <div class="secao" style="margin-top:20px">
+    <div class="secao-cabeca"><h2>Resumo lançável</h2><span class="rot">${ROTULO[doc.veredito]}</span></div>
+    <div class="resumo-saida">
+      <div class="destaque"><span class="rot">Valor a lançar</span><b>${valorLancavel}</b></div>
+      <div><span class="rot">Vencimento</span><b>${doc.vencimento ? dataBR(doc.vencimento) : '—'}</b></div>
+      <div class="fraco"><span class="rot">Próxima ação</span><b>${esc(ACAO_CURTA[doc.proximaAcao.codigo] || doc.proximaAcao.codigo)}</b></div>
+      <div class="fraco"><span class="rot">Requer decisão humana</span><b>${doc.requerDecisaoHumana ? 'Sim' : 'Não'}</b></div>
     </div>
-    ${state.payload ? `<div class="secao">
-      <div class="secao-cabeca"><h2>Payload</h2><span class="rot">documento.extraido/v1.0.0</span></div>
-      <div class="pre-payload"><pre>${esc(exportJSON(doc))}</pre></div>
-    </div>` : ''}
+    <dl class="def">
+      <dt>Destino</dt><dd>${esc(destino.nome)}</dd>
+      <dt>Endpoint</dt><dd class="mono">${esc(destino.metodo)} ${esc(destino.rota)}</dd>
+      <dt>Chave de idempotência</dt><dd class="mono">${esc(doc.chaveIdempotencia)}</dd>
+      <dt>Se der erro</dt><dd>3 tentativas: 30 s, 2 min e 10 min. Depois o documento volta para a fila.</dd>
+    </dl>
+
+    <div class="secao-cabeca" style="margin-top:26px"><h2>Campos enviados</h2><span class="rot">${pl(mapeamento(doc).length, 'campo', 'campos')}</span></div>
+    <table class="tab" style="margin-top:10px">
+      <thead><tr><th>Campo no motor</th><th>Campo no destino</th><th>Valor neste documento</th></tr></thead>
+      <tbody>${mapa}</tbody>
+    </table>
+
+    <div class="secao-cabeca" style="margin-top:26px"><h2>O que não sai</h2></div>
+    <ul class="aviso-lista">
+      <li>O PDF original. O destino recebe os campos, não o arquivo.</li>
+      ${rel ? '<li>Nenhum valor é lançado: o destino só indexa o texto do relatório.</li>' : '<li>O número completo do cartão. Só os quatro últimos dígitos.</li>'}
+      <li>Os trechos de onde cada campo saiu. Eles ficam na trilha, para auditoria.</li>
+      <li>Qualquer dado de outro documento do lote.</li>
+    </ul>
+
+    <div class="secao-cabeca" style="margin-top:26px"><h2>Chamada e payload</h2><span class="rot">${destino.idem ? 'com chave de repetição' : 'sem chave de repetição'}</span></div>
+    <div class="acoes" style="margin-top:12px">
+      <button class="btn sec mini" data-acao="ver-payload">${state.payload ? 'Ocultar JSON' : 'Ver JSON'}</button>
+      <button class="btn sec mini" data-acao="copiar">Copiar JSON</button>
+      <button class="btn sec mini" data-acao="baixar-json">Baixar JSON</button>
+      <button class="btn sec mini" data-acao="baixar-md">Baixar markdown</button>
+      <span class="nota" style="margin:0">${rel ? 'O JSON traz os campos e o markdown do relatório.' : 'O JSON traz o veredito, o valor lançável, os dois lados de cada checagem e a chave de idempotência.'}</span>
+    </div>
+    <pre class="codigo" style="margin-top:12px">${esc(chamada)}</pre>
+    ${state.payload ? `<div class="pre-payload"><pre>${esc(exportJSON(doc))}</pre></div>` : ''}
   </div>`;
 }
 
-function telaDoc() {
-  const d = state.doc;
-  if (!d) return `<div class="vazio"><p>Documento não encontrado neste lote.</p><button class="btn" data-acao="ir-documentos">Ver documentos</button></div>`;
-  const aba = state.rota.aba || 'campos';
-  const abas = ABAS.map((a) => {
-    const n = a.id === 'checagens' ? `<b>${d.checagens.length}</b>` : a.id === 'campos' ? `<b>${d.campos.length}</b>` : '';
-    return `<a href="#/doc/${d.id}/${a.id}" ${a.id === aba ? 'aria-current="page"' : ''}>${a.nome}${n}</a>`;
-  }).join('');
+/* ---------- fila ---------- */
 
-  const corpo = aba === 'checagens' ? telaChecagens(d)
-    : aba === 'integracao' ? telaIntegracao(d)
-    : `<div class="doc-split"><div class="doc-wrap">${previewDoc(d)}${ficha(d)}</div>${painelCampos(d)}</div>`;
-
-  return `
-  <div class="doc-cabeca">
-    <div>
-      <span class="rot">Documento · ${state.lote ? state.lote.id : 'lote'}</span>
-      <h1>${esc(d.tipoLabel)}</h1>
-      <div class="doc-sub">
-        <b>${esc(d.cliente)}</b><i>·</i>
-        <span class="mono">${esc(d.documentoId)}</span><i>·</i>
-        <span>${pl(d.paginas, 'página', 'páginas')}</span><i>·</i>
-        <span>${d.valorTotalCentavos === null ? 'sem valor a pagar' : 'R$ ' + brl(d.valorTotalCentavos)}</span>
-      </div>
-      <div style="margin-top:14px">${selo(d.veredito)}</div>
-      ${(d.veredito === 'excecao' || d.veredito === 'aprovado_com_ressalva')
-        ? `<div class="excecao-card">
-            <div>
-              <span class="rot">${d.veredito === 'excecao' ? 'Exceção' : 'Ressalva'} · ${esc((d.checagemDecisiva && d.checagemDecisiva.motivoCodigo) || '')}</span>
-              <p class="exc-motivo">${esc(d.motivo)}</p>
-            </div>
-            <div class="exc-lado">
-              <span class="rot">Responsável</span>
-              <b>Marina Duarte</b>
-              <a href="#/fila">Abrir na fila</a>
-            </div>
-          </div>`
-        : `<p class="doc-motivo">${esc(d.motivo)}</p>`}
-    </div>
-    <div class="acoes">
-      <button class="btn sec mini" data-acao="reprocessar" data-doc="${d.id}">Reprocessar</button>
-    </div>
-  </div>
-  <nav class="abas">${abas}</nav>
-  ${corpo}`;
-}
-
-/* ---------- tela: fila ---------- */
+const ACOES_POR_MOTIVO = {
+  DUPLICADO: [['descartar', 'Descartar duplicata', 'btn'], ['segunda-via', 'Pedir segunda via', 'btn sec']],
+  CAMPO_OBRIGATORIO_AUSENTE: [['segunda-via', 'Pedir segunda via', 'btn'], ['reprocessar', 'Reprocessar', 'btn sec']],
+  VALOR_CODIGO_DIVERGE: [['conferir', 'Conferir original', 'btn'], ['segunda-via', 'Pedir segunda via', 'btn sec']],
+  VENCIMENTO_CODIGO_DIVERGE: [['conferir', 'Conferir original', 'btn'], ['segunda-via', 'Pedir segunda via', 'btn sec']],
+  SOMA_DIVERGE: [['conferir', 'Conferir original', 'btn'], ['segunda-via', 'Pedir segunda via', 'btn sec']],
+  DV_INVALIDO: [['conferir', 'Conferir original', 'btn'], ['segunda-via', 'Pedir segunda via', 'btn sec']]
+};
+const ACOES_PADRAO = [['conferir', 'Conferir original', 'btn'], ['reprocessar', 'Reprocessar', 'btn sec']];
 
 function telaFila() {
   const pendentes = pendentesFila();
   const linhas = pendentes.map((item) => {
     const d = item.doc;
+    const acoes = ACOES_POR_MOTIVO[item.codigo] || ACOES_PADRAO;
     return `<tr>
       <td>
         <div class="celula-tipo">${esc(d.tipoLabel)}</div>
         <div class="celula-sub">${esc(d.documentoId)} · ${esc(d.cliente)}</div>
       </td>
       <td>
-        <div class="motivo-code">${esc(item.codigo)}</div>
+        <div class="motivo-code">${esc(item.codigo || 'SEM_CODIGO')}</div>
         <div class="motivo-cel">${esc(item.texto)}</div>
-        <div class="fila-resp">Atribuído a <b>Marina Duarte</b></div>
+        <div class="fila-resp">Responsável: <b>Marina Duarte</b></div>
       </td>
-      <td class="num">${d.valorLancavelCentavos === null ? '<span class="na">não lançável</span>' : 'R$ ' + brl(d.valorLancavelCentavos)}</td>
+      <td class="num">${d.valorTotalCentavos === null ? '<span class="na">não lançável</span>' : 'R$ ' + brl(d.valorTotalCentavos)}</td>
       <td>
         <div class="acao-cel">
-          ${d.veredito === 'aprovado_com_ressalva' ? `<button class="btn mini" data-acao="confirmar" data-doc="${d.id}">Confirmar ressalva</button>` : ''}
-          <button class="btn sec mini" data-acao="segunda-via" data-doc="${d.id}">Pedir segunda via</button>
-          <button class="btn sec mini" data-acao="reprocessar" data-doc="${d.id}">Reprocessar</button>
+          ${acoes.map(([acao, rotulo, classe]) => `<button class="${classe} mini" data-acao="${acao}" data-doc="${d.id}">${rotulo}</button>`).join('')}
           <a class="btn limpo mini" href="#/doc/${d.id}/checagens">Ver checagens</a>
         </div>
       </td>
@@ -2124,23 +1966,22 @@ function telaFila() {
   return `
   <div class="cabeca">
     <div>
-      <span class="rot">Fila do comprador</span>
-      <h1 class="titulo">${pendentes.length ? pl(pendentes.length, 'documento esperando gente', 'documentos esperando gente') : 'Nada esperando gente.'}</h1>
-      <p class="lede">Só entra aqui o documento com ressalva ou exceção. O motor não confirma, não pede segunda via e não decide por quem opera a fila: ele deixa o motivo escrito e a ação sugerida.</p>
+      <span class="rot">Fila</span>
+      <h1 class="titulo">${pendentes.length ? pl(pendentes.length, 'exceção esperando gente', 'exceções esperando gente') : 'Nenhuma exceção aberta'}</h1>
     </div>
-    <div class="cabeca-lado">${pl(state.resolvidas.length, 'resolvido', 'resolvidos')} nesta sessão</div>
+    <div class="cabeca-lado">${pl(state.resolvidas.length, 'resolvida', 'resolvidas')} nesta sessão</div>
   </div>
   ${pendentes.length ? `<table class="tab">
-      <thead><tr><th style="width:22%">Documento</th><th style="width:36%">Motivo</th><th class="num" style="width:11%">Valor lançável</th><th>Ação</th></tr></thead>
+      <thead><tr><th style="width:20%">Documento</th><th style="width:31%">Motivo</th><th class="num" style="width:10%">Valor</th><th>Ação</th></tr></thead>
       <tbody>${linhas}</tbody>
-    </table>` : `<div class="vazio"><p>A fila está vazia. Nenhum documento processado nesta sessão ficou com ressalva ou exceção.</p><a class="btn sec" href="#/documentos">Ver documentos</a></div>`}
+    </table>` : `<div class="vazio"><p>A fila está vazia. Nenhum documento processado nesta sessão ficou como exceção.</p><a class="btn sec" href="#/lotes">Ver lotes</a></div>`}
   ${state.resolvidas.length ? `<div class="secao"><div class="secao-cabeca"><h2>Resolvidas nesta sessão</h2><span class="rot">${state.resolvidas.length}</span></div>
     <table class="tab"><thead><tr><th>Documento</th><th>Ação</th><th class="num">Hora</th></tr></thead><tbody>
-      ${state.resolvidas.map((r) => `<tr><td class="mono" style="font-size:12px">${esc(r.documento)}</td><td>${esc(r.acao)}</td><td class="num mono">${esc(r.quando)}</td></tr>`).join('')}
+      ${state.resolvidas.map((r) => `<tr><td class="mono" style="font-size:11.5px">${esc(r.documento)}</td><td>${esc(r.acao)}</td><td class="num">${esc(r.quando)}</td></tr>`).join('')}
     </tbody></table></div>` : ''}`;
 }
 
-/* ---------- tela: schemas ---------- */
+/* ---------- schemas (modo leitura) ---------- */
 
 function telaSchemas() {
   const tipo = state.schemaTipo;
@@ -2153,15 +1994,15 @@ function telaSchemas() {
     <a href="#/schemas/${t.tipo}" ${t.tipo === tipo ? 'aria-current="page"' : ''}>
       <span class="nome">${esc(t.nome)}</span>
       <span class="meta">${esc(t.meta)}</span>
-      <span class="meta">${DOCS_PREPARADOS.filter((d) => d.tipo === t.tipo).length} no lote</span>
+      <span class="meta">${pl(DOCS_PREPARADOS.filter((d) => d.tipo === t.tipo).length, 'documento no lote', 'documentos no lote')}</span>
     </a>`).join('');
 
   let detalhe;
   if (!schema) {
     detalhe = `
       <div class="secao-cabeca"><h2>${esc(info.nome)}</h2><span class="rot">sem juiz aritmético</span></div>
-      <p class="lede" style="margin-top:14px">Este tipo não tem campo obrigatório nem regra de exceção. O motor extrai os campos, converte o documento em markdown e registra o veredito como sem checagem. Não existe regra para configurar aqui, e o schema não finge que existe.</p>
-      <div class="vazio-checagem" style="margin-top:18px">Saída: campos com origem mais o texto do relatório. Nada é lançado.</div>`;
+      <p class="lede" style="margin-top:12px">Este tipo não tem campo obrigatório nem regra de exceção. O motor extrai os campos, converte o documento em markdown e registra o veredito como sem checagem.</p>
+      <div class="vazio-checagem" style="margin-top:16px">Saída: campos com origem mais o texto do relatório. Nada é lançado.</div>`;
   } else {
     const camposTipo = amostra ? amostra.campos : [];
     const linhasCampos = camposTipo.map((c) => {
@@ -2169,44 +2010,40 @@ function telaSchemas() {
       return `<tr>
         <td>${esc(c.rotulo)}<div class="celula-sub mono">${esc(c.chave)}</div></td>
         <td>${esc(c.tipo)}</td>
-        <td><button class="chk" role="checkbox" aria-checked="${obrig}" data-acao="toggle-obrig" data-chave="${esc(c.chave)}" aria-label="Campo obrigatório ${esc(c.rotulo)}"></button></td>
-        <td>${obrig ? '<span class="mono" style="font-size:11px;color:#8A3324">CAMPO_OBRIGATORIO_AUSENTE</span>' : '<span class="na">não vira exceção</span>'}</td>
+        <td>${obrig ? 'Sim' : 'Não'}</td>
+        <td>${obrig ? '<span class="mono" style="font-size:11px;color:#8A3324">Exceção · CAMPO_OBRIGATORIO_AUSENTE</span>' : '<span class="na">não vira exceção</span>'}</td>
       </tr>`;
     }).join('');
 
     const regras = amostra ? amostra.checagens.map((c) => `<tr>
       <td>${esc(c.titulo)}</td>
-      <td>${c.determinante ? 'sim' : 'não'}</td>
-      <td>${c.determinante ? 'exceção' : 'ressalva'}</td>
+      <td>${c.determinante ? 'Sim' : 'Não'}</td>
+      <td>${c.determinante ? 'Exceção' : 'Ressalva'}</td>
       <td class="mono" style="font-size:11px">${esc(c.motivoCodigo || '')}</td>
     </tr>`).join('') : '';
 
     detalhe = `
       <div class="secao-cabeca"><h2>${esc(info.nome)}</h2><span class="rot">${pl(schema.obrigatorios.length, 'campo obrigatório', 'campos obrigatórios')}</span></div>
-      <p class="lede" style="margin-top:14px">É aqui que o schema vira regra de compra: o que o motor exige para deixar um documento sair como aprovado e o que, faltando, vira exceção com motivo. ${pl(noLote, 'documento do lote é deste tipo', 'documentos do lote são deste tipo')}.</p>
-      <div class="secao-cabeca" style="margin-top:26px"><h2>Campos</h2><span class="rot">${camposTipo.length}</span></div>
-      <table class="tab" style="margin-top:12px">
+      <div class="secao-cabeca" style="margin-top:22px"><h2>Campos</h2><span class="rot">${camposTipo.length}</span></div>
+      <table class="tab" style="margin-top:10px">
         <thead><tr><th>Campo</th><th>Tipo</th><th>Obrigatório</th><th>Se faltar</th></tr></thead>
         <tbody>${linhasCampos}</tbody>
       </table>
-      <div class="secao-cabeca" style="margin-top:30px"><h2>Regras que viram exceção</h2><span class="rot">${amostra ? amostra.checagens.length : 0}</span></div>
-      <table class="tab" style="margin-top:12px">
-        <thead><tr><th>Checagem</th><th>Determinante</th><th>Resultado se reprovar</th><th>Código</th></tr></thead>
+      <div class="secao-cabeca" style="margin-top:26px"><h2>Checagens e o que cada uma vira</h2><span class="rot">${amostra ? amostra.checagens.length : 0}</span></div>
+      <table class="tab" style="margin-top:10px">
+        <thead><tr><th>Checagem</th><th>Determinante</th><th>Se reprovar</th><th>Código</th></tr></thead>
         <tbody>${regras}</tbody>
       </table>
-      <div class="acoes" style="margin-top:18px">
-        <button class="btn sec mini" data-acao="schema-restaurar">Restaurar padrão</button>
-      </div>`;
+      <div class="impacto"><b>Modo leitura.</b> Nesta versão o schema não é editável por aqui. Mudar um campo obrigatório é mudança de versão do schema, feita fora da tela. ${pl(noLote, 'documento do lote é deste tipo', 'documentos do lote são deste tipo')}.</div>`;
   }
 
   return `
   <div class="cabeca">
     <div>
       <span class="rot">Schemas</span>
-      <h1 class="titulo">O que cada tipo de documento exige.</h1>
-      <p class="lede">Mudar um campo obrigatório recalcula o lote na hora: o documento que perde o campo exigido passa a exceção, com o código no motivo.</p>
+      <h1 class="titulo">O que cada tipo exige</h1>
     </div>
-    <div class="cabeca-lado">schema 1.0.0<br>3 tipos</div>
+    <div class="cabeca-lado">schema 1.0.0<br>${pl(TIPOS.length, 'tipo', 'tipos')}</div>
   </div>
   <div class="schema-grade">
     <div class="tipos">${lista}</div>
@@ -2214,7 +2051,39 @@ function telaSchemas() {
   </div>`;
 }
 
-/* ---------- tela: trilha ---------- */
+/* ---------- saídas ---------- */
+
+function telaSaidas() {
+  const docs = docsProcessados();
+  const lancaveis = docs.filter((d) => d.valorLancavelCentavos !== null);
+  const total = lancaveis.reduce((a, d) => a + d.valorLancavelCentavos, 0);
+
+  const linhas = docs.map((d) => `
+    <tr class="clicavel" data-doc="${d.id}" data-aba="saida">
+      <td><div class="celula-tipo">${esc(d.tipoLabel)}</div><div class="celula-sub">${esc(d.documentoId)}</div></td>
+      <td>${esc(d.cliente)}</td>
+      <td class="num">${d.valorLancavelCentavos === null ? '<span class="na">não lançável</span>' : 'R$ ' + brl(d.valorLancavelCentavos)}</td>
+      <td class="num">${d.vencimento ? dataBR(d.vencimento) : '<span class="na">—</span>'}</td>
+      <td>${esc(ACAO_CURTA[d.proximaAcao.codigo] || d.proximaAcao.codigo)}</td>
+      <td>${selo(d.veredito)}</td>
+    </tr>`).join('');
+
+  return `
+  <div class="cabeca">
+    <div>
+      <span class="rot">Saídas</span>
+      <h1 class="titulo">${docs.length ? pl(lancaveis.length, 'saída lançável', 'saídas lançáveis') + ' no lote' : 'Nenhuma saída ainda'}</h1>
+    </div>
+    <div class="cabeca-lado">${docs.length ? 'total lançável R$ ' + brl(total) : 'sem lote processado'}</div>
+  </div>
+  ${docs.length ? `<table class="tab">
+    <thead><tr><th>Documento</th><th>Cliente</th><th class="num">Valor a lançar</th><th class="num">Vencimento</th><th>Próxima ação</th><th>Veredito</th></tr></thead>
+    <tbody>${linhas}</tbody>
+  </table>
+  <div class="tab-rodape"><span>${pl(lancaveis.length, 'documento lançável', 'documentos lançáveis')} de ${docs.length}</span><span>a tela de cada documento abre pelo resumo lançável</span></div>` : `<div class="vazio"><p>Nada processado nesta sessão.</p><a class="btn sec" href="#/entrada">Ir para a entrada</a></div>`}`;
+}
+
+/* ---------- trilha ---------- */
 
 function telaTrilha() {
   const c = contagem();
@@ -2222,10 +2091,9 @@ function telaTrilha() {
   <div class="cabeca">
     <div>
       <span class="rot">Trilha</span>
-      <h1 class="titulo">Quem fez o quê, e quando.</h1>
-      <p class="lede">O motor e quem opera a fila aparecem na mesma linha do tempo. Esta tela não mede acurácia, custo nem taxa de exceção, e não sugere que mede.</p>
+      <h1 class="titulo">Quem fez o quê, e quando</h1>
     </div>
-    <div class="cabeca-lado">${state.lote ? state.lote.id : 'sem lote'}<br>schema 1.0.0</div>
+    <div class="cabeca-lado">${state.lote ? esc(state.lote.id) : 'sem lote'}<br>schema 1.0.0</div>
   </div>
   <div class="linha-resumo">
     <div><span class="rot">Processados</span><b>${c.processados} de ${DOCS_PREPARADOS.length}</b></div>
@@ -2236,7 +2104,7 @@ function telaTrilha() {
   </div>
   ${state.eventos.length ? `<ul class="eventos">${state.eventos.map((e) => `
     <li><span class="t">${esc(e.hora)}</span><span class="quem ${e.quem}">${esc(e.quem)}</span><span>${esc(e.texto)}</span></li>`).join('')}
-  </ul>` : `<div class="vazio"><p>Nada aconteceu nesta sessão. A trilha começa quando um lote é processado.</p><a class="btn sec" href="#/lotes">Ir para os lotes</a></div>`}
+  </ul>` : `<div class="vazio"><p>Nada aconteceu nesta sessão. A trilha começa quando um lote é processado.</p><a class="btn sec" href="#/entrada">Ir para a entrada</a></div>`}
   <div class="nao-afirma">
     <div class="rot">Fora da saída</div>
     <ul>
@@ -2263,13 +2131,14 @@ function aviso(msg) {
 }
 
 function montarRail() {
-  const itens = [['fila', 'Fila'], ['lotes', 'Lotes'], ['documentos', 'Documentos'], ['schemas', 'Schemas'], ['trilha', 'Trilha']];
+  const itens = [['entrada', 'Entrada'], ['lotes', 'Lotes'], ['fila', 'Fila'], ['schemas', 'Schemas'], ['saidas', 'Saídas'], ['trilha', 'Trilha']];
   $('#railNav').innerHTML = itens.map(([id, nome]) => `<a href="#/${id}" data-secao="${id}">${nome}<b></b></a>`).join('');
 }
 
 function atualizarRail() {
   const c = contagem();
-  const contas = { fila: pendentesFila().length, lotes: state.lote ? 1 : 0, documentos: c.processados, schemas: TIPOS.length, trilha: state.eventos.length };
+  const lancaveis = DOCS_PREPARADOS.filter((d) => state.processados.has(d.id) && d.valorLancavelCentavos !== null).length;
+  const contas = { entrada: 0, lotes: state.lote ? 1 : 0, fila: pendentesFila().length, schemas: TIPOS.length, saidas: lancaveis, trilha: state.eventos.length };
   document.querySelectorAll('#railNav a').forEach((a) => {
     a.querySelector('b').textContent = contas[a.dataset.secao] ? String(contas[a.dataset.secao]) : '';
     if (a.dataset.secao === secaoAtiva(state.rota.tela)) a.setAttribute('aria-current', 'page');
@@ -2325,10 +2194,10 @@ function render() {
   const r = state.rota;
   if (r.tela === 'entrada') tela.innerHTML = telaEntrada();
   else if (r.tela === 'lotes') tela.innerHTML = telaLotes();
-  else if (r.tela === 'documentos') tela.innerHTML = telaDocumentos();
   else if (r.tela === 'doc') tela.innerHTML = telaDoc();
   else if (r.tela === 'fila') tela.innerHTML = telaFila();
   else if (r.tela === 'schemas') tela.innerHTML = telaSchemas();
+  else if (r.tela === 'saidas') tela.innerHTML = telaSaidas();
   else if (r.tela === 'trilha') tela.innerHTML = telaTrilha();
   posRender();
 }
@@ -2378,7 +2247,7 @@ async function processar() {
     await dormir(60);
   }
   state.processando = false;
-  state.lote = { id: 'LT-2026-1217-01', abertoEm: hora() };
+  state.lote = { id: 'LT-2026-1218-01', abertoEm: hora() };
   registrar('operador', `processou o lote ${state.lote.id}, ${pl(prontos.length, 'documento', 'documentos')}`);
   navegar('lotes');
 }
@@ -2397,34 +2266,11 @@ async function reprocessar(id) {
 function resolver(id, acao) {
   const d = DOCS_PREPARADOS.find((x) => x.id === id);
   if (!d) return;
-  const rotulos = { confirmar: 'confirmou a ressalva', 'segunda-via': 'pediu segunda via' };
+  const rotulos = { conferir: 'abriu o original para conferir', 'segunda-via': 'pediu segunda via', descartar: 'descartou a duplicata' };
   state.resolvidas.push({ docId: d.id, documento: d.documentoId, acao: rotulos[acao], quando: hora() });
   registrar('operador', `${rotulos[acao]} no ${d.documentoId}`);
   aviso(`${d.documentoId}: ${rotulos[acao]}.`);
   render();
-}
-
-function toggleObrigatorio(chave) {
-  const s = SCHEMAS[state.schemaTipo];
-  if (!s) return;
-  const antes = {};
-  DOCS_PREPARADOS.forEach((d) => { antes[d.id] = d.veredito; });
-  const i = s.obrigatorios.indexOf(chave);
-  if (i >= 0) s.obrigatorios.splice(i, 1); else s.obrigatorios.push(chave);
-  prepararTudo();
-  const mudou = DOCS_PREPARADOS.filter((d) => antes[d.id] && antes[d.id] !== d.veredito);
-  render();
-  if (mudou.length) aviso('Schema atualizado. ' + mudou.map((d) => `${d.documentoId} passou de ${ROTULO[antes[d.id]]} para ${ROTULO[d.veredito]}`).join('; ') + '.');
-  else aviso('Schema atualizado. Nenhum veredito do lote mudou.');
-}
-
-function restaurarSchema() {
-  const padrao = SCHEMAS_PADRAO[state.schemaTipo];
-  if (!padrao || !SCHEMAS[state.schemaTipo]) return;
-  SCHEMAS[state.schemaTipo].obrigatorios = JSON.parse(JSON.stringify(padrao.obrigatorios));
-  prepararTudo();
-  render();
-  aviso('Schema do tipo restaurado ao padrão.');
 }
 
 function baixar(fmt) {
@@ -2475,9 +2321,8 @@ function tratarAcao(acao, ds) {
     state.doc = null;
     state.filtro = 'todos';
     state.payload = false;
-    return navegar('');
+    return navegar('entrada');
   }
-  if (acao === 'abrir-lote') return navegar('documentos');
   if (acao === 'filtrar') { state.filtro = ds.filtro; return render(); }
   if (acao === 'ver-payload') { state.payload = !state.payload; return render(); }
   if (acao === 'copiar') return copiar();
@@ -2486,9 +2331,9 @@ function tratarAcao(acao, ds) {
   if (acao === 'reprocessar') return reprocessar(ds.doc);
   if (acao === 'confirmar') return resolver(ds.doc, 'confirmar');
   if (acao === 'segunda-via') return resolver(ds.doc, 'segunda-via');
-  if (acao === 'toggle-obrig') return toggleObrigatorio(ds.chave);
-  if (acao === 'schema-restaurar') return restaurarSchema();
-  if (acao === 'ir-documentos') return navegar('documentos');
+  if (acao === 'descartar') return resolver(ds.doc, 'descartar');
+  if (acao === 'conferir') return resolver(ds.doc, 'conferir');
+  if (acao === 'ir-lotes') return navegar('lotes');
 }
 
 document.addEventListener('click', (e) => {
@@ -2504,7 +2349,7 @@ document.addEventListener('click', (e) => {
   if (regiaoEl) { travado = regiaoEl.dataset.regiao; acender(travado); return; }
   travado = null;
   const linha = e.target.closest('tr[data-doc]');
-  if (linha) navegar('doc/' + linha.dataset.doc + '/campos');
+  if (linha) navegar('doc/' + linha.dataset.doc + '/' + (linha.dataset.aba || 'documento'));
 });
 
 document.addEventListener('mouseover', (e) => {
@@ -2541,7 +2386,7 @@ window.__mock = {
   ir: (c) => navegar(c),
   exemplo: carregarExemplo,
   processar,
-  abrir: (id) => { state.processados.add(id); navegar('doc/' + id + '/campos'); },
+  abrir: (id, aba) => { state.processados.add(id); navegar('doc/' + id + '/' + (aba || 'documento')); },
   payload: (id) => exportJSON(DOCS_PREPARADOS.find((d) => d.id === id)),
   markdown: (id) => exportMD(DOCS_PREPARADOS.find((d) => d.id === id))
 };
