@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confere · conferido antes de lançar</title>
+<meta name="description" content="Confira os dados de boletos e faturas em lote e encaminhe as divergências para revisão antes de lançar.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239C3A20'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='%23fff' stroke-width='3.4' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --tinta:#191B1D;--tinta2:#464C52;--tinta3:#61676C;--creme:#F1ECE1;
+  --linha-creme:#D8D1BF;--trabalho:#FBFBFA;--superficie:#FFFFFF;--linha:#E4E2DC;
+  --linha2:#C9C6BD;--ferrugem:#9C3A20;--ferrugem-fraca:#F2E2DA;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--tinta);font:16px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+h1,h2,h3,p,figure,ol,dl,dd{margin:0}
+a{color:inherit}
+::selection{background:var(--ferrugem-fraca);color:var(--tinta)}
+:focus-visible{outline:2px solid var(--ferrugem);outline-offset:4px}
+.moldura{width:min(1216px,100%);margin-inline:auto;border-inline:1px solid var(--linha-creme)}
+.conteiner{padding-inline:clamp(24px,5.64vw,80px)}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;border-bottom:1px solid var(--linha-creme)}
+.marca{display:flex;align-items:center;gap:11px}
+.marca-simbolo{width:34px;height:34px;flex:none;color:var(--ferrugem);transform:rotate(-2.5deg)}
+.marca-texto{display:flex;flex-direction:column;line-height:1.1}
+.marca-nome{font-family:var(--serif);font-size:24px;letter-spacing:.01em}
+.marca-sub{font-size:9px;letter-spacing:.055em;text-transform:uppercase;color:var(--ferrugem);margin-top:6px}
+.rot{font:650 11px/1.35 var(--sans);letter-spacing:.105em;text-transform:uppercase;color:var(--tinta3)}
+.topo-nota{text-align:right;font-size:12px;line-height:1.35;color:var(--tinta2)}
+main{background:var(--trabalho)}
+.abertura{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:clamp(34px,7vw,108px);padding-block:clamp(54px,7vw,104px)}
+.abertura h1{font-size:clamp(35px,4.75vw,70px);line-height:1.035;letter-spacing:-.053em;font-weight:620;max-width:16ch}
+.abertura p{max-width:38ch;margin-top:23px;font-size:clamp(16px,1.4vw,20px);line-height:1.48;color:var(--tinta2)}
+.ficha{position:relative;margin:10px 9px 0 0;isolation:isolate}
+.ficha::before{content:"";position:absolute;inset:9px -9px -9px 9px;border:1px solid var(--linha2);background:var(--trabalho);z-index:-1}
+.folha{border:1px solid var(--linha2);background:var(--superficie);padding:clamp(19px,2.45vw,32px);font-family:var(--serif)}
+.folha-cabeca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding-bottom:12px;border-bottom:1px solid var(--linha2)}
+.folha-nota{font:600 11px/1.3 var(--sans);color:var(--tinta2)}
+.folha-titulo{font-size:clamp(26px,3vw,37px);line-height:1.1;margin-block:17px 10px}
+.folha dl{font-size:17px;line-height:1.3}
+.folha dl div{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding-block:10px;border-top:1px solid var(--linha)}
+.folha dt{font:600 11px/1.35 var(--sans);color:var(--tinta3)}
+.folha dd{overflow-wrap:anywhere}
+.faixa{border-top:1px solid var(--linha2);padding-block:clamp(28px,3.4vw,50px)}
+.secao{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3.6fr);gap:24px 36px}
+.secao>h2{padding-top:7px}
+.chamada{font-size:clamp(22px,2.35vw,33px);font-weight:600;line-height:1.21;letter-spacing:-.026em}
+.texto{color:var(--tinta2);max-width:58ch;margin-top:10px}
+.passos{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+.passos li{min-width:0;border-top:1px solid var(--linha2);padding:14px 18px 0 0}
+.passos li+li{border-left:1px solid var(--linha);padding-left:18px}
+.passos li:last-child{padding-right:0}
+.numero{display:block;font:500 13px/1.4 var(--mono);color:var(--tinta3);margin-bottom:14px}
+.passos h3{font-size:17px;font-weight:650;line-height:1.28;margin-bottom:6px}
+.passos p{color:var(--tinta2);font-size:15px;line-height:1.5}
+.limite .chamada{max-width:25ch}
+.entrada{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px 24px}
+.entrada .chamada{max-width:22ch}
+.entrada .texto{font-size:14px;margin-top:7px}
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:48px;padding:10px 16px;border:1px solid var(--tinta);border-radius:2px;background:var(--tinta);color:var(--trabalho);text-decoration:none;font-size:14px;font-weight:650}
+.botao:hover{background:#000;border-color:#000}
+.botao svg{flex:none}
+.pe{border-top:1px solid var(--linha-creme);min-height:31px}
+@media(max-width:760px){
+  .abertura{grid-template-columns:1fr;gap:25px;padding-block:43px 40px}
+  .abertura h1{max-width:17ch}
+  .abertura p{margin-top:14px}
+  .ficha{max-width:420px;margin-top:2px}
+  .secao{grid-template-columns:1fr;gap:12px}
+  .secao>h2{padding-top:0}
+}
+@media(max-width:560px){
+  .passos{grid-template-columns:1fr}
+  .passos li,.passos li+li{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:12px;border-left:0;padding:14px 0}
+  .passos li:last-child{padding-bottom:0}
+  .passos p{grid-column:2}
+  .numero{margin:2px 0 0}
+}
+</style>
+</head>
+<body>
+<div class="moldura">
+  <header class="topo conteiner">
+    <div class="marca">
+      <svg class="marca-simbolo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.1" y="1.1" width="29.8" height="29.8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.6" y="4.6" width="22.8" height="22.8" fill="none" stroke="currentColor" stroke-width="0.7"/><path d="M9.6 16.6l4.4 4.4L22.6 11" fill="none" stroke="currentColor" stroke-width="2.7"/></svg>
+      <div class="marca-texto"><span class="marca-nome">Confere</span><span class="marca-sub">conferido antes de lançar</span></div>
+    </div>
+    <p class="topo-nota">Demonstração<br>com dados sintéticos</p>
+  </header>
+  <main>
+    <section class="abertura conteiner" id="o-que-e" aria-labelledby="titulo">
+      <div>
+        <h1 id="titulo">Confira documentos antes de lançar</h1>
+        <p>O Confere lê boletos e faturas em lote, checa os dados e separa o que precisa de revisão.</p>
+      </div>
+      <div class="ficha">
+        <figure class="folha">
+          <figcaption class="folha-cabeca"><span class="rot">Fila de exceções</span><span class="folha-nota">Exemplo sintético</span></figcaption>
+          <div class="folha-titulo">Fatura de cartão</div>
+          <dl>
+            <div><dt>Motivo</dt><dd>A soma dos lançamentos não fecha com o total da fatura.</dd></div>
+            <div><dt>Próxima ação</dt><dd>Conferir a fatura original antes de lançar.</dd></div>
+          </dl>
+        </figure>
+      </div>
+    </section>
+    <section class="faixa secao conteiner" id="para-quem" aria-labelledby="publico">
+      <h2 class="rot" id="publico">Para quem é</h2>
+      <div>
+        <p class="chamada">BPO, financeiro e cobrança</p>
+        <p class="texto">Para equipes que recebem documentos em volume e precisam conferir os dados antes de lançar.</p>
+      </div>
+    </section>
+    <section class="faixa secao conteiner" id="como-funciona" aria-labelledby="fluxo">
+      <h2 class="rot" id="fluxo">Como funciona</h2>
+      <ol class="passos" role="list">
+        <li><span class="numero" aria-hidden="true">01</span><h3>Entra o lote</h3><p>Você reúne os documentos que precisa conferir.</p></li>
+        <li><span class="numero" aria-hidden="true">02</span><h3>O motor extrai e checa</h3><p>Ele lê os campos e aplica as checagens do tipo de documento, como somar os valores e comparar com o total.</p></li>
+        <li><span class="numero" aria-hidden="true">03</span><h3>O que não fecha vai para a fila</h3><p>A fila mostra o motivo da exceção e quem é responsável por revisar.</p></li>
+      </ol>
+    </section>
+    <section class="faixa secao limite conteiner" id="limites" aria-labelledby="revisao">
+      <h2 class="rot" id="revisao">O que não promete</h2>
+      <div>
+        <p class="chamada">Exceção não segue para lançamento sem revisão humana.</p>
+        <p class="texto">A extração e as checagens podem falhar. A equipe confere o documento original e decide o que fazer antes de lançar.</p>
+      </div>
+    </section>
+    <section class="faixa secao conteiner" id="entrar" aria-labelledby="demo">
+      <h2 class="rot" id="demo">Demonstração</h2>
+      <div class="entrada">
+        <div><p class="chamada">Veja o fluxo na prática</p><p class="texto">A demonstração processa apenas o lote de exemplo.</p></div>
+        <a class="botao" href="./index.html">Abrir demonstração <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10.75m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <div class="pe" aria-hidden="true"></div>
+</div>
+</body>
+</html>
