@@ -367,17 +367,20 @@ pre.codigo{background:#1B1D1F;color:#E7E2D6;padding:13px 14px;font:10.5px/1.6 va
 }
 /* Tutorial do mock. Os estilos abaixo se aplicam apenas ao guia. */
 #guia-abrir{min-height:30px}
-#guia-painel{position:fixed;z-index:52;width:min(350px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 4px 16px rgb(25 27 29 / .12);background:var(--superficie);border:1px solid var(--linha2);border-top:3px solid var(--ferrugem);border-radius:2px;padding:14px 16px;overscroll-behavior:contain}
+#guia-painel{position:fixed;z-index:52;left:calc(var(--rail) + 12px);right:12px;bottom:12px;max-height:min(46vh,420px);overflow:auto;box-shadow:0 6px 20px rgb(25 27 29 / .14);background:var(--superficie);border:1px solid var(--linha2);border-top:3px solid var(--ferrugem);border-radius:2px;padding:12px 16px 13px;overscroll-behavior:contain}
 .guia-cabeca{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#guia-titulo{font:600 17px/1.25 var(--sans);margin:7px 0;letter-spacing:-.01em}
+#guia-titulo{font:600 16px/1.25 var(--sans);margin:6px 0 0;letter-spacing:-.01em}
 #guia-titulo:focus{outline:none}
-#guia-texto{font-size:13px;line-height:1.45;color:var(--tinta2)}
-#guia-escopo{margin-top:10px;padding:9px 10px;background:var(--creme);border:1px solid var(--linha-creme);font-size:12px;line-height:1.45;color:var(--tinta2)}
+.guia-corpo{display:flex;gap:26px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.guia-letra{flex:1 1 420px;min-width:0;max-width:74ch}
+#guia-texto{font-size:13px;line-height:1.45;color:var(--tinta2);margin:0}
+#guia-escopo{margin-top:9px;padding:9px 10px;background:var(--creme);border:1px solid var(--linha-creme);font-size:12px;line-height:1.45;color:var(--tinta2)}
 #guia-escopo p+p{margin-top:5px}
-.guia-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.guia-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
 #guia-painel .btn{min-height:30px}
 #guia-destaque{position:fixed;z-index:51;pointer-events:none;border:2px solid var(--ferrugem);border-radius:3px;box-shadow:0 0 0 1px var(--superficie)}
 #guia-painel[hidden],#guia-painel [hidden],#guia-destaque[hidden]{display:none}
+body:has(#guia-painel:not([hidden])) .conteudo{padding-bottom:calc(var(--guia-altura,210px) + 30px)}
 body:has(#guia-painel:not([hidden])) #aviso{top:var(--guia-topo,54px)}
 </style>
 </head>
@@ -424,20 +427,25 @@ body:has(#guia-painel:not([hidden])) #aviso{top:var(--guia-topo,54px)}
     <span id="guia-etapa" class="rot">Tutorial</span>
     <button id="guia-fechar" class="btn limpo" type="button">Fechar tutorial</button>
   </div>
-  <div role="status" aria-live="polite" aria-atomic="true">
-    <h2 id="guia-titulo" tabindex="-1"></h2>
-    <p id="guia-texto"></p>
-  </div>
-  <div id="guia-escopo" hidden>
-    <p><b>Dados sintéticos.</b> Só o lote de exemplo é processado. Arquivos escolhidos não são enviados nem ficam salvos.</p>
-    <p><b>Fora do escopo:</b> processar documentos reais, integrar com ERP, fazer pagamentos ou pedir segunda via de verdade.</p>
-  </div>
-  <div class="guia-acoes">
-    <button id="guia-acao" class="btn" type="button"></button>
-    <button id="guia-voltar" class="btn sec" type="button" hidden>Voltar ao passo</button>
+  <div class="guia-corpo">
+    <div class="guia-letra">
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <h2 id="guia-titulo" tabindex="-1"></h2>
+        <p id="guia-texto"></p>
+      </div>
+      <div id="guia-escopo" hidden>
+        <p><b>Dados sintéticos.</b> Só o lote de exemplo é processado. Arquivos escolhidos não são enviados nem ficam salvos.</p>
+        <p><b>Fora do escopo:</b> processar documentos reais, integrar com ERP, fazer pagamentos ou pedir segunda via de verdade.</p>
+      </div>
+    </div>
+    <div class="guia-acoes">
+      <button id="guia-acao" class="btn" type="button"></button>
+      <button id="guia-foco" class="btn sec" type="button" hidden>Ir ao destaque</button>
+      <button id="guia-antes" class="btn limpo" type="button">Voltar etapa</button>
+      <button id="guia-pular" class="btn limpo" type="button">Pular etapa</button>
+    </div>
   </div>
 </section>
-<div id="guia-espaco" aria-hidden="true" hidden></div>
 <script>
 /* Quatro documentos sintéticos. Nenhum é pagável, nenhum veio de cliente real. */
 
@@ -2514,162 +2522,165 @@ const guia = (() => {
   const painel = $('#guia-painel');
   const abrir = $('#guia-abrir');
   const destaque = $('#guia-destaque');
-  const espaco = $('#guia-espaco');
   const titulo = $('#guia-titulo');
+  const textoEl = $('#guia-texto');
   const botao = $('#guia-acao');
-  const voltar = $('#guia-voltar');
-  let etapa = null, passoAtual = '', alvo = null, docId = null, raf = 0;
+  const btnFoco = $('#guia-foco');
+  const btnAntes = $('#guia-antes');
+  const btnPular = $('#guia-pular');
+  let idx = 0, alvo = null, docId = null, raf = 0, natBase = 0, salto = false, aberto = false;
 
   function entrada() { return state.lote ? 'lotes' : 'entrada'; }
-  function focar(el) { if (el) el.focus({ preventScroll:true }); }
-  function situacao() {
-    const r = state.rota;
-    if (etapa === 'abertura') return {
+  function docRota(aba) {
+    if (!docId && state.doc) docId = state.doc.id;
+    if (!docId && state.lote) docId = 'B';
+    return docId ? 'doc/' + docId + '/' + aba : null;
+  }
+  function motivo() {
+    const m = $('#tela .tab-wrap tbody .motivo-cel');
+    return m ? m.closest('td') : null;
+  }
+
+  const PASSOS = [
+    {
       rotulo: 'Tutorial', titulo: 'Como usar o Confere',
-      texto: 'Acompanhe um lote de exemplo: entrada do lote, documento e checagens, fila de exceções e saída. O guia acompanha as ações que você fizer na tela.',
-      selecao: '#guia-abrir', botao: 'Começar', acao: () => ir('lote', entrada()), escopo: true
-    };
-    if (etapa === 'lote') {
-      if (r.tela === 'lotes' && state.lote) {
-        const amostra = $('#tela tr[data-doc="B"]') || $('#tela tr[data-doc]');
-        return amostra ? {
-          rotulo: '1 de 4 · Lote', titulo: 'Abra um documento do lote',
-          texto: 'Confira os totais e os vereditos. Abra a linha destacada para ver o documento e entender como o resultado foi obtido.',
-          selecao: amostra, botao: 'Ir à linha destacada'
-        } : {
-          rotulo: '1 de 4 · Lote', titulo: 'Mostre os documentos do lote',
-          texto: 'Selecione Todos para tirar o filtro de veredito. Se nenhum documento aparecer, selecione Todos os clientes.',
-          selecao: state.filtro !== 'todos' ? '[data-filtro="todos"]' : '#clienteSel', botao: 'Ir ao filtro'
-        };
-      }
-      if (r.tela === 'entrada') {
-        if (state.processando) return {
-          rotulo: '1 de 4 · Lote', titulo: 'Aguarde o processamento',
-          texto: 'O mock passa por leitura, classificação, extração e checagens. Ao concluir, ele abre Lotes com os vereditos.', selecao: '#tela .secao-cabeca'
-        };
-        const pronto = state.filaUpload.some((f) => f.docId && f.status === 'pronto');
-        return pronto ? {
-          rotulo: '1 de 4 · Lote', titulo: 'Processe o lote de exemplo',
-          texto: 'A fila mostra os arquivos e seus tipos. Selecione Processar lote para ver os resultados.',
-          selecao: '[data-acao="processar"]', botao: 'Ir ao botão destacado'
-        } : {
-          rotulo: '1 de 4 · Lote', titulo: 'Carregue um lote de exemplo',
-          texto: 'Em Entrada, selecione Carregar lote de exemplo. Os seis documentos são fictícios. Não use arquivos reais neste teste.',
-          selecao: '[data-acao="exemplo"]', botao: 'Ir ao botão destacado'
-        };
-      }
-    }
-    if (etapa === 'documento' && r.tela === 'doc' && r.aba === 'documento' && state.doc) return {
-      rotulo: '2 de 4 · Documento e checagens', titulo: 'Confira o campo na origem',
-      texto: 'Em Campos extraídos, selecione um campo para localizar o trecho na folha. Em seguida, abra Checagens para entender o veredito.',
-      selecao: '#tela .campo', botao: 'Ir à aba Checagens', foco: '#tela .abas a[href$="/checagens"]'
-    };
-    if (etapa === 'checagens' && r.tela === 'doc' && r.aba === 'checagens' && state.doc) return {
-      rotulo: '2 de 4 · Documento e checagens', titulo: 'Leia o resultado da checagem',
-      texto: state.doc.checagens.length ? 'Compare o esperado com o encontrado. A marca “decidiu o veredito” identifica a checagem que levou ao resultado; a tela também indica o que não foi verificado.' : 'Quando não há checagens aplicáveis, o resultado é “Sem checagem”. Essa saída serve para leitura, não para pagamento.',
-      selecao: '#tela .check.decisiva, #tela .vazio-checagem', alternativa: '#tela .check', botao: 'Abrir Fila', acao: () => ir('fila', 'fila')
-    };
-    if (etapa === 'fila' && r.tela === 'fila') {
-      const motivo = $('#tela .tab-wrap tbody .motivo-cel');
-      return {
-        rotulo: '3 de 4 · Fila de exceções', titulo: 'Veja o que pede decisão humana',
-        texto: motivo ? 'Leia o motivo, confira o responsável e veja as ações disponíveis na mesma linha. As ações são simuladas; não é preciso resolver a exceção para seguir o tutorial.' : 'Nenhuma exceção está aberta neste filtro ou sessão. Quando houver uma, a linha mostra o motivo, o responsável e as ações de revisão. As ações são simuladas.',
-        selecao: motivo ? motivo.closest('td') : '#tela .vazio', botao: 'Abrir Saídas', acao: () => ir('saidas', 'saidas')
-      };
-    }
-    if (etapa === 'saidas' && r.tela === 'saidas') {
-      const amostra = $('#tela tr[data-doc="A"]') || $('#tela tr[data-doc]');
-      return {
-        rotulo: '4 de 4 · Saída', titulo: 'Abra o resumo de uma saída',
-        texto: amostra ? 'Compare o valor a lançar, a próxima ação e o veredito. Abra a linha destacada para ver o resumo e o que seria enviado.' : 'Não há saídas neste filtro. Selecione Todos os clientes para ver o lote processado.',
-        selecao: amostra || '#clienteSel', botao: amostra ? 'Ir à linha destacada' : 'Ir ao filtro'
-      };
-    }
-    if (etapa === 'saida' && r.tela === 'doc' && r.aba === 'saida') return {
-      rotulo: '4 de 4 · Saída', titulo: 'Confira o que sairia do Confere',
-      texto: 'Consulte o resumo e os campos mapeados. Use Ver JSON para inspecionar o exemplo; copiar e baixar apenas geram arquivos ou texto no navegador. Nenhum dado é enviado ao ERP.',
-      selecao: '[data-acao="ver-payload"]', botao: 'Concluir tutorial', acao: () => ir('fim')
-    };
-    if (etapa === 'fim') return {
+      texto: 'Acompanhe um lote de exemplo na ordem real de uso: lote, documento e checagens, fila de exceções e saída. O guia aponta o elemento de cada etapa e avança quando você age na tela. Dá para voltar ou pular uma etapa.',
+      escopo: true, alvo: () => $('#guia-abrir'),
+      principal: { rotulo: 'Começar', acao: () => jump(1) }
+    },
+    {
+      rotulo: '1 de 8 · Lote', titulo: 'Carregue o lote de exemplo',
+      texto: 'Em Entrada, use Carregar lote de exemplo. A fila de upload mostra os seis documentos sintéticos com o tipo detectado e o tamanho de cada um. Nenhum arquivo é enviado nem fica salvo.',
+      rota: () => 'entrada', alvo: () => $('[data-acao="exemplo"]')
+    },
+    {
+      rotulo: '2 de 8 · Lote', titulo: 'Processe o lote e acompanhe a fila',
+      texto: 'A fila tem 6 arquivos, 3,6 MB. Processar lote roda leitura, classificação, extração e checagens dentro do navegador, e a barra mostra o andamento documento por documento.',
+      rota: () => 'entrada', alvo: () => $('[data-acao="processar"]') || $('#tela .secao-cabeca')
+    },
+    {
+      rotulo: '3 de 8 · Lote', titulo: 'Veja os vereditos do lote',
+      texto: 'Ao terminar, o lote abre com os totais e um veredito por documento: aprovado, aprovado com ressalva, exceção e sem checagem. Abra a linha do boleto com ressalva.',
+      rota: () => 'lotes', alvo: () => $('#tela tr[data-doc="B"]') || $('#tela tr[data-doc]') || $('#tela .vazio') || $('#tela h1')
+    },
+    {
+      rotulo: '4 de 8 · Documento', titulo: 'Documento: de onde veio cada campo',
+      texto: 'A aba Documento mostra a folha original e os 14 campos extraídos. Selecione um campo para localizar o trecho na folha e ver se o valor foi impresso ou lido do cadastro.',
+      rota: () => docRota('documento'), alvo: () => $('#tela .campo'), foco: '#tela .abas a[href$="/checagens"]',
+      principal: { rotulo: 'Abrir Checagens', acao: () => jump(5) }
+    },
+    {
+      rotulo: '5 de 8 · Checagens', titulo: 'Checagens: por que o veredito saiu assim',
+      texto: 'A etapa anterior mostrou o campo; esta mostra o julgamento. Cada checagem traz esperado, encontrado e resultado, e a marcada como decidiu o veredito é a que levou ao resultado. O que a tela não afirma aparece no fim da lista.',
+      rota: () => docRota('checagens'),
+      alvo: () => $('#tela .check.decisiva') || $('#tela .vazio-checagem') || $('#tela .check'),
+      principal: { rotulo: 'Abrir Fila', acao: () => jump(6) }
+    },
+    {
+      rotulo: '6 de 8 · Fila de exceções', titulo: 'Fila: o que pede decisão humana',
+      texto: 'Só o que não pôde ser lançado chega aqui, com motivo, valor e responsável na mesma linha. As ações são simuladas; não é preciso resolver a exceção para seguir o tutorial.',
+      rota: () => 'fila', alvo: motivo,
+      principal: { rotulo: 'Abrir Saídas', acao: () => jump(7) }
+    },
+    {
+      rotulo: '7 de 8 · Saída', titulo: 'Saída: o resumo lançável',
+      texto: 'A saída é o resumo do que seria lançado: valor a lançar, vencimento, próxima ação e veredito. Abra a linha da fatura aprovada para ver o resumo completo, os campos enviados e o que não sai.',
+      rota: () => 'saidas', alvo: () => $('#tela tr[data-doc="A"]') || $('#tela tr[data-doc]') || $('#tela .vazio') || $('#tela h1')
+    },
+    {
+      rotulo: '8 de 8 · Saída', titulo: 'Saída: o JSON que sairia',
+      texto: () => state.payload
+        ? 'O bloco abaixo é o corpo que iria para o ERP: campos mapeados, os dois lados de cada checagem, o veredito e a chave de idempotência. Copiar e baixar só geram texto ou arquivo no navegador.'
+        : 'Antes de fechar, abra o exemplo: o JSON traz o veredito, o valor lançável, os dois lados de cada checagem e a chave de idempotência. Nada é enviado ao ERP.',
+      rota: () => docRota('saida'),
+      alvo: () => state.payload ? $('#tela .pre-payload pre') : $('#tela [data-acao="ver-payload"]'),
+      principal: { rotulo: 'Concluir tutorial', acao: () => jump(9) }
+    },
+    {
       rotulo: 'Tutorial concluído', titulo: 'Fim do percurso',
-      texto: 'Você acompanhou o lote, o documento e as checagens, a fila e a saída. O lote continua disponível nesta sessão. Use Tutorial na barra superior para percorrer o fluxo de novo.',
-      selecao: '#guia-abrir', escopo: true, botao: 'Fechar', acao: fechar
-    };
-    return {
-      rotulo: 'Tutorial pausado', titulo: 'Continue de onde parou',
-      texto: 'Você abriu outra tela do Confere. Volte ao passo atual para retomar o tutorial, ou feche o guia para explorar sem instruções.',
-      botao: 'Retomar', acao: retomar
-    };
+      texto: 'Você passou pelo lote, pelo documento e checagens, pela fila e pela saída. O lote continua disponível nesta sessão. Use Tutorial na barra superior para percorrer o fluxo de novo.',
+      escopo: true, alvo: () => $('#guia-abrir'),
+      principal: { rotulo: 'Fechar', acao: fechar }
+    }
+  ];
+
+  function natural() {
+    const r = state.rota;
+    if (r.tela === 'doc' && r.aba === 'saida') return 8;
+    if (r.tela === 'saidas') return 7;
+    if (r.tela === 'fila') return 6;
+    if (r.tela === 'doc' && r.aba === 'checagens') return 5;
+    if (r.tela === 'doc' && r.aba === 'documento') return 4;
+    if (r.tela === 'entrada') return state.filaUpload.length ? 2 : 1;
+    if (r.tela === 'lotes') return state.lote ? 3 : 1;
+    return 1;
   }
 
-  function retomar() {
-    if (etapa === 'lote') return ir('lote', entrada());
-    if (etapa === 'fila') return ir('fila', 'fila');
-    if (etapa === 'saidas') return ir('saidas', 'saidas');
-    if (docId) return ir(etapa, 'doc/' + docId + '/' + etapa);
-    ir('lote', entrada());
-  }
-
-  function ir(nova, rota) {
-    etapa = nova;
-    if (rota && location.hash !== '#/' + rota) navegar(rota);
-    else atualizar(true);
+  function jump(i) {
+    const destino = Math.max(0, Math.min(PASSOS.length - 1, i));
+    salto = true;
+    idx = destino;
+    const p = PASSOS[destino];
+    const rota = p.rota ? p.rota() : null;
+    if (rota && location.hash !== '#/' + rota) {
+      navegar(rota);
+      setTimeout(() => { natBase = natural(); atualizar(true); salto = false; }, 40);
+      return;
+    }
+    natBase = natural();
+    atualizar(true);
+    salto = false;
   }
 
   function fechar() {
-    etapa = null;
-    passoAtual = '';
+    aberto = false;
     limparAlvo();
-    painel.hidden = destaque.hidden = espaco.hidden = true;
+    painel.hidden = destaque.hidden = true;
     abrir.setAttribute('aria-expanded', 'false');
-    focar(abrir);
+    document.body.style.removeProperty('--guia-altura');
+    if (abrir) abrir.focus({ preventScroll: true });
   }
 
   function limparAlvo() {
-    if (alvo && alvo.dataset.guiaTab === '1') {
+    if (alvo && alvo.dataset && alvo.dataset.guiaTab === '1') {
       alvo.removeAttribute('tabindex');
       delete alvo.dataset.guiaTab;
     }
     alvo = null;
   }
 
-  function reposicionar(trazer = false) {
-    if (!etapa || painel.hidden) return;
-    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  function reposicionar(trazer) {
+    if (!aberto) return;
+    const vh = document.documentElement.clientHeight;
     const barra = $('.barra');
     document.body.style.setProperty('--guia-topo', barra.offsetHeight + 'px');
+    document.body.style.setProperty('--guia-altura', painel.offsetHeight + 'px');
     const aviso = $('#aviso');
-    const limiteVisivel = Math.max(barra.getBoundingClientRect().bottom, aviso.hidden ? 0 : aviso.getBoundingClientRect().bottom);
-    const topo = Math.max(12, Math.min(vh, limiteVisivel) + 8);
-    const w = painel.offsetWidth, h = painel.offsetHeight;
-    painel.style.left = Math.max(12, vw - w - 12) + 'px';
-    painel.style.top = Math.max(12, vh - h - 12) + 'px';
-    if (!alvo || !alvo.isConnected || !alvo.getClientRects().length) {
-      destaque.hidden = true;
-      return;
-    }
-    const limite = Math.max(topo + 36, vh - h - 24);
-    const compacto = alvo.matches(".check") && (vh < 700 || alvo.getBoundingClientRect().height > limite - topo - 16);
-    const moldura = compacto ? alvo.querySelector('.check-titulo') : alvo;
+    const limiteVisivel = Math.max(barra.getBoundingClientRect().bottom, aviso && !aviso.hidden ? aviso.getBoundingClientRect().bottom : 0);
+    const topo = Math.max(10, limiteVisivel + 8);
+    const limite = vh - painel.offsetHeight - 22;
+    if (!alvo || !alvo.isConnected || !alvo.getClientRects().length) { destaque.hidden = true; return; }
+    const compacto = alvo.matches('.check') && (vh < 760 || alvo.getBoundingClientRect().height > limite - topo - 12);
+    const moldura = compacto ? (alvo.querySelector('.check-titulo') || alvo) : alvo;
     let r = moldura.getBoundingClientRect();
-    if (trazer && !alvo.closest('.barra') && (r.top < topo || r.bottom > limite)) {
-      window.scrollBy(0, r.top - topo - 8);
-      r = moldura.getBoundingClientRect();
+    const fora = r.top > vh - 80 || r.bottom < 40;
+    if (!alvo.closest('.barra') && (fora || (trazer && (r.top < topo || r.bottom > limite)))) {
+      const delta = r.top < topo ? r.top - topo - 8 : Math.min(r.bottom - limite + 8, r.top - topo - 8);
+      if (delta) {
+        window.scrollTo({ top: window.scrollY + delta, left: 0, behavior: 'instant' });
+        r = moldura.getBoundingClientRect();
+      }
     }
     const wrapper = moldura.closest('.tab-wrap');
-    const clip = wrapper ? wrapper.getBoundingClientRect() : { left:0, right:vw };
-    const x = Math.max(4, clip.left, r.left - 3), y = Math.max(4, alvo.closest('.barra') ? 4 : topo - 5, r.top - 3);
-    const direita = Math.min(vw - 4, clip.right, r.right + 3);
-    const base = Math.min(vh - 4, r.bottom + 3);
+    const clip = wrapper ? wrapper.getBoundingClientRect() : null;
+    const vw = document.documentElement.clientWidth;
+    const x = Math.max(4, clip ? clip.left : 0, r.left - 3);
+    const direita = Math.min(vw - 4, clip ? clip.right : vw, r.right + 3);
+    const y = Math.max(4, alvo.closest('.barra') ? 4 : topo - 6, r.top - 3);
+    const base = Math.min(vh - 4, limite, r.bottom + 3);
     destaque.hidden = direita <= x || base <= y;
     if (!destaque.hidden) {
-      Object.assign(destaque.style, { left:x+'px', top:y+'px', width:(direita-x)+'px', height:(base-y)+'px' });
-      const card = painel.getBoundingClientRect();
-      if (y < card.bottom + 8 && base > card.top - 8 && direita > card.left - 8) {
-        if (x - w - 12 >= 12) painel.style.left = (x - w - 12) + 'px';
-        else if (y - h - 12 >= topo) painel.style.top = (y - h - 12) + 'px';
-        else if (base + h + 24 <= vh) painel.style.top = (base + 12) + 'px';
-      }
+      Object.assign(destaque.style, { left: x + 'px', top: y + 'px', width: (direita - x) + 'px', height: (base - y) + 'px' });
     }
   }
 
@@ -2680,59 +2691,67 @@ const guia = (() => {
       el.dataset.guiaTab = '1';
     }
     if (el === alvo) reposicionar(true);
-    else el.scrollIntoView({ block:'center', inline:'nearest' });
-    focar(el);
+    else el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    el.focus({ preventScroll: true });
   }
 
-  function atualizar(forcar = false) {
-    if (!etapa) return;
-    const r = state.rota;
-    if (etapa === 'lote' && r.tela === 'doc' && r.aba === 'documento' && state.lote && state.doc) { etapa = 'documento'; docId = state.doc.id; }
-    if (etapa === 'documento' && r.tela === 'doc' && r.aba === 'checagens' && state.doc) { etapa = 'checagens'; docId = state.doc.id; }
-    if (etapa === 'checagens' && r.tela === 'fila') etapa = 'fila';
-    if (etapa === 'fila' && r.tela === 'saidas') etapa = 'saidas';
-    if (etapa === 'saidas' && r.tela === 'doc' && r.aba === 'saida' && state.doc) { etapa = 'saida'; docId = state.doc.id; }
-    const p = situacao();
-    const mudou = passoAtual !== p.titulo;
-    passoAtual = p.titulo;
+  function atualizar(forcar) {
+    if (!aberto) return;
+    if (state.rota.tela === 'doc' && state.doc) docId = state.doc.id;
+    const nat = natural();
+    if (!salto && nat > natBase && idx > 0 && idx < PASSOS.length - 1) { natBase = nat; idx = nat; }
+    const p = PASSOS[idx];
+    const mudou = titulo.textContent !== p.titulo || $('#guia-etapa').textContent !== p.rotulo;
     limparAlvo();
-    alvo = typeof p.selecao === 'string' ? $(p.selecao) : p.selecao;
-    if (!alvo && p.alternativa) alvo = $(p.alternativa);
+    alvo = p.alvo ? p.alvo() : null;
+    const txt = typeof p.texto === 'function' ? p.texto() : p.texto;
     $('#guia-etapa').textContent = p.rotulo;
-    if (mudou) { titulo.textContent = p.titulo; $('#guia-texto').textContent = p.texto; }
-    else if ($('#guia-texto').textContent !== p.texto) $('#guia-texto').textContent = p.texto;
+    if (titulo.textContent !== p.titulo) titulo.textContent = p.titulo;
+    if (textoEl.textContent !== txt) textoEl.textContent = txt;
     $('#guia-escopo').hidden = !p.escopo;
-    botao.hidden = !p.botao;
-    botao.textContent = p.botao || '';
-    botao.onclick = p.acao || (() => localizar(p.foco ? $(p.foco) : alvo));
-    voltar.hidden = !p.foco;
-    voltar.textContent = 'Ir ao campo destacado';
-    voltar.onclick = () => localizar(alvo);
-    painel.hidden = espaco.hidden = false;
-    espaco.style.height = (painel.offsetHeight + 24) + 'px';
-    reposicionar(mudou || forcar);
-    if (mudou || forcar) focar(titulo);
+    let principal = p.principal || { rotulo: 'Ir ao destaque', acao: () => localizar(alvo) };
+    if (p.alvo && !alvo) {
+      principal = {
+        rotulo: 'Retomar etapa',
+        acao: () => { const r = p.rota ? p.rota() : null; if (r && location.hash !== '#/' + r) navegar(r); else atualizar(true); }
+      };
+    }
+    botao.textContent = principal.rotulo;
+    botao.onclick = principal.acao;
+    btnFoco.hidden = !p.foco;
+    btnFoco.onclick = () => {
+      const el = p.foco ? $(p.foco) : null;
+      if (el && el.matches('a, button')) { el.click(); return; }
+      localizar(el || alvo);
+    };
+    btnAntes.hidden = idx === 0;
+    btnAntes.onclick = () => jump(idx - 1);
+    btnPular.hidden = idx === PASSOS.length - 1;
+    btnPular.onclick = () => jump(idx + 1);
+    painel.hidden = false;
+    reposicionar(!!(forcar || mudou));
+    if (forcar || mudou) titulo.focus({ preventScroll: true });
   }
 
   function agendar() {
-    if (!etapa || raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; reposicionar(); });
+    if (!aberto || raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; reposicionar(false); });
   }
+
   abrir.addEventListener('click', () => {
-    if (etapa) return fechar();
+    if (aberto) return fechar();
+    aberto = true;
+    idx = 0;
+    natBase = natural();
     abrir.setAttribute('aria-expanded', 'true');
-    ir('abertura');
+    atualizar(true);
   });
   $('#guia-fechar').addEventListener('click', fechar);
-  window.addEventListener('resize', () => {
-    if (!etapa) return;
-    espaco.style.height = (painel.offsetHeight + 24) + 'px';
-    reposicionar(true);
-  });
-  window.addEventListener('scroll', agendar, { passive:true, capture:true });
+  window.addEventListener('resize', () => { if (aberto) reposicionar(true); });
+  window.addEventListener('scroll', agendar, { passive: true, capture: true });
   document.addEventListener('keydown', (e) => {
-    if (!etapa || e.defaultPrevented) return;
-    if (e.key === 'Escape') { e.preventDefault(); fechar(); }
+    if (!aberto || e.defaultPrevented) return;
+    if (e.key === 'Escape') { e.preventDefault(); fechar(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target === alvo && alvo.matches('tr[data-doc]')) {
       e.preventDefault();
       alvo.click();
