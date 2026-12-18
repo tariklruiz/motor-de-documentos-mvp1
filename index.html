@@ -322,7 +322,9 @@ pre.codigo{background:#1B1D1F;color:#E7E2D6;padding:13px 14px;font:10.5px/1.6 va
 .ficha div{padding:9px 12px 0 0;border-right:1px solid var(--linha);margin-right:12px;min-width:0}
 .ficha div:last-child{border-right:0;margin-right:0}
 .ficha b{display:block;font-size:11px;font-weight:500;margin-top:4px;word-break:break-all;line-height:1.4;overflow-wrap:anywhere;font-family:var(--mono)}
-.excecao-card{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-top:12px;background:var(--superficie);border:1px solid var(--linha2);border-left:3px solid var(--erro);padding:11px 14px;max-width:80ch}
+.excecao-card{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:flex-start;margin-top:12px;background:var(--superficie);border:1px solid var(--linha2);border-left:3px solid var(--erro);padding:11px 14px;max-width:80ch}
+.excecao-card>div:first-child{flex:1 1 260px;min-width:0}
+.excecao-card .exc-motivo{overflow-wrap:anywhere}
 .excecao-card .rot{color:var(--erro)}
 .exc-motivo{font-size:12.5px;line-height:1.55;color:var(--tinta2);margin-top:5px}
 .exc-lado{flex:none;text-align:right;display:flex;flex-direction:column;gap:2px;min-width:128px}
@@ -1186,6 +1188,8 @@ function motivoDe(doc, decisiva) {
 function prepararDocumento(doc, anteriores) {
   doc.geradoEm = new Date().toISOString();
   doc.camposAusentes = camposAusentes(doc);
+  const cCod = campo(doc, 'codigo_barras');
+  if (temValor(cCod) && typeof linhaDigitavel === 'function') cCod.trecho = linhaDigitavel(cCod.valor);
   doc.checagens = MOTORES[doc.tipo](doc, anteriores || []);
   const determinantes = doc.checagens.filter((c) => c.determinante && c.status === 'reprovou');
   const outras = doc.checagens.filter((c) => !c.determinante && c.status === 'reprovou');
@@ -1305,6 +1309,17 @@ function linhaDigitavel(codigo) {
   }
   if (c.length === 48) return [c.slice(0, 12), c.slice(12, 24), c.slice(24, 36), c.slice(36, 48)].join(' ');
   return c;
+}
+
+/* Uma só fonte canônica para o código: a folha e a saída leem daqui. */
+function codigoCanonico(doc) {
+  const c = campo(doc, 'codigo_barras');
+  return c && c.valor ? soDigitos(c.valor) : '';
+}
+
+function linhaDigitavelDoc(doc) {
+  const c = codigoCanonico(doc);
+  return c ? linhaDigitavel(c) : '';
 }
 
 /* ---------- estado ---------- */
@@ -1461,8 +1476,8 @@ function previewFatura(doc) {
     </div>
     <div class="codigo" data-regiao="codigo">
       <span class="rot">Código de barras</span>
-      ${barras(p.codigo)}
-      <div class="linha-digitavel">${esc(linhaDigitavel(p.codigo))}</div>
+      ${barras(codigoCanonico(doc))}
+      <div class="linha-digitavel">${esc(linhaDigitavelDoc(doc))}</div>
     </div>
     <div class="folha-rodape"><span>${esc(p.rodape)}</span><span class="pag">página 1 de ${doc.paginas}</span></div>
   </article>`;
@@ -1479,7 +1494,12 @@ function previewBoleto(doc) {
           <div class="emissor-sub">${esc(p.titulo)}</div>
         </div>
       </div>
-      <div class="folha-meta"><b>Arrecadação</b>Vencimento ${esc(p.vencimento)}</div>
+      <div class="folha-meta">
+        <b>Arrecadação</b>
+        Cliente ${esc(p.pagador.nome)}<br>
+        Identificador ${esc(p.documento)}<br>
+        Vencimento ${esc(p.vencimento)}
+      </div>
     </div>
     <div class="caixas">
       <div class="caixa" data-regiao="beneficiario">
@@ -1511,8 +1531,8 @@ function previewBoleto(doc) {
     </div>
     <div class="codigo" data-regiao="codigo">
       <span class="rot">Código de arrecadação</span>
-      ${barras(p.codigo)}
-      <div class="linha-digitavel">${esc(linhaDigitavel(p.codigo))}</div>
+      ${barras(codigoCanonico(doc))}
+      <div class="linha-digitavel">${esc(linhaDigitavelDoc(doc))}</div>
     </div>
     <div class="folha-rodape"><span>${esc(p.rodape)}</span><span class="pag">página 1 de ${doc.paginas}</span></div>
   </article>`;
@@ -1812,36 +1832,102 @@ function telaChecagens(doc) {
 
 /* ---------- saída ---------- */
 
-function mapeamento(doc) {
+/* Um só lugar monta o que sai: a tabela "Campos enviados" e o JSON leem desta lista. */
+function camposEnvelope(doc) {
   const v = (k) => valorCampo(campo(doc, k));
   if (doc.tipo === 'relatorio_gerencial_fii') return [
-    ['documento_id', 'indice.document_id', doc.documentoId],
-    ['campos.fundo', 'indice.fundo', v('fundo')],
-    ['campos.competencia', 'indice.competencia', v('competencia')],
-    ['campos.patrimonio_liquido_centavos', 'indice.patrimonio_liquido', v('patrimonio_liquido_centavos')],
-    ['markdown', 'indice.conteudo', 'o relatório inteiro, em texto'],
-    ['veredito', 'indice.status', ROTULO[doc.veredito]]
+    { origem: 'documento_id', alvo: 'external_id', bruto: doc.documentoId, texto: doc.documentoId },
+    { origem: 'campos.fundo', alvo: 'indice.fundo', bruto: campo(doc, 'fundo').valor, texto: v('fundo') },
+    { origem: 'campos.competencia', alvo: 'indice.competencia', bruto: campo(doc, 'competencia').valor, texto: v('competencia') },
+    { origem: 'campos.patrimonio_liquido_centavos', alvo: 'indice.patrimonio_liquido', bruto: campo(doc, 'patrimonio_liquido_centavos').valor, texto: v('patrimonio_liquido_centavos') },
+    { origem: 'markdown', alvo: 'indice.conteudo', bruto: doc.markdown, texto: `o relatório inteiro, em markdown (${doc.markdown.length} caracteres)` },
+    { origem: 'veredito', alvo: 'indice.status', bruto: doc.veredito, texto: ROTULO[doc.veredito] }
   ];
-  if (doc.tipo === 'boleto') return [
-    ['documento_id', 'external_id', doc.documentoId],
-    ['campos.cnpj_beneficiario', 'supplier.document', v('cnpj_beneficiario')],
-    ['campos.identificador', 'document_number', v('identificador')],
-    ['valor_lancavel_centavos', 'amount_cents', doc.valorLancavelCentavos === null ? 'null' : String(doc.valorLancavelCentavos)],
-    ['vencimento', 'due_date', doc.vencimento || 'null'],
-    ['campos.codigo_barras', 'payment.barcode', v('codigo_barras')],
-    ['chave_idempotencia', 'idempotency_key', doc.chaveIdempotencia],
-    ['veredito', 'approval.status', ROTULO[doc.veredito]]
-  ];
+  const numero = doc.tipo === 'boleto' ? 'identificador' : 'numero_documento';
+  const emitente = doc.tipo === 'boleto' ? 'cnpj_beneficiario' : 'cnpj_emissora';
+  const cNumero = campo(doc, numero);
   return [
-    ['documento_id', 'external_id', doc.documentoId],
-    ['campos.cnpj_emissora', 'supplier.document', v('cnpj_emissora')],
-    ['campos.numero_documento', 'document_number', v('numero_documento')],
-    ['valor_lancavel_centavos', 'amount_cents', doc.valorLancavelCentavos === null ? 'null' : String(doc.valorLancavelCentavos)],
-    ['vencimento', 'due_date', doc.vencimento || 'null'],
-    ['campos.codigo_barras', 'payment.barcode', v('codigo_barras')],
-    ['chave_idempotencia', 'idempotency_key', doc.chaveIdempotencia],
-    ['veredito', 'approval.status', ROTULO[doc.veredito]]
+    { origem: 'documento_id', alvo: 'external_id', bruto: doc.documentoId, texto: doc.documentoId },
+    { origem: 'campos.' + emitente, alvo: 'supplier.document', bruto: campo(doc, emitente).valor, texto: v(emitente) },
+    { origem: 'campos.' + numero, alvo: 'document_number', bruto: temValor(cNumero) ? cNumero.valor : null, texto: temValor(cNumero) ? String(cNumero.valor) : 'null' },
+    { origem: 'valor_lancavel_centavos', alvo: 'amount_cents', bruto: doc.valorLancavelCentavos, texto: doc.valorLancavelCentavos === null ? 'null' : 'R$ ' + brl(doc.valorLancavelCentavos) },
+    { origem: 'vencimento', alvo: 'due_date', bruto: doc.vencimento || null, texto: doc.vencimento ? dataBR(doc.vencimento) : 'null' },
+    { origem: 'campos.codigo_barras', alvo: 'payment.barcode', bruto: codigoCanonico(doc), texto: codigoCanonico(doc) },
+    { origem: 'linha_digitavel', alvo: 'payment.linha_digitavel', bruto: linhaDigitavelDoc(doc), texto: linhaDigitavelDoc(doc) },
+    { origem: 'chave_idempotencia', alvo: 'idempotency_key', bruto: doc.chaveIdempotencia, texto: doc.chaveIdempotencia },
+    { origem: 'veredito', alvo: 'approval.status', bruto: doc.veredito, texto: ROTULO[doc.veredito] }
   ];
+}
+
+function mapeamento(doc) {
+  return camposEnvelope(doc).map((c) => [c.origem, c.alvo, c.texto]);
+}
+
+function envelope(doc) {
+  const obj = {};
+  camposEnvelope(doc).forEach((c) => {
+    const partes = c.alvo.split('.');
+    let alvo = obj;
+    for (let i = 0; i < partes.length - 1; i++) {
+      if (!alvo[partes[i]]) alvo[partes[i]] = {};
+      alvo = alvo[partes[i]];
+    }
+    alvo[partes[partes.length - 1]] = c.bruto;
+  });
+  obj.checagens = doc.checagens.map((c) => ({
+    checagem: c.id,
+    titulo: c.titulo,
+    status: c.status,
+    determinante: c.determinante,
+    esperado: c.esperado,
+    encontrado: c.encontrado
+  }));
+  return obj;
+}
+
+function exportJSON(doc) {
+  return JSON.stringify(envelope(doc), null, 2);
+}
+
+function exportMD(doc) {
+  if (doc.markdown) return doc.markdown;
+  const linhas = [];
+  linhas.push(`# ${doc.tipoLabel} · ${doc.documentoId}`);
+  linhas.push('');
+  linhas.push(`> Documento sintético de demonstração. Veredito: ${ROTULO[doc.veredito]}.`);
+  linhas.push('');
+  linhas.push('## Identificação');
+  linhas.push('');
+  linhas.push(`- **Arquivo:** ${doc.arquivo}`);
+  linhas.push(`- **Tipo:** ${doc.tipo}`);
+  linhas.push(`- **Cliente:** ${doc.cliente}`);
+  linhas.push(`- **Valor:** ${doc.valorTotalCentavos === null ? 'não se aplica' : 'R$ ' + brl(doc.valorTotalCentavos)}`);
+  linhas.push(`- **Vencimento:** ${doc.vencimento ? dataBR(doc.vencimento) : 'não se aplica'}`);
+  linhas.push('');
+  linhas.push('## Campos extraídos');
+  linhas.push('');
+  linhas.push('| Campo | Valor | Origem | Página |');
+  linhas.push('| --- | --- | --- | --- |');
+  doc.campos.forEach((c) => linhas.push(`| ${c.rotulo} | ${valorCampo(c)} | ${c.origem} | ${c.pagina || 'cadastro'} |`));
+  linhas.push('');
+  linhas.push('## Checagens');
+  linhas.push('');
+  if (doc.checagens.length) {
+    linhas.push('| Checagem | Esperado | Encontrado | Resultado |');
+    linhas.push('| --- | --- | --- | --- |');
+    doc.checagens.forEach((c) => linhas.push(`| ${c.titulo} | ${c.esperado} | ${c.encontrado} | ${ROTULO_STATUS[c.status]} |`));
+  } else {
+    linhas.push('Nenhuma checagem executada: o veredito é sem checagem.');
+  }
+  linhas.push('');
+  linhas.push(`**Motivo:** ${doc.motivo}`);
+  return linhas.join('\n');
+}
+
+function linhasSaida(doc) {
+  const l = mapeamento(doc).map(([origem, alvo, valor]) => ({ origem, alvo, valor }));
+  l.push({ origem: 'checagens', alvo: 'checagens[]', valor: doc.checagens.length ? `${pl(doc.checagens.length, 'checagem', 'checagens')}, com esperado e encontrado` : 'nenhuma checagem executada' });
+  return l;
 }
 
 const ACAO_CURTA = {
@@ -1853,34 +1939,21 @@ const ACAO_CURTA = {
 
 function telaSaida(doc) {
   const rel = doc.tipo === 'relatorio_gerencial_fii';
+  const linhas = linhasSaida(doc);
   const destino = rel
     ? { nome: 'Índice de leitura do agente', host: 'indice.exemplo.com.br', metodo: 'PUT', rota: '/v1/relatorios', idem: false }
     : { nome: 'ERP do comprador', host: 'erp.exemplo.com.br', metodo: 'POST', rota: '/v2/contas-a-pagar', idem: true };
 
-  const corpo = rel
-    ? `{
-  "external_id": "${doc.documentoId}",
-  "tipo": "${doc.tipo}",
-  "competencia": "${(campo(doc, 'competencia').valor || '')}",
-  "conteudo": "markdown",
-  "approval": { "status": "${doc.veredito}" }
-}`
-    : `{
-  "external_id": "${doc.documentoId}",
-  "document_number": ${campo(doc, doc.tipo === 'boleto' ? 'identificador' : 'numero_documento').valor ? '"' + campo(doc, doc.tipo === 'boleto' ? 'identificador' : 'numero_documento').valor + '"' : 'null'},
-  "amount_cents": ${doc.valorLancavelCentavos === null ? 'null' : doc.valorLancavelCentavos},
-  "due_date": ${doc.vencimento ? '"' + doc.vencimento + '"' : 'null'},
-  "approval": { "status": "${doc.veredito}" }
-}`;
+  const corpo = exportJSON(doc);
 
   const chamada = `${destino.metodo} ${destino.rota}
 Host: ${destino.host}
 Authorization: Bearer ••••••••
 ${destino.idem ? `Idempotency-Key: ${doc.chaveIdempotencia}\n` : ''}Content-Type: application/json
 
-${corpo}`;
+corpo: application/json · ${pl(linhas.length, 'campo', 'campos')} · ${pl(doc.checagens.length, 'checagem', 'checagens')}`;
 
-  const mapa = mapeamento(doc).map(([origem, alvo, valor]) => `<tr><td class="mono" style="font-size:11.5px">${esc(origem)}</td><td class="mono" style="font-size:11.5px">${esc(alvo)}</td><td>${esc(valor)}</td></tr>`).join('');
+  const mapa = linhas.map((c) => `<tr><td class="mono" style="font-size:11.5px">${esc(c.origem)}</td><td class="mono" style="font-size:11.5px">${esc(c.alvo)}</td><td>${esc(c.valor)}</td></tr>`).join('');
   const valorLancavel = doc.valorLancavelCentavos === null ? '—' : 'R$ ' + brl(doc.valorLancavelCentavos);
 
   return `
@@ -1899,7 +1972,7 @@ ${corpo}`;
       <dt>Se der erro</dt><dd>3 tentativas: 30 s, 2 min e 10 min. Depois o documento volta para a fila.</dd>
     </dl>
 
-    <div class="secao-cabeca" style="margin-top:26px"><h2>Campos enviados</h2><span class="rot">${pl(mapeamento(doc).length, 'campo', 'campos')}</span></div>
+    <div class="secao-cabeca" style="margin-top:26px"><h2>Campos enviados</h2><span class="rot">${pl(linhas.length, 'campo', 'campos')}</span></div>
     <table class="tab" style="margin-top:10px">
       <thead><tr><th>Campo no motor</th><th>Campo no destino</th><th>Valor neste documento</th></tr></thead>
       <tbody>${mapa}</tbody>
@@ -1938,8 +2011,28 @@ const ACOES_POR_MOTIVO = {
 };
 const ACOES_PADRAO = [['conferir', 'Conferir original', 'btn'], ['reprocessar', 'Reprocessar', 'btn sec']];
 
+function idadeDe(origem) {
+  let t = Date.parse(origem);
+  if (isNaN(t)) {
+    const p = String(origem).split(':').map(Number);
+    const d = new Date();
+    d.setHours(p[0] || 0, p[1] || 0, p[2] || 0, 0);
+    t = d.getTime();
+  }
+  const min = Math.max(0, Math.floor((Date.now() - t) / 60000));
+  if (min < 1) return 'há menos de 1 min';
+  if (min < 60) return `há ${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (h < 24) return m ? `há ${h} h ${String(m).padStart(2, '0')} min` : `há ${h} h`;
+  const d = Math.floor(h / 24);
+  const r = h % 24;
+  return r ? `há ${d} d ${r} h` : `há ${d} d`;
+}
+
 function telaFila() {
   const pendentes = pendentesFila();
+  const totalPendente = pendentes.reduce((a, item) => a + (item.doc.valorTotalCentavos || 0), 0);
   const linhas = pendentes.map((item) => {
     const d = item.doc;
     const acoes = ACOES_POR_MOTIVO[item.codigo] || ACOES_PADRAO;
@@ -1968,6 +2061,11 @@ function telaFila() {
     <div>
       <span class="rot">Fila</span>
       <h1 class="titulo">${pendentes.length ? pl(pendentes.length, 'exceção esperando gente', 'exceções esperando gente') : 'Nenhuma exceção aberta'}</h1>
+      ${state.lote ? `<div class="doc-sub">
+        <b>R$ ${brl(totalPendente)}</b><i>·</i>
+        <span>soma das ${pl(pendentes.length, 'linha', 'linhas')} da fila</span><i>·</i>
+        <span>lote aberto ${esc(state.lote.abertoEm)}, ${idadeDe(state.lote.abertoEmISO || state.lote.abertoEm)}</span>
+      </div>` : ''}
     </div>
     <div class="cabeca-lado">${pl(state.resolvidas.length, 'resolvida', 'resolvidas')} nesta sessão</div>
   </div>
@@ -2247,7 +2345,7 @@ async function processar() {
     await dormir(60);
   }
   state.processando = false;
-  state.lote = { id: 'LT-2026-1218-01', abertoEm: hora() };
+  state.lote = { id: 'LT-2026-1218-01', abertoEm: hora(), abertoEmISO: new Date().toISOString() };
   registrar('operador', `processou o lote ${state.lote.id}, ${pl(prontos.length, 'documento', 'documentos')}`);
   navegar('lotes');
 }
