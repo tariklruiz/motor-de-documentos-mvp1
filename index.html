@@ -3,455 +3,410 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motor de documentos · MVP 1</title>
-<meta name="description" content="Protótipo clicável do MVP 1: classificação, extração, checagens e veredito de documentos que chegam de terceiro.">
+<title>Razão · motor de documentos</title>
+<meta name="description" content="Conferência de documentos de fornecedor: classificação, extração com proveniência, checagens e veredito.">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAADQElEQVR4nGOUlJZlGMqAaaAdQCkY9cBAg1EPDDQY9cBAg1EPDDQY9cBAg1EPDDRgIVXD6WO7eHl4SNX179+/r9++ffny9fnzlzdu3bl46cqefYe+fv1GqjmYgJHU5jR5HsAEP37+3LJ1V//kmW/fvqPEnAFLQhzs7CFBvjs3r7SzsaTEHJJjABlsWb9URVkRU7y9a+LCJSsZGBhYWFgEBPh1tNR9fTw83ZyYmLCE158/f7Lyyg8dOU6eG2gbA3/+/Hnz5u2BQ8eKy+rSsop//PyJqYaFhaW1sYqPl8xkSb8kdOTYydb2fqxSoqLCQQE+5BlL1zywbsOWV6/fYJVydbEnz0y6euDvv3+nTp/DKqWoIE+emfQuhV68fIVVXFCAH2sWJwjo7QFGRkas4j9//vz37x8ZBtLbAxLiYljFHzx8Qp6BdPUAMzOzuakRVqkDh46QZyZdPRAa7CciIowp/uXL10VLVpFnJv08YGdjWVmajyn+9+/f4vK6d+8/kGcsya1RkgAzM7OgoICOlrqfj4enuzNmDn727EVZVeOZcxfJtoImbSGC4N+/fxcuXtmwadv6Tdt///5NtgMYaB0DmODt23fLVq5bsWr923fvqWIgvYtRYWGh3KyURfOmWlmYUsVAmnigvWuipr61taNPckYB1raDspLC7Bn93h4ulNtFqxj4////27fvjh47lZCat2PXPkwFzExMHa21ykoKFFpE8yT079+/6vq25y9eYkqxsrI21ZdTaD498sDXr9/auyZilTI21Pd0d6bEcDpl4l17Dpw7fwmrVHFBJhsbK9km068U6ps4Hau4jLRUTFQo2cbSzwNnzl08eBh7zz0jNUFAgJ88Y+laD/RNnP7//39McT5enpyMJPLMpKsHbt66s3X7bqxSkeFBCvJyZJhJ75p44pRZf/78wRRnZmYuLcomw0B6e+Dxk2er1m7CKuXsaGuGo7uDB9B8bHTR0lVtnROQRUREhHdvXcXJyYlH1527930Co4kxfwDGRt+8ebtoKZn9L0wwMIO7c+Yt/fjxE1WMoqhDMxjAkJ+hGfXAQINRDww0GPXAQINRDww0GPXAQINRDww0GPXAQINRDww0AADf7v7c6A6zUAAAAABJRU5ErkJggg==">
 <style>
-:root {
-  --paper: #F1EEE6;
-  --panel: #FBFAF6;
-  --sheet: #FFFFFF;
-  --ink: #1B1A17;
-  --ink-2: #3D3A33;
-  --muted: #6D6960;
-  --rule: #D6D0C1;
-  --rule-soft: #E6E1D5;
-  --ok: #2A5A48;
-  --ok-bg: #E8EFE9;
-  --warn: #87590F;
-  --warn-bg: #F5EDDC;
-  --bad: #8A2E26;
-  --bad-bg: #F5E6E3;
-  --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+:root{
+  --tinta:#191B1D;
+  --tinta2:#3E444A;
+  --tinta3:#6E757B;
+  --papel:#F1EDE3;
+  --papel2:#E8E2D4;
+  --superficie:#F7F4EC;
+  --folha:#FFFFFF;
+  --linha:#DAD3C3;
+  --linha2:#BFB5A1;
+  --ok:#2B5740;
+  --ok-bg:#E4EDE1;
+  --alerta:#7B5A11;
+  --alerta-bg:#F3E9CD;
+  --erro:#8A3324;
+  --erro-bg:#F4DFD7;
+  --neutro:#4F575D;
+  --neutro-bg:#E6E2D7;
+  --serif:Charter,"Bitstream Charter","Iowan Old Style","TeX Gyre Schola",Palatino,"Palatino Linotype",Georgia,serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI","Helvetica Neue",Carlito,"Liberation Sans",Arial,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --rail:226px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:600}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+.rot{display:block;font:600 10.5px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- estrutura ---------- */
+.app{min-height:100vh}
+.rail{position:fixed;top:0;left:0;bottom:0;width:var(--rail);display:flex;flex-direction:column;border-right:1px solid var(--linha);padding:20px 0 16px;background:var(--papel)}
+.marca{display:flex;align-items:center;gap:10px;padding:0 18px 20px;text-decoration:none;border-bottom:1px solid var(--linha)}
+.marca-simbolo{width:26px;height:26px;color:var(--tinta);flex:none}
+.marca-simbolo svg{width:26px;height:26px;display:block}
+.marca-texto{display:flex;flex-direction:column;line-height:1.1}
+.marca-nome{font-family:var(--serif);font-size:19px;letter-spacing:.005em}
+.marca-sub{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3);margin-top:4px}
+.rail-nav{padding:14px 0 0}
+.rail-nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:var(--tinta2);text-decoration:none;border-left:2px solid transparent}
+.rail-nav a:hover{background:#ECE7DA;color:var(--tinta)}
+.rail-nav a[aria-current]{color:var(--tinta);background:#E8E2D4;border-left-color:var(--tinta);font-weight:600}
+.rail-nav b{margin-left:auto;font:500 11px/1 var(--mono);color:var(--tinta3)}
+.rail-nav a[aria-current] b{color:var(--tinta)}
+.rail-pe{margin-top:auto;padding:16px 18px 0;border-top:1px solid var(--linha);font:11px/1.7 var(--mono);color:var(--tinta3)}
+.rail-aviso{font-family:var(--sans);font-size:10.5px;letter-spacing:.02em;margin-top:6px;color:var(--tinta3)}
+.principal{margin-left:var(--rail);min-width:0}
+.barra{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:26px;height:58px;padding:0 30px;background:var(--papel);border-bottom:1px solid var(--linha)}
+.cliente-campo{display:flex;align-items:center;gap:9px;flex:none}
+.cliente-campo .rot{margin:0}
+.select{position:relative;display:inline-flex;align-items:center}
+.select select{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid var(--linha2);border-radius:2px;padding:5px 26px 5px 9px;font:500 12.5px var(--sans);color:var(--tinta);cursor:pointer;max-width:260px}
+.select select:hover{border-color:var(--tinta2)}
+.select::after{content:"";position:absolute;right:10px;top:50%;margin-top:-2px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--tinta2);pointer-events:none}
+.migalha{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--tinta3);min-width:0;overflow:hidden;white-space:nowrap}
+.migalha a{text-decoration:none;color:var(--tinta3)}
+.migalha a:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+.migalha b{font-weight:600;color:var(--tinta);overflow:hidden;text-overflow:ellipsis}
+.migalha i{font-style:normal;color:var(--linha2)}
+.usuario{margin-left:auto;display:flex;align-items:center;gap:9px;flex:none}
+.avatar{width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--linha2);font:600 10px var(--sans);letter-spacing:.06em;color:var(--tinta2)}
+.usuario-texto{display:flex;flex-direction:column;line-height:1.2}
+.usuario-texto b{font-size:12.5px;font-weight:600}
+.usuario-texto span{font-size:10.5px;color:var(--tinta3)}
+.conteudo{padding:28px 30px 90px;max-width:1260px}
+
+/* ---------- tipografia de tela ---------- */
+.titulo{font-family:var(--serif);font-size:32px;line-height:1.14;letter-spacing:-.008em;margin:9px 0 9px;font-weight:600}
+.lede{font-size:13.5px;color:var(--tinta2);max-width:68ch;line-height:1.55}
+.cabeca{display:flex;justify-content:space-between;align-items:flex-start;gap:34px;padding-bottom:22px;border-bottom:1px solid var(--linha2);margin-bottom:24px}
+.cabeca-lado{flex:none;text-align:right;font-size:12px;color:var(--tinta3);line-height:1.7}
+.secao{margin-top:30px}
+.secao-cabeca{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:8px;border-bottom:1px solid var(--linha2);margin-bottom:0}
+.secao-cabeca h2{font-family:var(--serif);font-size:18px;letter-spacing:-.005em}
+.nota{font-size:12px;color:var(--tinta3);line-height:1.6;max-width:78ch;margin-top:12px}
+.nota b{color:var(--tinta2);font-weight:600}
+
+/* ---------- botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--tinta);background:var(--tinta);color:#FBF9F3;font:600 12.5px/1 var(--sans);border-radius:2px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#000;border-color:#000}
+.btn:disabled{background:var(--papel2);border-color:var(--linha2);color:var(--tinta3);cursor:default}
+.btn.sec{background:transparent;color:var(--tinta);border-color:var(--linha2)}
+.btn.sec:hover{background:#EAE4D6;border-color:var(--tinta2)}
+.btn.mini{padding:6px 10px;font-size:11.5px}
+.btn.limpo{border:0;background:none;padding:0;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:var(--tinta2)}
+.btn.limpo:hover{color:var(--tinta);background:none}
+.acoes{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+
+/* ---------- selo de veredito ---------- */
+.selo{display:inline-flex;align-items:center;gap:7px;font:600 11px/1 var(--sans);letter-spacing:.02em;padding:5px 11px;border:1px solid;border-radius:999px;white-space:nowrap}
+.selo i{width:6px;height:6px;display:block;flex:none}
+.selo.ok{color:var(--ok);background:var(--ok-bg);border-color:#C6D6BD}
+.selo.ok i{background:var(--ok)}
+.selo.warn{color:var(--alerta);background:var(--alerta-bg);border-color:#E0CB93}
+.selo.warn i{background:var(--alerta)}
+.selo.bad{color:var(--erro);background:var(--erro-bg);border-color:#DFB6A7}
+.selo.bad i{background:var(--erro)}
+.selo.neutro{color:var(--neutro);background:var(--neutro-bg);border-color:#CDC6B4}
+.selo.neutro i{background:var(--neutro)}
+
+/* ---------- tabelas ---------- */
+.tab{width:100%;border-collapse:collapse;font-size:13px}
+.tab th{text-align:left;font:600 10px/1.2 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--tinta3);padding:10px 12px 8px;border-bottom:1px solid var(--linha2);white-space:nowrap}
+.tab th.num{text-align:right}
+.tab td{padding:9px 12px;border-bottom:1px solid var(--linha);vertical-align:middle}
+.tab tr.clicavel{cursor:pointer}
+.tab tr.clicavel:hover td{background:#EAE4D6}
+.tab .celula-tipo{font-weight:600;font-size:13px}
+.tab .celula-sub{font-size:11.5px;color:var(--tinta3);margin-top:2px}
+.tab .na{color:var(--tinta3);font-size:12px}
+.tab .fim{text-align:right}
+
+/* ---------- entrada ---------- */
+.duas{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:34px;align-items:start}
+.solta{border:1px dashed var(--linha2);background:var(--superficie);padding:44px 28px;text-align:center;transition:background .12s,border-color .12s}
+.solta.ativo{background:#EFE9D9;border-color:var(--tinta2)}
+.solta h3{font-family:var(--serif);font-size:19px;margin-bottom:6px}
+.solta p{font-size:12.5px;color:var(--tinta3);max-width:46ch;margin:0 auto}
+.solta .acoes{justify-content:center;margin-top:18px}
+.painel{border:1px solid var(--linha);background:var(--superficie)}
+.painel-cabeca{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--linha)}
+.painel-corpo{padding:16px}
+.exemplo-lista{margin-top:14px;font-size:12.5px;color:var(--tinta2);line-height:1.75}
+.exemplo-lista li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dotted var(--linha)}
+.exemplo-lista li span:last-child{color:var(--tinta3);font-variant-numeric:tabular-nums}
+.fila-up{margin-top:22px}
+.fila-up-pe{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 0;border-top:1px solid var(--linha2);margin-top:2px}
+.fila-up-pe .resumo{font-size:12.5px;color:var(--tinta3)}
+.remover{border:0;background:none;padding:2px 4px;cursor:pointer;color:var(--tinta3);font-size:15px;line-height:1}
+.remover:hover{color:var(--erro)}
+.tag{display:inline-block;font:600 10px/1.5 var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--linha2);color:var(--tinta2);border-radius:2px}
+.tag.pronto{color:var(--ok);border-color:#BFD3B8;background:var(--ok-bg)}
+.tag.fora{color:var(--erro);border-color:#DDB5A8;background:var(--erro-bg)}
+.tag.neutro{color:var(--neutro);border-color:#CBC5B5;background:var(--neutro-bg)}
+
+/* progresso do lote */
+.prog-linha{display:grid;grid-template-columns:1fr 150px 190px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--linha);font-size:12.5px}
+.prog-linha .etapa{font-size:11.5px;color:var(--tinta3);text-align:right;font-variant-numeric:tabular-nums}
+.prog-barra{height:3px;background:var(--papel2);position:relative;overflow:hidden}
+.prog-barra i{position:absolute;inset:0 auto 0 0;background:var(--tinta);width:0;transition:width .18s linear}
+
+/* ---------- documento ---------- */
+.doc-cabeca{display:flex;justify-content:space-between;gap:30px;align-items:flex-start;padding-bottom:18px}
+.doc-cabeca h1{font-family:var(--serif);font-size:27px;line-height:1.16;margin:12px 0 6px;letter-spacing:-.008em}
+.doc-sub{font-size:12.5px;color:var(--tinta3);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.doc-motivo{font-size:13.5px;color:var(--tinta2);line-height:1.6;max-width:70ch;margin-top:12px}
+.abas{display:flex;gap:2px;border-bottom:1px solid var(--linha2);margin:22px 0 0}
+.abas a{padding:9px 14px 10px;font-size:12.5px;color:var(--tinta3);text-decoration:none;border:1px solid transparent;border-bottom:0;margin-bottom:-1px}
+.abas a:hover{color:var(--tinta)}
+.abas a[aria-current]{color:var(--tinta);background:var(--papel);border-color:var(--linha2);font-weight:600}
+.abas a b{font-weight:500;font-family:var(--mono);font-size:11px;color:var(--tinta3);margin-left:5px}
+.doc-split{display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:26px;align-items:start;margin-top:24px}
+.doc-wrap{min-width:0}
+.campos{border:1px solid var(--linha);background:var(--superficie);position:sticky;top:76px;max-height:calc(100vh - 100px);display:flex;flex-direction:column}
+.campos-cabeca{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--linha2);background:var(--papel2)}
+.campos-lista{overflow:auto}
+.campo-sec{padding:9px 14px 6px;font:600 9.5px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3);background:#EFEADC;border-bottom:1px solid var(--linha)}
+.campo{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);border-left:2px solid transparent;padding:10px 14px 11px;cursor:pointer}
+.campo:hover,.campo.aceso{background:#F0EBDE;border-left-color:var(--tinta)}
+.campo-rot{display:block;font:600 10px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--tinta3)}
+.campo-val{display:block;font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.35}
+.campo-val.ausente{color:var(--erro);font-style:italic;font-size:12.5px}
+.campo-meta{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:10.5px;color:var(--tinta3)}
+.conf-baixa{color:#8A6516;font-variant-numeric:tabular-nums}
+.campo-trecho{display:block;margin-top:5px;font-size:10.5px;line-height:1.45;color:var(--tinta3)}
+.origem{font:600 9px/1.4 var(--sans);letter-spacing:.07em;text-transform:uppercase;padding:1px 4px;border:1px solid var(--linha2);color:var(--tinta2)}
+.origem.impresso{color:var(--tinta)}
+.origem.calculado{border-style:dashed}
+.origem.codigo_barras{border-style:double;border-width:2px}
+.origem.cadastro{border-style:dotted}
+.origem.ausente{color:var(--erro);border-color:#DDB5A8}
+.campos-pe{padding:10px 14px;border-top:1px solid var(--linha);font-size:10.5px;color:var(--tinta3);line-height:1.5;background:var(--papel2)}
+
+/* ---------- folha do documento ---------- */
+.folha{background:var(--folha);border:1px solid var(--linha2);padding:32px 34px 26px;font-size:11.5px;line-height:1.45;color:#1A1C1E;box-shadow:0 14px 26px -22px rgba(0,0,0,.45)}
+.folha .rot{color:#6B6F73}
+.folha [data-regiao]{outline:1px solid transparent;outline-offset:3px;transition:background .1s,outline-color .1s}
+.folha [data-regiao].aceso{background:#FBF2C9;outline-color:#D9BC5E}
+.folha-topo{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;padding-bottom:14px;border-bottom:2px solid #1A1C1E}
+.emissor{display:flex;gap:11px;align-items:center}
+.logo-banco{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#1A1C1E;color:#fff;font-family:var(--serif);font-size:15px}
+.emissor-nome{font-family:var(--serif);font-size:14.5px;letter-spacing:.06em}
+.emissor-sub{font-size:9px;color:#6B6F73;margin-top:2px}
+.folha-meta{text-align:right;font-size:9.5px;color:#4A4F54;line-height:1.55}
+.folha-meta b{display:block;font-size:11px;color:#1A1C1E;letter-spacing:.02em}
+.folha-grade{display:grid;grid-template-columns:1fr 186px;gap:22px;padding:14px 0;border-bottom:1px solid #D6D2C8}
+.dados-sacado span,.dados-cartao span{display:block;font-size:9.5px;color:#4A4F54;line-height:1.55}
+.dados-sacado strong{display:block;font-size:11px;margin:2px 0 1px}
+.dados-cartao .rot{margin-bottom:2px}
+.lanc{width:100%;border-collapse:collapse;margin-top:4px}
+.lanc caption{caption-side:top;text-align:left;padding-bottom:6px}
+.lanc th{font:600 8.5px/1.2 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:#6B6F73;text-align:left;padding:5px 0;border-bottom:1px solid #C9C4B8}
+.lanc th.num{text-align:right}
+.lanc td{padding:4.5px 0;border-bottom:1px dotted #DCD8CE;font-variant-numeric:tabular-nums}
+.lanc td.num{text-align:right}
+.lanc tbody tr:last-child td{border-bottom:1px solid #C9C4B8}
+.totais{margin:12px 0 0 auto;width:64%}
+.totais div{display:flex;justify-content:space-between;gap:16px;padding:3px 0;font-variant-numeric:tabular-nums}
+.totais div.tot-final{border-top:1px solid #1A1C1E;margin-top:4px;padding-top:5px;font-weight:600;font-size:12.5px}
+.codigo{margin-top:16px;padding-top:12px;border-top:1px solid #D6D2C8}
+.barcode{display:flex;align-items:flex-end;height:44px;margin:6px 0 5px;width:100%}
+.barcode i{display:block;height:100%;flex-basis:0;flex-shrink:1;min-width:1px}
+.barcode i.b{background:#141618}
+.barcode i.e{background:transparent}
+.linha-digitavel{font:9.5px/1.5 var(--mono);letter-spacing:.04em;color:#2A2D30}
+.folha-rodape{margin-top:14px;padding-top:9px;border-top:1px solid #E2DED4;font-size:8.5px;color:#7A7E82;line-height:1.5;display:flex;justify-content:space-between;gap:16px}
+.folha-rodape .pag{white-space:nowrap;font-variant-numeric:tabular-nums}
+.folha-boleto .caixas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.folha-boleto .caixa{border:1px solid #C9C4B8;padding:7px 9px}
+.folha-boleto .caixa .rot{margin-bottom:3px}
+.folha-boleto .caixa strong{display:block;font-size:10.5px}
+.folha-boleto .valor{font-family:var(--serif);font-size:17px;font-variant-numeric:tabular-nums}
+.folha-boleto .instrucoes{font-size:9px;color:#4A4F54;line-height:1.55;margin-top:10px}
+.folha-rel .secao-rel{margin-top:14px}
+.folha-rel .secao-rel .rot{margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #D6D2C8}
+.folha-rel .linha-rel{display:flex;justify-content:space-between;gap:16px;padding:3px 0;font-size:10px;border-bottom:1px dotted #E2DED4}
+.folha-rel .linha-rel span:first-child{color:#5A5F64}
+.folha-rel .linha-rel span:last-child{font-variant-numeric:tabular-nums}
+.folha-rel h3{font-family:var(--serif);font-size:15px;margin-bottom:2px}
+
+/* ---------- checagens ---------- */
+.checks{margin-top:4px}
+.check{display:grid;grid-template-columns:18px minmax(0,1fr) 262px;gap:16px;padding:15px 0 16px;border-bottom:1px solid var(--linha)}
+.check.decisiva{border-left:2px solid var(--erro);padding-left:14px;background:#F6EDE8}
+.mark{width:9px;height:9px;margin-top:5px;display:block}
+.mark.passou{background:var(--ok)}
+.mark.reprovou{background:var(--erro)}
+.mark.nao_aplicavel{border:1px solid var(--tinta3);background:transparent}
+.check-titulo{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.check-regra{font-size:12px;color:var(--tinta3);margin-top:3px;line-height:1.5}
+.check-detalhe{font-size:12.5px;color:var(--tinta2);margin-top:5px;line-height:1.55}
+.check-fig{font-size:11.5px;color:var(--tinta2);line-height:1.75;font-variant-numeric:tabular-nums}
+.check-fig span{display:inline-block;min-width:74px;color:var(--tinta3);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.sev{font:600 9.5px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border:1px solid var(--linha2);color:var(--tinta3)}
+.sev.decisiva-tag{color:var(--erro);border-color:#DDB5A8;background:#F4DFD7}
+.motivo-code{display:inline-block;font:600 10px/1.6 var(--mono);letter-spacing:.04em;color:#7C5A14;border:1px solid #E1CB93;background:#F6EBD1;padding:0 6px;margin-top:7px}
+.fila-resp{margin-top:9px;font-size:11.5px;color:var(--tinta3)}
+.fila-resp b{font-weight:600;color:var(--tinta2)}
+.nao-afirma{margin-top:30px;border-top:1px solid var(--linha2);padding-top:14px}
+.nao-afirma ul{margin-top:9px;display:grid;gap:5px;font-size:12.5px;color:var(--tinta2);line-height:1.5}
+.nao-afirma li{padding-left:14px;position:relative}
+.nao-afirma li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:1px;background:var(--tinta3)}
+.vazio-checagem{border:1px solid var(--linha);background:var(--superficie);padding:20px 18px;font-size:13px;color:var(--tinta2)}
+
+/* ---------- integração ---------- */
+.integra{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:26px;align-items:start;margin-top:24px}
+.def{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 14px;font-size:12.5px}
+.def dt{color:var(--tinta3);padding:7px 0;border-bottom:1px solid var(--linha)}
+.def dd{margin:0;padding:7px 0;border-bottom:1px solid var(--linha);font-variant-numeric:tabular-nums}
+.def dd.mono{font-family:var(--mono);font-size:11.5px}
+pre.codigo{background:#1B1D1F;color:#E7E2D6;padding:15px 16px;font:11px/1.65 var(--mono);overflow:auto;margin:0;border-radius:2px;tab-size:2}
+pre.codigo .k{color:#C9B27A}
+pre.codigo .s{color:#A9C4A2}
+.pre-payload{margin-top:14px;border:1px solid var(--linha);background:#FBF9F4}
+.pre-payload pre{max-height:520px;overflow:auto;margin:0;padding:14px 16px;font:11px/1.6 var(--mono);color:var(--tinta2);background:#FBF9F4}
+.aviso-lista{margin-top:10px;display:grid;gap:5px;font-size:12px;color:var(--tinta2)}
+.aviso-lista li{padding-left:14px;position:relative}
+.aviso-lista li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:1px;background:var(--tinta3)}
+
+/* ---------- schemas ---------- */
+.schema-grade{display:grid;grid-template-columns:274px minmax(0,1fr);gap:26px;align-items:start;margin-top:24px}
+.tipos{border:1px solid var(--linha);background:var(--superficie)}
+.tipos a{display:block;padding:12px 14px;border-bottom:1px solid var(--linha);text-decoration:none;border-left:2px solid transparent}
+.tipos a:last-child{border-bottom:0}
+.tipos a:hover{background:#EFEADC}
+.tipos a[aria-current]{background:#E8E2D4;border-left-color:var(--tinta)}
+.tipos .nome{font-size:13px;font-weight:600;display:block}
+.tipos .meta{font-size:11px;color:var(--tinta3);margin-top:2px;display:block}
+.chk{width:17px;height:17px;border:1px solid var(--linha2);background:#fff;display:inline-grid;place-items:center;cursor:pointer;padding:0}
+.chk[aria-checked="true"]{background:var(--tinta);border-color:var(--tinta)}
+.chk[aria-checked="true"]::after{content:"";width:9px;height:4.5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(-1px,-2px)}
+.impacto{margin-top:16px;border:1px solid var(--linha);background:var(--superficie);padding:13px 15px;font-size:12.5px;color:var(--tinta2);line-height:1.6}
+.impacto b{font-weight:600;color:var(--tinta)}
+
+/* ---------- fila e trilha ---------- */
+.linha-resumo{display:flex;border-top:1px solid var(--linha2);border-bottom:1px solid var(--linha2);margin:24px 0 26px}
+.linha-resumo div{flex:1;padding:12px 16px 13px;border-right:1px solid var(--linha)}
+.linha-resumo div:last-child{border-right:0}
+.linha-resumo b{display:block;font-family:var(--serif);font-size:23px;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.eventos li{display:grid;grid-template-columns:82px 92px minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:12.5px;align-items:baseline}
+.eventos .t{font-family:var(--mono);font-size:11px;color:var(--tinta3)}
+.eventos .quem{font:600 9.5px/1.6 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--tinta2);border:1px solid var(--linha2);padding:0 5px;text-align:center}
+.eventos .quem.operador{border-style:dashed}
+.vazio{border:1px dashed var(--linha2);padding:34px 24px;text-align:center;color:var(--tinta2);font-size:13px}
+.vazio p{margin-bottom:14px}
+.acao-cel{display:flex;gap:7px;flex-wrap:wrap}
+.motivo-cel{font-size:12px;color:var(--tinta3);margin-top:4px;line-height:1.5;max-width:52ch}
+.aviso-flutuante{position:sticky;top:58px;z-index:40;display:flex;align-items:center;gap:10px;background:var(--tinta);color:#FBF9F3;padding:9px 30px;font-size:12.5px;line-height:1.45;border-bottom:1px solid #2A2D30}
+.aviso-flutuante[hidden]{display:none}
+.aviso-flutuante::before{content:"";width:6px;height:6px;background:#C9A227;flex:none}
+
+@media (max-width:1080px){
+  .doc-split{grid-template-columns:1fr}
+  .campos{position:static;max-height:none}
+  .integra{grid-template-columns:1fr}
+  .schema-grade{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  :root{--rail:0px}
+  .rail{position:static;width:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--linha);overflow-x:auto}
+  .marca{padding:0 14px 0 0;border:0}
+  .marca-sub{display:none}
+  .rail-nav{display:flex;padding:0}
+  .rail-nav a{padding:7px 9px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
+  .rail-nav a[aria-current]{border-left:0;border-bottom-color:var(--tinta)}
+  .rail-pe{display:none}
+  .principal{margin-left:0}
+  .barra{height:auto;flex-wrap:wrap;gap:10px;padding:9px 14px}
+  .conteudo{padding:20px 14px 70px}
+  .cabeca{flex-direction:column;gap:14px}
+  .cabeca-lado{text-align:left}
+  .duas{grid-template-columns:1fr}
+  .titulo{font-size:26px}
+  .folha{padding:20px 18px}
+  .check{grid-template-columns:16px minmax(0,1fr)}
+  .check-fig{grid-column:2}
+  .aviso-flutuante{padding:9px 18px}
 }
 
-* { box-sizing: border-box; }
+/* complementos */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px}
+.chip{padding:5px 10px;border:1px solid var(--linha2);background:transparent;font-size:12px;border-radius:2px;cursor:pointer;color:var(--tinta2)}
+.chip:hover{border-color:var(--tinta2);background:#EAE4D6}
+.chip[aria-pressed="true"]{background:var(--tinta);color:#FBF9F3;border-color:var(--tinta)}
+.chip b{font-family:var(--mono);font-size:11px;margin-left:6px;opacity:.75;font-weight:500}
+.folha-boleto .caixa span{display:block;font-size:9.5px;color:#4A4F54;line-height:1.5}
+.folha-boleto .caixa .rot{margin-bottom:3px}
+.campo{font-family:inherit}
+.abas a b{font-weight:500}
+.tag{white-space:nowrap}
+.tipos a[aria-current] .meta{color:var(--tinta2)}
 
-html, body { margin: 0; padding: 0; }
+.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:26px;border-top:1px solid var(--linha2)}
+.passos div{padding:14px 16px 4px 0;border-right:1px solid var(--linha);margin-right:16px}
+.passos div:last-child{border-right:0;margin-right:0;padding-right:0}
+.passos b{display:block;font-family:var(--serif);font-size:15px;font-weight:600;color:var(--tinta3)}
+.passos span{display:block;font-size:12.5px;font-weight:600;margin-top:3px}
+.passos p{font-size:11.5px;color:var(--tinta3);line-height:1.5;margin-top:5px;max-width:26ch}
+@media (max-width:900px){.passos{grid-template-columns:1fr 1fr}.passos div:nth-child(2){border-right:0}}
 
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+.ficha{display:grid;grid-template-columns:1.5fr .8fr 1fr 1.2fr;gap:0;margin-top:18px;border-top:1px solid var(--linha2)}
+.ficha div{padding:11px 14px 0 0;border-right:1px solid var(--linha);margin-right:14px;min-width:0}
+.ficha div:last-child{border-right:0;margin-right:0}
+.ficha b{display:block;font-size:11px;font-weight:500;margin-top:5px;word-break:break-all;line-height:1.4;overflow-wrap:anywhere}
+@media (max-width:900px){.ficha{grid-template-columns:1fr 1fr}.ficha div:nth-child(2){border-right:0}}
+.tab-wrap{width:100%;overflow-x:auto}
+.schema-grade>*, .integra>*, .duas>*, .doc-split>*{min-width:0}
 
-button { font-family: inherit; color: inherit; }
-
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
-
-/* topo */
-.topbar { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 20; }
-.topbar-in { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 18px; }
-.brand { display: flex; align-items: baseline; gap: 10px; flex-shrink: 0; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-.brand-name { font-family: var(--serif); font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; }
-.tag { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); padding: 2px 6px; border-radius: 2px; white-space: nowrap; }
-.nav { display: flex; align-items: center; gap: 22px; margin-left: auto; }
-.nav-link { background: none; border: 0; padding: 6px 0; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 1px solid transparent; margin-bottom: -1px; }
-.nav-link:hover { color: var(--ink); }
-.nav-link.is-active { color: var(--ink); border-bottom-color: var(--ink); }
-.count { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--rule); padding: 0 5px; margin-left: 3px; border-radius: 2px; color: var(--muted); }
-
-main { min-height: calc(100vh - 58px - 92px); }
-.screen { padding: 38px 0 64px; }
-
-/* tipografia de seção */
-.label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-.screen-title { font-family: var(--serif); font-size: 34px; line-height: 1.14; letter-spacing: -0.015em; margin: 10px 0 12px; font-weight: 400; max-width: 24ch; }
-.lede { font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 64ch; margin: 0; }
-
-/* entrada */
-.entry-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 30px; }
-.entry-side { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.8; padding-bottom: 4px; }
-.grid-docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
-.doc-card { background: var(--panel); text-align: left; padding: 0; border: 0; display: flex; flex-direction: column; cursor: pointer; min-width: 0; }
-.doc-card:hover { background: #fff; }
-.doc-card:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.doc-thumb { height: 148px; overflow: hidden; border-bottom: 1px solid var(--rule-soft); background: #F8F5ED; padding: 12px 14px; position: relative; }
-.doc-thumb::after { content: ""; position: absolute; inset: auto 0 0 0; height: 44px; background: linear-gradient(to bottom, rgba(248,245,237,0), #F8F5ED); }
-.doc-thumb-inner { transform: scale(0.31); transform-origin: top left; width: 323%; pointer-events: none; }
-.doc-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
-.doc-type { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.doc-issuer { font-family: var(--serif); font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
-.doc-meta { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
-.doc-meta div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.doc-amount { font-family: var(--mono); font-size: 14px; letter-spacing: -0.01em; margin-top: 2px; }
-.doc-cta { margin-top: auto; padding-top: 13px; border-top: 1px solid var(--rule-soft); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
-.doc-cta span:last-child { color: var(--muted); font-family: var(--mono); font-size: 11px; }
-.doc-card:hover .doc-cta span:first-child { text-decoration: underline; }
-
-.drop { margin-top: 20px; border: 1px dashed var(--rule); padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: transparent; transition: background 0.15s ease, border-color 0.15s ease; }
-.drop.is-over { border-color: var(--ink); background: #fff; }
-.drop p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
-.drop small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
-
-/* botões */
-.btn { font-size: 13px; padding: 9px 15px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; border-radius: 2px; line-height: 1.2; }
-.btn:hover { background: #000; }
-.btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
-.btn.ghost:hover { border-color: var(--ink); background: #fff; }
-.btn.small { padding: 6px 11px; font-size: 12px; }
-.btn.link { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; cursor: pointer; }
-.btn:disabled { opacity: 0.45; cursor: default; }
-
-/* execução */
-.exec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
-.exec-head h2 { font-family: var(--serif); font-size: 24px; font-weight: 400; margin: 8px 0 4px; letter-spacing: -0.01em; }
-.exec-head .meta { font-size: 12.5px; color: var(--muted); }
-.exec-head .side { text-align: right; font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
-.split { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 40px; margin-top: 26px; align-items: start; }
-.doc-frame { border: 1px solid var(--rule); background: var(--sheet); padding: 26px 24px 30px; font-size: 9.5px; line-height: 1.45; color: #232323; position: relative; }
-.doc-frame .page-label { position: absolute; top: -9px; left: 14px; background: var(--paper); padding: 0 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-
-.pipeline { min-width: 0; }
-.pipe-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 9px; }
-.pipe-head .label { color: var(--muted); }
-.pipe-progress { height: 2px; background: var(--rule-soft); margin-top: -1px; }
-.pipe-progress i { display: block; height: 2px; width: 0; background: var(--ink); transition: width 0.35s ease; }
-.stage { border-bottom: 1px solid var(--rule-soft); padding: 14px 0 15px; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; }
-.stage-num { font-family: var(--mono); font-size: 10.5px; color: var(--muted); padding-top: 3px; }
-.stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.stage-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em; }
-.stage-status { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.stage-status.run { color: var(--ink); }
-.stage-status.done { color: var(--ok); }
-.stage-status.fail { color: var(--bad); }
-.stage-lines { grid-column: 2; margin-top: 7px; display: grid; gap: 4px; }
-.stage-line { display: flex; gap: 10px; font-size: 12.5px; color: var(--ink-2); opacity: 0; transform: translateY(3px); transition: opacity 0.25s ease, transform 0.25s ease; }
-.stage-line.in { opacity: 1; transform: none; }
-.stage-line .k { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 74px; }
-.stage-line .v { min-width: 0; }
-.stage-line .v b { font-weight: 600; }
-.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.exec-actions { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
-
-/* resultado */
-.res-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 46px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
-.res-title { font-family: var(--serif); font-size: 30px; font-weight: 400; line-height: 1.15; letter-spacing: -0.015em; margin: 12px 0 10px; }
-.res-sub { font-size: 13px; color: var(--muted); font-family: var(--mono); }
-.res-issuer { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; font-family: var(--serif); font-size: 19px; color: var(--ink-2); margin: 0 0 12px; }
-.res-issuer .mono { font-size: 13.5px; color: var(--ink); }
-.verdict { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 9px; border: 1px solid; border-radius: 2px; }
-.verdict.ok { color: var(--ok); background: var(--ok-bg); border-color: #BFD2C6; }
-.verdict.warn { color: var(--warn); background: var(--warn-bg); border-color: #DDCBA6; }
-.verdict.bad { color: var(--bad); background: var(--bad-bg); border-color: #DDBDB7; }
-.verdict .dot { width: 7px; height: 7px; background: currentColor; display: block; }
-.motivo { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0; }
-.res-facts { border-left: 1px solid var(--rule); padding-left: 26px; display: grid; gap: 12px; align-content: start; }
-.fact { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 12.5px; }
-.fact dt { font-family: var(--mono); font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
-.fact dd { margin: 0; color: var(--ink-2); }
-.fact dd .mono { color: var(--ink); }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
-.actions .spacer { flex: 1; }
-
-.tabs { display: flex; border-bottom: 1px solid var(--rule); margin-top: 30px; gap: 26px; }
-.tab { background: none; border: 0; padding: 12px 0 11px; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tab:hover { color: var(--ink); }
-.tab.is-active { color: var(--ink); border-bottom-color: var(--ink); }
-.tab .n { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-left: 4px; }
-.panel { padding-top: 4px; }
-
-table.tbl { width: 100%; border-collapse: collapse; }
-table.tbl th { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-align: left; font-weight: 400; padding: 12px 14px 9px 0; border-bottom: 1px solid var(--rule); }
-table.tbl td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule-soft); font-size: 13px; vertical-align: top; }
-table.tbl td.num, table.tbl th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-.fields { margin-top: 2px; }
-.fhead { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.4fr) 132px 54px; gap: 16px; padding: 13px 0 9px; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.fsec { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 22px 0 7px; border-bottom: 1px solid var(--rule); }
-.frow { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.4fr) 132px 54px; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); cursor: pointer; align-items: baseline; }
-.frow:hover, .frow:focus-visible { background: #fff; outline: none; }
-.frow:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
-.flabel { font-size: 13px; }
-.fvalue { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
-.forig { font-size: 11.5px; color: var(--muted); }
-.fconf { font-family: var(--mono); font-size: 11.5px; color: var(--muted); text-align: right; }
-.fdetail { grid-column: 1 / -1; margin-top: 3px; padding: 10px 12px; background: #F7F4EC; border-left: 2px solid var(--rule); display: grid; gap: 6px; font-size: 12px; color: var(--ink-2); }
-.fdetail[hidden] { display: none; }
-.fdetail .snip { font-family: var(--mono); font-size: 11.5px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
-.fdetail .deriv { color: var(--muted); }
-
-.check { display: grid; grid-template-columns: 16px minmax(0, 1fr) 260px; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
-.mark { width: 11px; height: 11px; border: 1px solid var(--rule); margin-top: 5px; }
-.mark.passou { background: var(--ok); border-color: var(--ok); }
-.mark.reprovou { background: var(--bad); border-color: var(--bad); }
-.mark.nao_aplicavel { background: transparent; border-style: dashed; border-color: var(--muted); }
-.mark.falhou { background: var(--bad); border-color: var(--bad); }
-.mark.na { background: transparent; }
-.check-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em; }
-.check-regra { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
-.check-detalhe { font-size: 12.5px; color: var(--ink-2); margin-top: 5px; }
-.check-fig { font-family: var(--mono); font-size: 11px; color: var(--ink-2); line-height: 1.6; text-align: right; overflow-wrap: anywhere; }
-.check-fig span { color: var(--muted); }
-.sev { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); padding: 1px 5px; border-radius: 2px; margin-left: 6px; }
-.sev.ressalva { color: var(--warn); border-color: #DDCBA6; }
-.regra { margin: 22px 0 0; font-size: 12px; color: var(--muted); max-width: 78ch; line-height: 1.6; border-top: 1px solid var(--rule); padding-top: 12px; }
-
-.trilha { margin: 8px 0 0; padding: 0; list-style: none; }
-.trilha li { display: grid; grid-template-columns: 62px 108px minmax(0, 1fr); gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--rule-soft); font-size: 12.5px; }
-.trilha .t { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-.trilha .e { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
-.pend { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
-.pend li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--rule-soft); font-size: 12.5px; color: var(--ink-2); }
-.pend .q { font-family: var(--mono); color: var(--muted); }
-
-/* fila */
-.queue-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-bottom: 24px; }
-.empty { padding: 46px 0; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--rule); }
-.empty p { margin: 0 0 14px; }
-.motivo-code { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bad); }
-.queue-note { font-size: 12px; color: var(--muted); margin-top: 16px; }
-
-/* modal export */
-.modal { position: fixed; inset: 0; background: rgba(27, 26, 23, 0.42); display: flex; align-items: center; justify-content: center; padding: 26px; z-index: 60; }
-.modal[hidden] { display: none; }
-.modal-panel { background: var(--panel); border: 1px solid var(--rule); width: 100%; max-width: 840px; max-height: 88vh; display: flex; flex-direction: column; }
-.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--rule); gap: 20px; }
-.modal-head h3 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin: 0; }
-.modal-tabs { display: flex; gap: 22px; padding: 0 18px; border-bottom: 1px solid var(--rule); }
-.doc-modal-body { overflow: auto; padding: 26px; background: #EAE6DC; }
-.doc-modal-body .doc-frame { max-width: 700px; margin: 0 auto; font-size: 11px; padding: 34px 32px 38px; }
-pre.export { margin: 0; padding: 18px; overflow: auto; background: var(--sheet); font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: #1f1f1f; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; tab-size: 2; }
-.modal-foot { padding: 12px 18px; border-top: 1px solid var(--rule); display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
-.modal-foot .hint { margin-right: auto; font-size: 11.5px; color: var(--muted); }
-
-/* rodapé */
-.foot { border-top: 1px solid var(--rule); padding: 18px 0 26px; }
-.foot .wrap { display: flex; justify-content: space-between; gap: 30px; align-items: baseline; }
-.foot p { margin: 0; font-size: 11.5px; color: var(--muted); max-width: 78ch; line-height: 1.6; }
-.foot .mono { font-size: 10.5px; white-space: nowrap; }
-
-/* documento renderizado */
-.doc-frame h4 { margin: 0; font-size: 11px; letter-spacing: 0.02em; }
-.doc-frame .muted { color: #6a6a6a; }
-.doc-frame .hr { border-top: 1px solid #d8d8d8; margin: 8px 0; }
-.doc-frame .row { display: flex; justify-content: space-between; gap: 12px; }
-.doc-frame table { width: 100%; border-collapse: collapse; }
-.doc-frame th { text-align: left; font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; color: #6a6a6a; font-weight: 600; padding: 3px 0; border-bottom: 1px solid #d8d8d8; }
-.doc-frame td { padding: 3px 0; border-bottom: 1px solid #eee; font-size: 9px; }
-.doc-frame td.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
-.doc-frame .box { border: 1px solid #cfcfcf; padding: 6px 7px; }
-.doc-frame .cap { font-size: 7.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #6a6a6a; margin-bottom: 2px; }
-.doc-frame .chave { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.02em; }
-.doc-frame .tot { font-family: var(--mono); }
-.doc-frame .stamp { border: 1px solid #cfcfcf; padding: 3px 6px; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: #555; }
-
-@media (max-width: 900px) {
-  .wrap { padding: 0 18px; }
-  .screen { padding: 26px 0 46px; }
-  .entry-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
-  .entry-side { text-align: left; }
-  .screen-title { font-size: 27px; max-width: none; }
-  .grid-docs { grid-template-columns: 1fr; }
-  .doc-thumb { height: 128px; }
-  .drop { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .split { grid-template-columns: 1fr; gap: 26px; }
-  .pipeline { order: -1; }
-  .res-head { grid-template-columns: 1fr; gap: 20px; }
-  .res-facts { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; padding-top: 16px; }
-  .exec-head { flex-direction: column; gap: 10px; }
-  .exec-head .side { text-align: left; }
-  .check { grid-template-columns: 16px minmax(0, 1fr); }
-  .check-fig { grid-column: 2; text-align: left; margin-top: 4px; }
-  .trilha li { grid-template-columns: 54px minmax(0, 1fr); }
-  .trilha .e { display: none; }
-  .f-org { max-width: none; }
-  .queue-head { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .foot .wrap { flex-direction: column; gap: 10px; }
-  .modal { padding: 0; }
-  .modal-panel { max-height: 100vh; height: 100%; border: 0; }
-  .nav { gap: 14px; }
-  .brand .tag { display: none; }
-  .brand-name { font-size: 16px; }
-  .nav-link { font-size: 12.5px; white-space: nowrap; }
-  .doc-thumb-inner { transform: scale(0.42); width: 239%; }
-  .stage-line .k { min-width: 58px; font-size: 10px; }
-  .stage-line { font-size: 12px; }
-  .topbar-in { gap: 10px; }
-  .fhead { display: none; }
-  .frow { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 12px 0; }
-  .flabel { grid-column: 1; font-family: var(--mono); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
-  .fconf { grid-column: 2; grid-row: 1; }
-  .fvalue { grid-column: 1 / -1; font-size: 13px; }
-  .forig { grid-column: 1 / -1; font-size: 11px; }
-}
-
-@media (max-width: 480px) {
-  .nav-link[data-nav="lote"] { display: none; }
-  .brand-name { font-size: 15px; }
-  .nav-link { font-size: 12px; }
-  .nav { gap: 12px; }
-  .contadores { font-size: 11px; gap: 10px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-}
-
-/* ---------- MVP 1 · lote, documento, saída, trilha ---------- */
-
-.verdict.neutro { color: var(--ink-2); background: #EDEAE2; border-color: var(--rule); }
-
-.barcode { display: flex; align-items: stretch; gap: 1px; height: 34px; margin: 4px 0 5px; }
-.barcode i { background: #1b1a17; display: block; }
-
-.doc-frame [data-region] { transition: background 0.15s ease, box-shadow 0.15s ease; }
-.doc-frame [data-region].hl { background: #FBF3D2; box-shadow: 0 0 0 4px #FBF3D2; }
-
-.lote-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 12px 0; margin-bottom: 2px; }
-.contadores { display: flex; flex-wrap: wrap; gap: 18px; font-size: 12px; color: var(--muted); }
-.contadores b { font-family: var(--mono); color: var(--ink); font-weight: 500; }
-
-table.lote td { padding: 12px 14px 12px 0; }
-table.lote tr:hover td { background: #fff; }
-.celula-tipo { font-size: 13px; font-weight: 600; }
-.celula-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-.na { color: var(--muted); font-size: 12px; }
-.badge-diferente { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warn); border: 1px solid #DDCBA6; background: var(--warn-bg); padding: 1px 5px; margin-left: 8px; border-radius: 2px; white-space: nowrap; }
-.linha-diferente td { background: #FAF7EF; }
-tr.processando td { background: #F6F2E6; }
-.nota { margin: 18px 0 0; font-size: 12.5px; color: var(--muted); max-width: 92ch; line-height: 1.6; }
-.nota-mini { margin: 14px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
-
-.doc-split { grid-template-columns: minmax(0, 1.26fr) minmax(0, 0.74fr); gap: 34px; }
-.doc-wrap { position: sticky; top: 78px; }
-.lote-nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
-.lote-nav .label { margin-right: 6px; }
-.lote-nav button { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border: 1px solid var(--rule); background: transparent; cursor: pointer; border-radius: 2px; color: var(--ink-2); }
-.lote-nav button:hover { border-color: var(--ink); }
-.lote-nav button.atual { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.campos-lado { min-width: 0; }
-.campos-head { display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
-.campo { padding: 9px 0; border-bottom: 1px solid var(--rule-soft); cursor: default; }
-.campo:hover, .campo:focus { background: #fff; outline: none; }
-.campo-nome { font-size: 11px; color: var(--muted); font-family: var(--mono); letter-spacing: 0.04em; }
-.campo-valor { font-family: var(--mono); font-size: 12.5px; margin-top: 1px; overflow-wrap: anywhere; }
-.campo-meta { display: flex; gap: 10px; align-items: center; margin-top: 3px; font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
-.campo-trecho { font-size: 11px; color: var(--muted); margin-top: 4px; display: none; }
-.campo:hover .campo-trecho, .campo:focus .campo-trecho { display: block; }
-.origem { font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; border: 1px solid var(--rule); padding: 0 4px; border-radius: 2px; color: var(--ink-2); }
-.origem.codigo_barras { color: var(--ink); border-color: var(--ink-2); }
-.origem.cadastro { color: var(--warn); border-color: #DDCBA6; }
-.origem.calculado { color: var(--ok); border-color: #BFD2C6; }
-
-.check.decisiva { background: #FBF7EC; box-shadow: -10px 0 0 #FBF7EC, 10px 0 0 #FBF7EC; }
-.decisiva-tag { color: var(--bad); border-color: #DDBDB7; }
-.motivo-code { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--bad); margin-top: 5px; }
-.nao-afirma { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 14px; }
-.nao-afirma ul { margin: 10px 0 0; padding-left: 18px; }
-.nao-afirma li { font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; line-height: 1.55; }
-.acoes-fim { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.vazio-checagem { border-top: 1px solid var(--rule); padding: 26px 0; }
-.vazio-checagem p { margin: 0 0 8px; font-size: 14px; }
-.vazio-checagem .nota { margin: 0; }
-
-table.fila td { padding: 14px 14px 14px 0; vertical-align: top; }
-.motivo-texto { font-size: 12.5px; margin-top: 3px; color: var(--ink-2); max-width: 46ch; }
-.acao-sugerida { font-size: 12px; color: var(--muted); max-width: 40ch; }
-.botoes-fila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
-
-.saida-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 34px; align-items: start; }
-.saida-json { border: 1px solid var(--rule); background: var(--sheet); display: flex; flex-direction: column; min-width: 0; }
-.saida-json-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
-.saida-json pre.export { max-height: 62vh; }
-.saida-json-foot { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--rule); }
-.saida-lado { min-width: 0; }
-.saida-frase { font-size: 15px; line-height: 1.6; margin: 10px 0 20px; }
-.saida-fatos { border-left: 1px solid var(--rule); padding-left: 20px; }
-.bloco-md { margin-top: 24px; }
-.md-pre { background: var(--sheet); border: 1px solid var(--rule); padding: 14px; font-family: var(--mono); font-size: 10.5px; line-height: 1.55; max-height: 320px; overflow: auto; white-space: pre-wrap; margin: 8px 0 0; }
-
-.resumo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-bottom: 26px; }
-.resumo-item { padding: 14px 16px 16px 0; border-right: 1px solid var(--rule-soft); }
-.resumo-item:last-child { border-right: 0; }
-.resumo-item .label { display: block; margin-bottom: 6px; }
-.resumo-item b { font-family: var(--mono); font-size: 18px; font-weight: 500; }
-.eventos { list-style: none; margin: 0; padding: 0; }
-.eventos li { display: grid; grid-template-columns: 72px 84px minmax(0, 1fr); gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule-soft); font-size: 12.5px; align-items: baseline; }
-.eventos .t { color: var(--muted); font-size: 11px; }
-.quem { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.quem.motor { color: var(--ink); }
-.quem.operador { color: var(--warn); }
-
-@media (max-width: 900px) {
-  .doc-wrap { position: static; }
-  .doc-split, .saida-split { grid-template-columns: 1fr; }
-  .saida-json pre.export { max-height: 46vh; }
-  .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .resumo-item { border-bottom: 1px solid var(--rule-soft); padding-right: 10px; }
-  .eventos li { grid-template-columns: 58px minmax(0, 1fr); }
-  .eventos .quem { grid-column: 2; grid-row: 1; }
-  .eventos li > span:last-child { grid-column: 1 / -1; }
-  .lote-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .contadores { gap: 12px; }
-  table.lote thead, table.fila thead { display: none; }
-  table.lote td, table.fila td { display: block; border: 0; padding: 3px 0; }
-  table.lote tr, table.fila tr { display: block; border-bottom: 1px solid var(--rule); padding: 14px 0; }
-  table.lote td.num, table.fila td.num { text-align: left; }
-  table.lote td:last-child, table.fila td:last-child { text-align: left !important; margin-top: 8px; }
-  table.lote td:nth-child(3)::before { content: "Valor · "; }
-  table.lote td:nth-child(4)::before { content: "Vencimento · "; }
-  table.lote td:nth-child(5)::before { content: "Status · "; }
-  table.lote td:nth-child(3)::before, table.lote td:nth-child(4)::before, table.lote td:nth-child(5)::before {
-    color: var(--muted); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
-  }
-  .campo-trecho { display: block; }
-}
-
-/* campo obrigatorio que nao foi encontrado e trecho ilegivel no original */
-.campo-valor.ausente { color: #8a4b22; font-style: italic; }
-.ilegivel { color: #8a4b22; border-bottom: 1px dotted #8a4b22; }
+.excecao-card{display:flex;justify-content:space-between;gap:26px;align-items:flex-start;margin-top:16px;background:#F6EBD1;border:1px solid #E1CB93;border-left:3px solid #A8761A;padding:13px 16px;max-width:78ch}
+.excecao-card .rot{color:#7C5A14}
+.exc-motivo{font-size:13px;line-height:1.55;color:#4B3A15;margin-top:6px}
+.exc-lado{flex:none;text-align:right;display:flex;flex-direction:column;gap:3px;min-width:132px}
+.exc-lado b{font-size:12.5px;font-weight:600;color:#3E3013}
+.exc-lado a{font-size:11.5px;color:#6B4E10;text-underline-offset:3px}
+.tab-rodape{display:flex;justify-content:space-between;gap:16px;padding:10px 12px 0;font-size:11.5px;color:var(--tinta3);font-variant-numeric:tabular-nums}
+@media (max-width:900px){.excecao-card{flex-direction:column;gap:12px}.exc-lado{text-align:left}}
 
 </style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <button class="brand" data-nav="entrada" aria-label="Ir para os documentos">
-      <span class="brand-name">Motor de documentos</span>
-      <span class="tag">MVP 1 · protótipo</span>
-    </button>
-    <nav class="nav" aria-label="Navegação principal">
-      <button class="nav-link is-active" data-nav="lote">Lote</button>
-      <button class="nav-link" data-nav="fila">Fila <span class="count" id="navFilaCount">0</span></button>
-      <button class="nav-link" data-nav="trilha">Trilha</button>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap">
-  <section class="screen" id="screen-lote"></section>
-  <section class="screen" id="screen-execucao" hidden></section>
-  <section class="screen" id="screen-documento" hidden></section>
-  <section class="screen" id="screen-checagens" hidden></section>
-  <section class="screen" id="screen-fila" hidden></section>
-  <section class="screen" id="screen-saida" hidden></section>
-  <section class="screen" id="screen-trilha" hidden></section>
-</main>
-
-<footer class="foot">
-  <div class="wrap">
-    <p>Protótipo do MVP 1. Os seis documentos deste lote são sintéticos e nada aqui é pagável. A classificação, a extração e as checagens rodam no navegador, sem chamar modelo nenhum, e nada é enviado para fora.</p>
-    <span class="mono">v0.1 · 17/12/2026</span>
-  </div>
-</footer>
-
-<div class="modal" id="docModal" hidden>
-  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Documento de origem">
-    <div class="modal-head">
-      <h3>Documento de origem</h3>
-      <button class="btn link" id="docModalClose">Fechar</button>
+<div class="app">
+  <aside class="rail">
+    <a class="marca" href="#/lotes" aria-label="Razão, ir para lotes">
+      <span class="marca-simbolo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="0.6" y="0.6" width="22.8" height="22.8" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="12" y="17.4" text-anchor="middle" font-family="Charter,Georgia,serif" font-size="14.5" fill="currentColor">R</text></svg></span>
+      <span class="marca-texto">
+        <span class="marca-nome">Razão</span>
+        <span class="marca-sub">motor de documentos</span>
+      </span>
+    </a>
+    <nav class="rail-nav" id="railNav" aria-label="Seções"></nav>
+    <div class="rail-pe">
+      <div>schema 1.0.0</div>
+      <div>motor 0.2.0</div>
+      <div class="rail-aviso">Documentos sintéticos</div>
     </div>
-    <div class="doc-modal-body" id="docModalBody"></div>
+  </aside>
+  <div class="principal">
+    <header class="barra">
+      <div class="cliente-campo">
+        <label class="rot" for="clienteSel">Cliente</label>
+        <div class="select">
+          <select id="clienteSel" aria-label="Cliente"></select>
+        </div>
+      </div>
+      <nav class="migalha" id="migalha" aria-label="O que está aberto"></nav>
+      <div class="usuario">
+        <span class="avatar" aria-hidden="true">MD</span>
+        <span class="usuario-texto"><b>Marina Duarte</b><span>Contas a pagar</span></span>
+      </div>
+    </header>
+    <div class="aviso-flutuante" id="aviso" hidden></div>
+    <main class="conteudo" id="tela"></main>
   </div>
 </div>
-
 <script>
 /* Quatro documentos sintéticos. Nenhum é pagável, nenhum veio de cliente real. */
 
@@ -511,7 +466,7 @@ const DOCS = [
         ['Total da fatura', '12.847,36']
       ],
       codigo: '39192168700012847360000000000000000000000001',
-      rodape: 'Documento sintético do protótipo. Não é fatura real e não é pagável.'
+      rodape: 'Documento sintético de demonstração. Não é fatura real e não é pagável.'
     },
     campos: [
       { secao: 'Emissora', chave: 'emissora', rotulo: 'Emissora', valor: 'Banco Exemplo S.A.', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'BANCO EXEMPLO S.A. · Cartões empresariais', estimativa: 0.99 },
@@ -550,11 +505,11 @@ const DOCS = [
       ]
     },
     naoVerificado: [
-      'Autenticidade da fatura e da emissora: o protótipo não consulta a emissora.',
+      'Autenticidade da fatura e da emissora: o motor não consulta a emissora.',
       'Saldo e limite reais: o limite impresso não foi conferido com o contrato.',
       'Valor atualizado com juros e multa depois do vencimento.',
       'As partes não são provadas pelo código de barras: ele carrega valor e vencimento.',
-      'Duplicidade fora da base do lote: o protótipo só compara com os documentos deste lote.'
+      'Duplicidade fora da base do lote: o motor só compara com os documentos deste lote.'
     ]
   },
 
@@ -587,7 +542,7 @@ const DOCS = [
       documento: '883412/12',
       instrucoes: 'Após o vencimento, multa de 2% e juros de 0,033% ao dia. Não receber após 30 dias.',
       codigo: '820800000321458000000000000000000000000000000000',
-      rodape: 'Documento sintético do protótipo. Não é boleto real e não é pagável.'
+      rodape: 'Documento sintético de demonstração. Não é boleto real e não é pagável.'
     },
     campos: [
       { secao: 'Beneficiário', chave: 'beneficiario', rotulo: 'Beneficiário impresso', valor: 'Energia Exemplo Distribuidora', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'beneficiario', trecho: 'BENEFICIÁRIO: ENERGIA EXEMPLO DISTRIBUIDORA', estimativa: 0.98 },
@@ -614,10 +569,10 @@ const DOCS = [
       ]
     },
     naoVerificado: [
-      'Autenticidade do boleto e do beneficiário: o protótipo não consulta a distribuidora.',
+      'Autenticidade do boleto e do beneficiário: o motor não consulta a distribuidora.',
       'Valor atualizado com multa e juros depois do vencimento.',
       'Pagador e beneficiário não são provados pelo código: ele carrega valor, não as partes.',
-      'Duplicidade fora da base do lote: o protótipo só compara com os documentos deste lote.'
+      'Duplicidade fora da base do lote: o motor só compara com os documentos deste lote.'
     ]
   },
 
@@ -661,7 +616,7 @@ const DOCS = [
         ['Total da fatura', '8.431,20']
       ],
       codigo: '39195168900008341200000000000000000000000002',
-      rodape: 'Documento sintético do protótipo. Não é fatura real e não é pagável.'
+      rodape: 'Documento sintético de demonstração. Não é fatura real e não é pagável.'
     },
     campos: [
       { secao: 'Emissora', chave: 'emissora', rotulo: 'Emissora', valor: 'Banco Exemplo S.A.', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'BANCO EXEMPLO S.A. · Cartões empresariais', estimativa: 0.99 },
@@ -693,10 +648,10 @@ const DOCS = [
       ]
     },
     naoVerificado: [
-      'Autenticidade da fatura e da emissora: o protótipo não consulta a emissora.',
+      'Autenticidade da fatura e da emissora: o motor não consulta a emissora.',
       'Qual dos dois valores está certo: o motor não escolhe entre o impresso e o código.',
       'Valor atualizado com juros e multa depois do vencimento.',
-      'Duplicidade fora da base do lote: o protótipo só compara com os documentos deste lote.'
+      'Duplicidade fora da base do lote: o motor só compara com os documentos deste lote.'
     ]
   },
 
@@ -743,7 +698,7 @@ const DOCS = [
           ['Endividamento', 'Dívida líquida de 18,4% do patrimônio']
         ]]
       ],
-      rodape: 'Documento sintético do protótipo, criado para mostrar a conversão em markdown.'
+      rodape: 'Documento sintético de demonstração, criado para mostrar a conversão em markdown.'
     },
     campos: [
       { secao: 'Identificação', chave: 'fundo', rotulo: 'Fundo', valor: 'Fundo Exemplo Imobiliário', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'identificacao', trecho: 'FUNDO EXEMPLO IMOBILIÁRIO · Relatório gerencial', estimativa: 0.99 },
@@ -777,7 +732,7 @@ const DOCS = [
     ],
     markdown: `# Fundo Exemplo Imobiliário · Relatório gerencial de novembro de 2026
 
-> Documento sintético do protótipo. Convertido de PDF para markdown para um agente ler.
+> Documento sintético de demonstração. Convertido de PDF para markdown para um agente ler.
 
 ## Identificação
 
@@ -879,7 +834,7 @@ DOCS.push({
       ['Total da fatura', '4.512,80']
     ],
     codigo: '39193169700004512800000000000000000000000003',
-    rodape: 'Documento sintético do protótipo. Não é fatura real e não é pagável.'
+    rodape: 'Documento sintético de demonstração. Não é fatura real e não é pagável.'
   },
   campos: [
     { secao: 'Emissora', chave: 'emissora', rotulo: 'Emissora', valor: 'Banco Exemplo S.A.', tipo: 'texto', origem: 'impresso', pagina: 1, regiao: 'emissora', trecho: 'BANCO EXEMPLO S.A. · Cartões empresariais', estimativa: 0.99 },
@@ -909,13 +864,14 @@ DOCS.push({
     ]
   },
   naoVerificado: [
-    'Autenticidade da fatura e da emissora: o protótipo não consulta a emissora.',
+    'Autenticidade da fatura e da emissora: o motor não consulta a emissora.',
     'Saldo e limite reais: o limite impresso não foi conferido com o contrato.',
     'Valor atualizado com juros e multa depois do vencimento.',
     'As partes não são provadas pelo código de barras: ele carrega valor e vencimento.',
-    'Duplicidade fora da base do lote: o protótipo só compara com os documentos deste lote.'
+    'Duplicidade fora da base do lote: o motor só compara com os documentos deste lote.'
   ]
 });
+
 
 </script>
 <script>
@@ -1277,797 +1233,9 @@ function prepararDocumento(doc, anteriores) {
 }
 
 /* Processa na ordem do lote: cada documento compara com os anteriores. */
-const DOCS_PREPARADOS = [];
-DOCS.forEach((d) => { DOCS_PREPARADOS.push(prepararDocumento(d, DOCS_PREPARADOS.slice())); });
 
 </script>
 <script>
-/* Marcação das seis telas. Sem estado aqui. */
-
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const brl = (centavos) => (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dataBR = (iso) => { const p = iso.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; };
-
-const ROTULO = {
-  aprovado: 'Aprovado',
-  aprovado_com_ressalva: 'Aprovado com ressalva',
-  excecao: 'Exceção',
-  sem_checagem: 'Sem checagem'
-};
-const CLASSE = { aprovado: 'ok', aprovado_com_ressalva: 'warn', excecao: 'bad', sem_checagem: 'neutro' };
-const ROTULO_STATUS = { passou: 'passou', reprovou: 'reprovou', nao_aplicavel: 'não aplicável' };
-
-function valorCampo(c) {
-  if (c.valor === null || c.valor === undefined || c.valor === '') return 'não encontrado no documento';
-  switch (c.tipo) {
-    case 'centavos': return `R$ ${brl(c.valor)}`;
-    case 'data': return dataBR(c.valor);
-    case 'competencia': { const [a, m] = c.valor.split('-'); return `${m}/${a}`; }
-    case 'percentual': return `${c.valor.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}%`;
-    case 'codigo': return String(c.valor).replace(/(.{4})/g, '$1 ').trim();
-    case 'inteiro': return String(c.valor).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    default: return String(c.valor);
-  }
-}
-
-function pl(n, singular, plural) { return `${n} ${n === 1 ? singular : plural}`; }
-
-function selo(v) {
-  return `<span class="verdict ${CLASSE[v]}"><span class="dot"></span>${ROTULO[v]}</span>`;
-}
-
-/* ---------- código de barras desenhado a partir dos dígitos ---------- */
-
-function barras(codigo) {
-  const d = String(codigo).replace(/\D/g, '').split('');
-  return `<div class="barcode" aria-hidden="true">${d.map((x) => `<i style="width:${1 + (Number(x) % 3)}px"></i>`).join('')}</div>`;
-}
-
-/* ---------- documentos sintéticos ---------- */
-
-function previewFatura(doc) {
-  const p = doc.preview;
-  return `
-  <div data-region="emissora" class="bloco">
-    <div class="row" style="align-items:flex-start">
-      <div>
-        <h4 style="font-size:13px;letter-spacing:.04em">${esc(p.emissora)}</h4>
-        <div class="muted" style="font-size:8px">${esc(p.emissoraLinha)}</div>
-        <div class="muted" style="font-size:8px">CNPJ 33.444.555/0001-81</div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:10px;font-weight:600">${esc(p.titulo)}</div>
-        <div class="muted" style="font-size:8px">Competência ${esc(p.competencia)}</div>
-        <div class="muted" style="font-size:8px">Documento ${p.documento ? esc(p.documento) : '<span class="ilegivel">faixa ilegível</span>'}</div>
-      </div>
-    </div>
-  </div>
-  <div class="hr"></div>
-  <div class="row" style="gap:18px">
-    <div style="flex:1" data-region="titular">
-      <div class="cap">Titular</div>
-      <div style="font-size:9px;font-weight:600">${esc(p.titular.nome)}</div>
-      <div class="muted" style="font-size:8px">CNPJ ${esc(p.titular.cnpj)}</div>
-      <div class="muted" style="font-size:8px">${esc(p.titular.endereco)}</div>
-    </div>
-    <div style="width:150px" data-region="cartao">
-      <div class="cap">Cartão</div>
-      <div style="font-size:9px">final ${esc(p.cartao.final)} · ${esc(p.cartao.bandeira)}</div>
-      <div class="muted" style="font-size:8px">Fechamento ${esc(p.cartao.fechamento)}</div>
-      <div class="muted" style="font-size:8px">Vencimento ${esc(p.cartao.vencimento)}</div>
-      <div class="muted" style="font-size:8px">Limite R$ ${esc(p.cartao.limite)}</div>
-    </div>
-  </div>
-  <div class="hr"></div>
-  <div class="cap">Lançamentos</div>
-  <table data-region="lancamentos">
-    <thead><tr><th style="width:44px">Data</th><th>Estabelecimento</th><th class="n" style="width:74px">Valor</th></tr></thead>
-    <tbody>${p.lancamentos.map((l) => `<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="n">${esc(l[2])}</td></tr>`).join('')}</tbody>
-  </table>
-  <div class="hr"></div>
-  <div style="margin-left:auto;width:62%" data-region="totais">
-    ${p.totais.map((t, i) => `<div class="row" style="font-size:9px;padding:2px 0;${i === 3 ? 'border-top:1px solid #cfcfcf;margin-top:3px;padding-top:4px;font-weight:600' : ''}"><span>${esc(t[0])}</span><span class="tot">${esc(t[1])}</span></div>`).join('')}
-  </div>
-  <div class="hr"></div>
-  <div data-region="codigo">
-    <div class="cap">Código de barras</div>
-    ${barras(p.codigo)}
-    <div class="chave">${esc(p.codigo.replace(/(.{4})/g, '$1 ').trim())}</div>
-  </div>
-  <div class="hr"></div>
-  <div class="muted" style="font-size:7.5px">${esc(p.rodape)}</div>`;
-}
-
-function previewBoleto(doc) {
-  const p = doc.preview;
-  return `
-  <div class="row" style="align-items:flex-start">
-    <div>
-      <h4 style="font-size:12px;letter-spacing:.04em">${esc(p.banco)}</h4>
-      <div class="muted" style="font-size:8px">${esc(p.titulo)}</div>
-    </div>
-    <div class="stamp">Sintético</div>
-  </div>
-  <div class="hr"></div>
-  <div class="row" style="gap:14px">
-    <div class="box" style="flex:1.2" data-region="beneficiario">
-      <div class="cap">Beneficiário</div>
-      <div style="font-size:9px;font-weight:600">${esc(p.beneficiario.nome)}</div>
-      <div class="muted" style="font-size:8px">CNPJ ${esc(p.beneficiario.cnpj)}</div>
-    </div>
-    <div class="box" style="flex:1" data-region="pagador">
-      <div class="cap">Pagador</div>
-      <div style="font-size:9px;font-weight:600">${esc(p.pagador.nome)}</div>
-      <div class="muted" style="font-size:8px">CNPJ ${esc(p.pagador.cnpj)}</div>
-    </div>
-  </div>
-  <div class="row" style="gap:14px;margin-top:8px">
-    <div class="box" style="flex:1" data-region="valor">
-      <div class="cap">Valor do documento</div>
-      <div style="font-size:13px;font-weight:600" class="tot">R$ ${esc(p.valor)}</div>
-      <div class="muted" style="font-size:8px">Vencimento ${esc(p.vencimento)}</div>
-    </div>
-    <div class="box" style="flex:1" data-region="competencia">
-      <div class="cap">Competência</div>
-      <div style="font-size:9px">${esc(p.competencia)}</div>
-      <div class="muted" style="font-size:8px">${esc(p.unidade)}</div>
-      <div class="muted" style="font-size:8px">Documento ${esc(p.documento)}</div>
-    </div>
-  </div>
-  <div class="hr"></div>
-  <div data-region="instrucoes">
-    <div class="cap">Instruções</div>
-    <div class="muted" style="font-size:8px;line-height:1.5">${esc(p.instrucoes)}</div>
-  </div>
-  <div class="hr"></div>
-  <div data-region="codigo">
-    <div class="cap">Código de arrecadação</div>
-    ${barras(p.codigo)}
-    <div class="chave">${esc(p.codigo.replace(/(.{4})/g, '$1 ').trim())}</div>
-  </div>
-  <div class="hr"></div>
-  <div class="muted" style="font-size:7.5px">${esc(p.rodape)}</div>`;
-}
-
-function previewRelatorio(doc) {
-  const p = doc.preview;
-  return `
-  <div data-region="identificacao">
-    <div class="row" style="align-items:flex-start">
-      <div>
-        <h4 style="font-size:12px;letter-spacing:.04em">${esc(p.fundo)}</h4>
-        <div class="muted" style="font-size:8px">${esc(p.gestora)} · CNPJ ${esc(p.cnpj)}</div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:10px;font-weight:600">${esc(p.titulo)}</div>
-        <div class="muted" style="font-size:8px">${esc(p.competencia)}</div>
-      </div>
-    </div>
-  </div>
-  ${p.secoes.map((s, i) => `
-    <div class="hr"></div>
-    <div data-region="${['indicadores', 'carteira', 'comentario'][i]}">
-      <div class="cap">${esc(s[0])}</div>
-      ${s[1].map((l) => `<div class="row" style="font-size:8.5px;padding:1px 0"><span class="muted">${esc(l[0])}</span><span>${esc(l[1])}</span></div>`).join('')}
-    </div>`).join('')}
-  <div class="hr"></div>
-  <div class="muted" style="font-size:7.5px">${esc(p.rodape)}</div>`;
-}
-
-function previewDoc(doc) {
-  const inner = doc.preview.kind === 'fatura' ? previewFatura(doc) : doc.preview.kind === 'boleto' ? previewBoleto(doc) : previewRelatorio(doc);
-  return `<div class="doc-frame"><span class="page-label">${esc(doc.arquivo)}</span>${inner}</div>`;
-}
-
-/* ---------- 01 · lote ---------- */
-
-function telaLote(processados, contagem) {
-  const linhas = DOCS_PREPARADOS.map((doc) => {
-    const feito = processados.has(doc.id);
-    return `<tr class="${doc.casoDiferente ? 'linha-diferente' : ''}" data-row="${doc.id}">
-      <td>
-        <div class="celula-tipo">${esc(doc.tipoLabel)}${doc.casoDiferente ? '<span class="badge-diferente">caso diferente</span>' : ''}</div>
-        <div class="celula-sub">${esc(doc.arquivo)}${feito && doc.checagens.some((c) => c.id === 'duplicidade' && c.status === 'reprovou') ? ' · repetido no lote' : ''}</div>
-      </td>
-      <td>${esc(doc.cliente)}</td>
-      <td class="num">${doc.valorTotalCentavos === null ? '<span class="na">não se aplica</span>' : 'R$ ' + brl(doc.valorTotalCentavos)}</td>
-      <td class="num">${doc.vencimento ? dataBR(doc.vencimento) : '<span class="na">não se aplica</span>'}</td>
-      <td>${feito ? selo(doc.veredito) : '<span class="na">na fila</span>'}</td>
-      <td style="text-align:right"><button class="btn ghost small" data-abrir="${doc.id}">${feito ? 'Abrir' : 'Processar'}</button></td>
-    </tr>`;
-  }).join('');
-
-  return `
-  <div class="entry-head">
-    <div>
-      <div class="label">01 · Lote · 17/12/2026</div>
-      <h1 class="screen-title">${DOCS_PREPARADOS.length} ${DOCS_PREPARADOS.length === 1 ? 'documento' : 'documentos'} na entrada do lote.</h1>
-      <p class="lede">O motor classifica, extrai e confere o que dá para conferir sem confiar na leitura. O que não fecha sai com motivo escrito. O lote é sintético e nada aqui é pagável.</p>
-    </div>
-    <div class="entry-side">
-      ${DOCS_PREPARADOS.filter((d) => d.checagens.length).length} com juiz aritmético<br>
-      ${DOCS_PREPARADOS.filter((d) => !d.checagens.length).length} só de leitura<br>
-      saída em JSON e markdown
-    </div>
-  </div>
-
-  <div class="lote-bar">
-    <div class="contadores">
-      <span><b>${contagem.processados}</b> de ${DOCS_PREPARADOS.length} ${DOCS_PREPARADOS.length === 1 ? 'processado' : 'processados'}</span>
-      <span><b>${contagem.aprovado}</b> ${contagem.aprovado === 1 ? 'aprovado' : 'aprovados'}</span>
-      <span><b>${contagem.aprovado_com_ressalva}</b> com ressalva</span>
-      <span><b>${contagem.excecao}</b> ${contagem.excecao === 1 ? 'exceção' : 'exceções'}</span>
-      <span><b>${contagem.sem_checagem}</b> sem checagem</span>
-    </div>
-    <button class="btn" id="processarLote" ${contagem.processados === DOCS_PREPARADOS.length ? 'disabled' : ''}>${contagem.processados === DOCS_PREPARADOS.length ? 'Lote processado' : 'Processar o lote'}</button>
-  </div>
-
-  <table class="tbl lote">
-    <thead><tr><th>Documento</th><th>Cliente</th><th class="num">Valor</th><th class="num">Vencimento</th><th>Status</th><th></th></tr></thead>
-    <tbody>${linhas}</tbody>
-  </table>
-
-  <p class="nota">O relatório de fundo imobiliário é o caso diferente: ele não tem juiz aritmético, a saída é leitura para um agente e o veredito é <span class="mono">sem checagem</span>. Os outros ${DOCS_PREPARADOS.filter((d) => d.checagens.length).length} passam por checagem de campos, de código de barras, de cadastro e de repetição no lote.</p>`;
-}
-
-/* ---------- 02 · documento ---------- */
-
-function listaCampos(doc) {
-  let secao = null;
-  return doc.campos.map((c, i) => {
-    let cab = '';
-    if (c.secao !== secao) {
-      secao = c.secao;
-      cab = `<div class="fsec">${esc(secao)}</div>`;
-    }
-    return `${cab}<div class="campo" data-campo="${i}" data-regiao="${c.regiao}" tabindex="0">
-      <div class="campo-nome">${esc(c.rotulo)}</div>
-      <div class="campo-valor${c.valor === null ? ' ausente' : ''}">${esc(valorCampo(c))}</div>
-      <div class="campo-meta"><span class="origem ${c.origem}">${esc(c.origem.replace('_', ' '))}</span><span>pág. ${c.pagina}</span><span>${c.estimativa.toFixed(2).replace('.', ',')}</span></div>
-      <div class="campo-trecho">${esc(c.trecho)}</div>
-    </div>`;
-  }).join('');
-}
-
-function telaDocumento(doc) {
-  return `
-  <div class="res-head">
-    <div>
-      <div class="label">02 · Documento · lote 17/12</div>
-      <div style="margin-top:12px">${selo(doc.veredito)}</div>
-      <h2 class="res-title">${esc(doc.tipoLabel)}</h2>
-      <div class="res-issuer"><span>${esc(doc.cliente)}</span>${doc.valorTotalCentavos !== null ? `<span class="mono">R$ ${brl(doc.valorTotalCentavos)}</span>` : '<span class="mono">sem valor a pagar</span>'}</div>
-      <p class="motivo">${esc(doc.motivo)}</p>
-      <div class="actions">
-        <button class="btn" data-ir="checagens">Checagens (${doc.checagens.length})</button>
-        <button class="btn ghost" data-ir="saida">Saída para o agente</button>
-        <button class="btn ghost" data-ver-doc>Ampliar documento</button>
-        <button class="btn ghost" data-reprocessar>Reprocessar</button>
-      </div>
-      <div class="lote-nav">
-        <span class="label">Outros documentos do lote</span>
-        ${DOCS_PREPARADOS.map((d) => `<button data-trocar="${d.id}" class="${d.id === doc.id ? 'atual' : ''}">${d.codigo} · ${esc(d.tipoCurto)}</button>`).join('')}
-      </div>
-    </div>
-    <dl class="res-facts">
-      <div class="fact"><dt>Documento</dt><dd>${esc(doc.documentoId)} · ${doc.paginas} ${doc.paginas === 1 ? 'página' : 'páginas'}</dd></div>
-      <div class="fact"><dt>Tipo</dt><dd><span class="mono">${esc(doc.tipo)}</span></dd></div>
-      <div class="fact"><dt>Próxima ação</dt><dd><span class="mono">${esc(doc.proximaAcao.codigo)}</span></dd></div>
-      <div class="fact"><dt>Decisão humana</dt><dd>${doc.requerDecisaoHumana ? 'sim' : 'não'}</dd></div>
-      <div class="fact"><dt>Chave de idempotência</dt><dd class="mono">${esc(doc.chaveIdempotencia)}</dd></div>
-    </dl>
-  </div>
-  <div class="split doc-split">
-    <div class="doc-wrap">${previewDoc(doc)}</div>
-    <div class="campos-lado">
-      <div class="campos-head">
-        <span class="label">Campos extraídos</span>
-        <span class="label">${doc.campos.length}</span>
-      </div>
-      ${listaCampos(doc)}
-      <p class="nota-mini">A coluna de estimativa é a leitura do motor, não é probabilidade de acerto. Cada campo traz a origem e o trecho de onde saiu.</p>
-    </div>
-  </div>`;
-}
-
-/* ---------- 03 · checagens ---------- */
-
-function telaChecagens(doc) {
-  const lista = doc.checagens.length
-    ? doc.checagens.map((c) => `
-      <div class="check ${c.determinou ? 'decisiva' : ''}">
-        <span class="mark ${c.status}"></span>
-        <div>
-          <div class="check-title">${esc(c.titulo)}
-            <span class="sev ${c.determinante ? '' : 'ressalva'}">${c.determinante ? 'determinante' : 'não determinante'}</span>
-            ${c.determinou ? '<span class="sev decisiva-tag">determinou o veredito</span>' : ''}
-          </div>
-          <div class="check-regra">${esc(c.regra)}</div>
-          <div class="check-detalhe">${esc(c.detalhe)}</div>
-          ${c.motivoCodigo && c.status === 'reprovou' ? `<div class="motivo-code">${esc(c.motivoCodigo)}</div>` : ''}
-        </div>
-        <div class="check-fig">
-          <span>esperado</span> ${esc(c.esperado)}<br>
-          <span>encontrado</span> ${esc(c.encontrado)}<br>
-          <span>${ROTULO_STATUS[c.status]}</span>
-        </div>
-      </div>`).join('')
-    : `<div class="vazio-checagem">
-        <p>Checagens executadas: <span class="mono">0</span>. O veredito fica registrado como <span class="mono">sem checagem</span>.</p>
-      </div>`;
-
-  return `
-  <div class="entry-head">
-    <div>
-      <div class="label">03 · Checagens · ${esc(doc.tipoLabel)} · ${esc(doc.cliente)}</div>
-      <h1 class="screen-title">${doc.checagens.length ? 'O que o próprio documento permite conferir.' : 'Este tipo não tem juiz aritmético.'}</h1>
-      <p class="lede">${doc.checagens.length
-        ? 'Cada linha compara dois lados sem confiar na leitura. A checagem marcada como determinante foi a que decidiu o veredito. Checagem que não pôde rodar aparece como não aplicável, nunca como aprovada.'
-        : 'Nenhum número deste relatório é conferido por soma. A saída existe para um agente ler o conteúdo, não para pagar ou lançar.'}</p>
-    </div>
-    <div class="entry-side">${selo(doc.veredito)}</div>
-  </div>
-  <div class="checks">${lista}</div>
-  <div class="nao-afirma">
-    <div class="label">O que esta tela não afirma</div>
-    <ul>${doc.naoVerificado.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-  </div>
-  <div class="acoes-fim">
-    <button class="btn ghost" data-ir="documento">Voltar ao documento</button>
-    <button class="btn ghost" data-ir="saida">Saída para o agente</button>
-    ${doc.veredito === 'excecao' || doc.veredito === 'aprovado_com_ressalva' ? '<button class="btn" data-ir="fila">Abrir a fila</button>' : ''}
-  </div>`;
-}
-
-/* ---------- 04 · fila ---------- */
-
-function telaFila(pendentes, resolvidas) {
-  const linhas = pendentes.map((item) => {
-    const d = item.doc;
-    return `<tr>
-      <td>
-        <div class="celula-tipo">${esc(d.tipoLabel)}</div>
-        <div class="celula-sub">${esc(d.documentoId)} · ${esc(d.cliente)}</div>
-      </td>
-      <td>
-        <div class="motivo-code">${esc(item.codigo)}</div>
-        <div class="motivo-texto">${esc(item.texto)}</div>
-      </td>
-      <td class="num">${d.valorLancavelCentavos === null ? '<span class="na">não lançável</span>' : 'R$ ' + brl(d.valorLancavelCentavos)}</td>
-      <td>
-        <div class="acao-sugerida">${esc(d.proximaAcao.texto)}</div>
-        <div class="botoes-fila">
-          ${d.veredito === 'aprovado_com_ressalva' ? `<button class="btn small" data-resolver="confirmar" data-doc="${d.id}">Confirmar ressalva</button>` : ''}
-          <button class="btn ghost small" data-resolver="segunda_via" data-doc="${d.id}">Pedir segunda via</button>
-          <button class="btn ghost small" data-resolver="reprocessar" data-doc="${d.id}">Reprocessar</button>
-          <button class="btn link" data-abrir-fila="${d.id}">Ver documento</button>
-        </div>
-      </td>
-    </tr>`;
-  }).join('');
-
-  return `
-  <div class="queue-head">
-    <div>
-      <div class="label">04 · Fila do comprador</div>
-      <h1 class="screen-title">O que precisa de gente, com o motivo escrito.</h1>
-      <p class="lede">Só entra aqui o documento com ressalva ou exceção. A fila é do comprador: o motor não confirma, não pede segunda via e não decide por ela.</p>
-    </div>
-    <div class="entry-side">${pendentes.length} ${pendentes.length === 1 ? 'documento aberto' : 'documentos abertos'}<br>${pl(resolvidas.length, 'resolvido', 'resolvidos')} nesta sessão</div>
-  </div>
-  ${pendentes.length ? `<table class="tbl fila">
-      <thead><tr><th>Documento</th><th>Motivo</th><th class="num">Valor lançável</th><th>Ação</th></tr></thead>
-      <tbody>${linhas}</tbody>
-    </table>` : `<div class="empty"><p>A fila está vazia. Nenhum documento processado nesta sessão ficou com ressalva ou exceção.</p><button class="btn ghost small" data-ir="lote">Voltar ao lote</button></div>`}
-  ${resolvidas.length ? `<div class="label" style="margin-top:34px">Resolvidas nesta sessão</div>
-    <table class="tbl" style="margin-top:8px"><tbody>
-      ${resolvidas.map((r) => `<tr><td>${esc(r.documento)}</td><td>${esc(r.acao)}</td><td class="num">${esc(r.quando)}</td></tr>`).join('')}
-    </tbody></table>` : ''}`;
-}
-
-/* ---------- 05 · saída ---------- */
-
-function telaSaida(doc) {
-  const frase = {
-    lancar: 'Um agente cria o lançamento a pagar com o valor e o vencimento abaixo, sem pedir revisão.',
-    lancar_apos_confirmacao: 'Um agente cria o lançamento depois que alguém da fila confirmar a ressalva. A ressalva fica no registro.',
-    fila_comprador: 'Um agente não lança. Ele abre uma tarefa na fila do comprador com o motivo e espera a segunda via ou a conferência.',
-    ler_como_contexto: 'Um agente lê o relatório para responder perguntas. Nada aqui é instrução de pagamento.'
-  }[doc.proximaAcao.codigo];
-
-  return `
-  <div class="entry-head">
-    <div>
-      <div class="label">05 · Saída para o agente · ${esc(doc.documentoId)}</div>
-      <h1 class="screen-title">O que sai daqui, pronto para ser consumido.</h1>
-      <p class="lede">${doc.tipo === 'relatorio_gerencial_fii'
-        ? 'O JSON traz o veredito, os campos com proveniência e o markdown do relatório. Nada aqui é instrução de pagamento, e o documento original não sai.'
-        : 'O JSON traz o veredito, o valor lançável, o vencimento, os dois lados de cada checagem, os motivos em código e a chave de idempotência. O documento original não sai.'}</p>
-    </div>
-    <div class="entry-side">${selo(doc.veredito)}</div>
-  </div>
-  <div class="saida-split">
-    <div class="saida-json">
-      <div class="saida-json-head">
-        <span class="label">JSON</span>
-        <span class="mono" style="font-size:10.5px;color:var(--muted)">documento.extraido/v1.0.0</span>
-      </div>
-      <pre class="export" id="saidaPre">${esc(exportJSON(doc))}</pre>
-      <div class="saida-json-foot">
-        <button class="btn small" id="copiarSaida">Copiar JSON</button>
-        <button class="btn ghost small" data-export="json">Baixar JSON</button>
-        <button class="btn ghost small" data-export="md">Baixar markdown</button>
-      </div>
-    </div>
-    <div class="saida-lado">
-      <div class="label">O que um agente faz com isso</div>
-      <p class="saida-frase">${esc(frase)}</p>
-      <dl class="res-facts saida-fatos">
-        <div class="fact"><dt>Veredito</dt><dd>${esc(doc.veredito)}</dd></div>
-        <div class="fact"><dt>Decisão humana</dt><dd>${doc.requerDecisaoHumana ? 'sim' : 'não'}</dd></div>
-        <div class="fact"><dt>Valor lançável</dt><dd class="mono">${doc.valorLancavelCentavos === null ? 'null' : 'R$ ' + brl(doc.valorLancavelCentavos) + ' (' + doc.valorLancavelCentavos + ' centavos)'}</dd></div>
-        <div class="fact"><dt>Vencimento</dt><dd class="mono">${doc.vencimento || 'null'}</dd></div>
-        <div class="fact"><dt>Próxima ação</dt><dd class="mono">${esc(doc.proximaAcao.codigo)}</dd></div>
-        <div class="fact"><dt>Idempotência</dt><dd class="mono">${esc(doc.chaveIdempotencia)}</dd></div>
-        <div class="fact"><dt>Motivos</dt><dd>${doc.excecoes.concat(doc.ressalvas).map((m) => m.codigo).join(', ') || 'nenhum'}</dd></div>
-      </dl>
-      ${doc.tipo === 'relatorio_gerencial_fii' ? `<div class="bloco-md"><div class="label">Markdown gerado</div><pre class="md-pre">${esc(doc.markdown)}</pre></div>` : ''}
-      <div class="acoes-fim">
-        <button class="btn ghost" data-ir="documento">Voltar ao documento</button>
-      </div>
-    </div>
-  </div>`;
-}
-
-/* ---------- 06 · trilha e resumo ---------- */
-
-function telaTrilha(eventos, contagem) {
-  return `
-  <div class="entry-head">
-    <div>
-      <div class="label">06 · Trilha e resumo do lote</div>
-      <h1 class="screen-title">Quem fez o quê, e quando.</h1>
-      <p class="lede">O motor e o operador da fila aparecem na mesma linha do tempo. O protótipo não mede acurácia, custo nem taxa de exceção, e esta tela não sugere que mede.</p>
-    </div>
-    <div class="entry-side">schema 1.0.0<br>motor mock 0.1.0<br>17/12/2026</div>
-  </div>
-  <div class="resumo">
-    <div class="resumo-item"><span class="label">Processados</span><b>${contagem.processados} de ${DOCS_PREPARADOS.length}</b></div>
-    <div class="resumo-item"><span class="label">Aprovados</span><b>${contagem.aprovado}</b></div>
-    <div class="resumo-item"><span class="label">Com ressalva</span><b>${contagem.aprovado_com_ressalva}</b></div>
-    <div class="resumo-item"><span class="label">Exceções</span><b>${contagem.excecao}</b></div>
-    <div class="resumo-item"><span class="label">Sem checagem</span><b>${contagem.sem_checagem}</b></div>
-  </div>
-  ${eventos.length ? `<ul class="eventos">${eventos.map((e) => `
-    <li><span class="t mono">${esc(e.hora)}</span><span class="quem ${e.quem}">${esc(e.quem)}</span><span>${esc(e.texto)}</span></li>`).join('')}
-  </ul>` : `<div class="empty"><p>Nada processado nesta sessão. Volte ao lote e processe os documentos.</p><button class="btn ghost small" data-ir="lote">Ir para o lote</button></div>`}
-  <div class="nao-afirma">
-    <div class="label">Fora da saída</div>
-    <ul>
-      <li>O documento original não sai no JSON.</li>
-      <li>Nenhum campo entra sem proveniência.</li>
-      <li>Nenhuma métrica de acurácia, custo ou taxa de exceção é calculada ou sugerida.</li>
-    </ul>
-  </div>`;
-}
-
-/* Estado, navegação, execução, export e ações da fila. */
-
-const state = { tela: 'lote', doc: null, processados: new Set(), eventos: [], resolvidas: [], rodando: null };
-const $ = (sel, raiz = document) => raiz.querySelector(sel);
-const $$ = (sel, raiz = document) => Array.from(raiz.querySelectorAll(sel));
-const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function hora() {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-}
-
-function registrar(quem, texto) {
-  state.eventos.unshift({ hora: hora(), quem, texto });
-}
-
-function contagem() {
-  const c = { processados: 0, aprovado: 0, aprovado_com_ressalva: 0, excecao: 0, sem_checagem: 0 };
-  DOCS_PREPARADOS.forEach((d) => {
-    if (state.processados.has(d.id)) { c.processados++; c[d.veredito]++; }
-  });
-  return c;
-}
-
-function pendentesFila() {
-  return DOCS_PREPARADOS
-    .filter((d) => state.processados.has(d.id))
-    .filter((d) => d.veredito === 'excecao' || d.veredito === 'aprovado_com_ressalva')
-    .filter((d) => !state.resolvidas.some((r) => r.docId === d.id))
-    .map((d) => {
-      const motivo = d.veredito === 'excecao' ? d.excecoes[0] : d.ressalvas[0];
-      return { doc: d, codigo: motivo.codigo, texto: d.motivo || motivo.texto };
-    });
-}
-
-/* ---------- navegação ---------- */
-
-const TELAS = ['lote', 'execucao', 'documento', 'checagens', 'fila', 'saida', 'trilha'];
-
-function ir(nome) {
-  state.tela = nome;
-  const secs = {
-    lote: $('#screen-lote'),
-    execucao: $('#screen-execucao'),
-    documento: $('#screen-documento'),
-    checagens: $('#screen-checagens'),
-    fila: $('#screen-fila'),
-    saida: $('#screen-saida'),
-    trilha: $('#screen-trilha')
-  };
-  TELAS.forEach((t) => { if (secs[t]) secs[t].hidden = t !== nome; });
-
-  if (nome === 'lote') { secs.lote.innerHTML = telaLote(state.processados, contagem()); ligarLote(); }
-  if (nome === 'documento' && state.doc) { secs.documento.innerHTML = telaDocumento(state.doc); ligarDocumento(); }
-  if (nome === 'checagens' && state.doc) { secs.checagens.innerHTML = telaChecagens(state.doc); ligarChecagens(); }
-  if (nome === 'fila') { secs.fila.innerHTML = telaFila(pendentesFila(), state.resolvidas); ligarFila(); }
-  if (nome === 'saida' && state.doc) { secs.saida.innerHTML = telaSaida(state.doc); ligarSaida(); }
-  if (nome === 'trilha') { secs.trilha.innerHTML = telaTrilha(state.eventos, contagem()); ligarGenerico('#screen-trilha'); }
-
-  $$('.nav-link').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === nome || (nome !== 'fila' && nome !== 'trilha' && b.dataset.nav === 'lote')));
-  atualizarContador();
-  window.scrollTo(0, 0);
-}
-
-function atualizarContador() {
-  $('#navFilaCount').textContent = String(pendentesFila().length);
-}
-
-/* ---------- execução ---------- */
-
-function etapasDe(doc) {
-  const camposPreview = doc.campos.slice(0, 5);
-  const checagens = doc.checagens.length
-    ? doc.checagens.map((c) => [c.id, `${ROTULO_STATUS[c.status]} · esperado ${c.esperado} · encontrado ${c.encontrado}`])
-    : [['checagens', 'nenhuma checagem aritmética para este tipo de documento']];
-  return [
-    { titulo: 'Leitura do arquivo', linhas: [
-      ['arquivo', doc.arquivo],
-      ['páginas', `${doc.paginas} ${doc.paginas === 1 ? 'página' : 'páginas'}, texto nativo, sem OCR`],
-      ['estrutura', `${pl(doc.campos.length, 'campo', 'campos')} e ${pl(doc.itens.linhas.length, 'linha', 'linhas')} de ${doc.itens.rotulo.toLowerCase()}`]
-    ] },
-    { titulo: 'Classificação', linhas: [
-      ['tipo', doc.tipo],
-      ['sinais', 'cabeçalho, blocos de identificação e de totais'],
-      ['caso', doc.casoDiferente ? 'tipo sem juiz aritmético' : 'tipo com juiz aritmético']
-    ] },
-    { titulo: 'Extração com proveniência', linhas: camposPreview.map((c) => [c.chave, valorCampo(c)])
-      .concat([['mais', `${pl(doc.campos.length - camposPreview.length, 'campo', 'campos')}, cada um com origem e trecho`]]) },
-    { titulo: 'Checagens', linhas: checagens },
-    { titulo: 'Veredito', linhas: [
-      ['estado', ROTULO[doc.veredito]],
-      ['próxima ação', doc.proximaAcao.codigo],
-      ['saída', doc.tipo === 'relatorio_gerencial_fii' ? 'JSON e markdown do relatório' : 'JSON e markdown com campos e checagens']
-    ] }
-  ];
-}
-
-function telaExecucao(doc) {
-  return `
-  <div class="exec-head">
-    <div>
-      <div class="label">Processando · lote 17/12</div>
-      <h2>${esc(doc.tipoLabel)} · ${esc(doc.cliente)}</h2>
-      <div class="meta">${esc(doc.arquivo)} · ${doc.paginas} ${doc.paginas === 1 ? 'página' : 'páginas'} · documento sintético</div>
-    </div>
-    <div class="side">nenhum modelo chamado<br>nada sai do navegador</div>
-  </div>
-  <div class="split">
-    <div id="execDoc">${previewDoc(doc)}</div>
-    <div class="pipeline">
-      <div class="pipe-head"><span class="label">Etapas</span><span class="label" id="execClock">0,0 s</span></div>
-      <div class="pipe-progress"><i id="execBar"></i></div>
-      <div id="execStages"></div>
-      <div class="exec-actions">
-        <button class="btn" id="execSkip">Pular etapas</button>
-        <button class="btn link" id="execBack">Voltar ao lote</button>
-      </div>
-    </div>
-  </div>`;
-}
-
-async function rodar(doc) {
-  const token = Symbol('run');
-  state.rodando = token;
-  state.doc = doc;
-  const sec = $('#screen-execucao');
-  sec.innerHTML = telaExecucao(doc);
-  ir('execucao');
-
-  const etapas = etapasDe(doc);
-  const box = $('#execStages');
-  const barra = $('#execBar');
-  const relogio = $('#execClock');
-  const inicio = performance.now();
-  let pulou = false;
-  const totalLinhas = etapas.reduce((a, e) => a + e.linhas.length, 0);
-  let feitas = 0;
-
-  const tick = setInterval(() => {
-    if (state.rodando !== token) return clearInterval(tick);
-    relogio.textContent = ((performance.now() - inicio) / 1000).toFixed(1).replace('.', ',') + ' s';
-  }, 100);
-
-  $('#execSkip').addEventListener('click', () => { pulou = true; });
-  $('#execBack').addEventListener('click', () => { state.rodando = null; clearInterval(tick); ir('lote'); });
-
-  for (let i = 0; i < etapas.length; i++) {
-    if (state.rodando !== token) return;
-    const e = etapas[i];
-    const bloco = document.createElement('div');
-    bloco.className = 'stage';
-    bloco.innerHTML = `<div class="stage-num">${String(i + 1).padStart(2, '0')}</div>
-      <div>
-        <div class="stage-head"><span class="stage-title">${esc(e.titulo)}</span><span class="stage-status run">em curso</span></div>
-        <div class="stage-lines"></div>
-      </div>`;
-    box.appendChild(bloco);
-    const linhasBox = $('.stage-lines', bloco);
-    const status = $('.stage-status', bloco);
-    for (const [k, v] of e.linhas) {
-      if (state.rodando !== token) return;
-      const l = document.createElement('div');
-      l.className = 'stage-line';
-      l.innerHTML = `<span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>`;
-      linhasBox.appendChild(l);
-      requestAnimationFrame(() => l.classList.add('in'));
-      feitas++;
-      barra.style.width = Math.round((feitas / totalLinhas) * 100) + '%';
-      await dormir(pulou ? 15 : (i === 3 ? 160 : 210));
-    }
-    const reprovou = i === 3 && doc.checagens.some((c) => c.status === 'reprovou');
-    status.textContent = reprovou ? 'com falha' : 'concluído';
-    status.className = 'stage-status ' + (reprovou ? 'fail' : 'done');
-    await dormir(pulou ? 25 : 160);
-  }
-
-  clearInterval(tick);
-  if (state.rodando !== token) return;
-  barra.style.width = '100%';
-  state.rodando = null;
-  state.processados.add(doc.id);
-  registrar('motor', `${doc.documentoId} · leitura, classificação e extração concluídas`);
-  const reprovadas = doc.checagens.filter((c) => c.status === 'reprovou').map((c) => c.id);
-  registrar('motor', `${doc.documentoId} · veredito ${ROTULO[doc.veredito]}${doc.checagens.length ? ` · ${doc.checagens.filter((c) => c.status === 'passou').length} de ${doc.checagens.length} checagens passaram` : ' · sem checagem aritmética'}${reprovadas.length ? ' · falhou em ' + reprovadas.join(', ') : ''}`);
-  await dormir(pulou ? 80 : 600);
-  ir('documento');
-}
-
-/* ---------- processar o lote ---------- */
-
-async function processarLote() {
-  const botao = $('#processarLote');
-  if (botao) { botao.disabled = true; botao.textContent = 'Processando...'; }
-  for (const doc of DOCS_PREPARADOS) {
-    if (state.processados.has(doc.id)) continue;
-    const linha = $(`[data-row="${doc.id}"]`);
-    if (linha) {
-      const celula = linha.children[4];
-      if (celula) celula.innerHTML = '<span class="na">processando...</span>';
-      linha.classList.add('processando');
-    }
-    await dormir(420);
-    state.processados.add(doc.id);
-    const motivoCodigo = doc.checagemDecisiva && doc.checagemDecisiva.status === 'reprovou' ? ` · ${doc.checagemDecisiva.motivoCodigo}` : '';
-    registrar('motor', `${doc.documentoId} · ${doc.tipoLabel} · veredito ${ROTULO[doc.veredito]}${motivoCodigo}`);
-    if (linha) linha.classList.remove('processando');
-    const sec = $('#screen-lote');
-    sec.innerHTML = telaLote(state.processados, contagem());
-    ligarLote();
-    await dormir(160);
-  }
-  ir('lote');
-}
-
-/* ---------- ligações ---------- */
-
-function ligarGenerico(raizSel) {
-  const raiz = raizSel ? $(raizSel) : document;
-  $$('[data-ir]', raiz).forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
-}
-
-function ligarLote() {
-  $$('[data-abrir]').forEach((b) => b.addEventListener('click', () => {
-    const doc = DOCS_PREPARADOS.find((d) => d.id === b.dataset.abrir);
-    if (!doc) return;
-    if (state.processados.has(doc.id)) { state.doc = doc; ir('documento'); }
-    else rodar(doc);
-  }));
-  const lote = $('#processarLote');
-  if (lote) lote.addEventListener('click', processarLote);
-  $$('[data-row]').forEach((tr) => tr.addEventListener('dblclick', () => {
-    const doc = DOCS_PREPARADOS.find((d) => d.id === tr.dataset.row);
-    if (doc && state.processados.has(doc.id)) { state.doc = doc; ir('documento'); }
-  }));
-}
-
-function ligarDocumento() {
-  ligarGenerico('#screen-documento');
-  $$('.campo').forEach((c) => {
-    const regiao = c.dataset.regiao;
-    const alvo = $(`[data-region="${regiao}"]`, $('#screen-documento'));
-    const acender = () => alvo && alvo.classList.add('hl');
-    const apagar = () => alvo && alvo.classList.remove('hl');
-    c.addEventListener('mouseenter', acender);
-    c.addEventListener('mouseleave', apagar);
-    c.addEventListener('focus', acender);
-    c.addEventListener('blur', apagar);
-  });
-  const ver = $('[data-ver-doc]');
-  if (ver) ver.addEventListener('click', () => {
-    $('#docModalBody').innerHTML = previewDoc(state.doc);
-    $('#docModal').hidden = false;
-    document.body.style.overflow = 'hidden';
-  });
-  $$('[data-trocar]').forEach((b) => b.addEventListener('click', () => {
-    const doc = DOCS_PREPARADOS.find((d) => d.id === b.dataset.trocar);
-    if (doc) { state.doc = doc; ir('documento'); }
-  }));
-  const reprocessar = $('[data-reprocessar]');
-  if (reprocessar) reprocessar.addEventListener('click', () => {
-    registrar('operador', `reprocessou o ${state.doc.documentoId}`);
-    rodar(state.doc);
-  });
-}
-
-function ligarChecagens() { ligarGenerico('#screen-checagens'); }
-
-function ligarFila() {
-  ligarGenerico('#screen-fila');
-  $$('[data-abrir-fila]').forEach((b) => b.addEventListener('click', () => {
-    const doc = DOCS_PREPARADOS.find((d) => d.id === b.dataset.abrirFila);
-    if (doc) { state.doc = doc; ir('documento'); }
-  }));
-  $$('[data-resolver]').forEach((b) => b.addEventListener('click', () => {
-    const doc = DOCS_PREPARADOS.find((d) => d.id === b.dataset.doc);
-    if (!doc) return;
-    const acao = b.dataset.resolver;
-    const rotulos = {
-      confirmar: 'confirmou a ressalva',
-      segunda_via: 'pediu segunda via',
-      reprocessar: 'reprocessou o documento'
-    };
-    state.resolvidas.push({ docId: doc.id, documento: doc.documentoId, acao: rotulos[acao], quando: hora() });
-    registrar('operador', `${rotulos[acao]} no ${doc.documentoId}`);
-    if (acao === 'reprocessar') {
-      state.doc = doc;
-      rodar(doc);
-      return;
-    }
-    ir('fila');
-  }));
-}
-
-function ligarSaida() {
-  ligarGenerico('#screen-saida');
-  const copiar = $('#copiarSaida');
-  if (copiar) copiar.addEventListener('click', async () => {
-    const texto = exportJSON(state.doc);
-    try {
-      await navigator.clipboard.writeText(texto);
-      copiar.textContent = 'Copiado';
-    } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = texto;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); copiar.textContent = 'Copiado'; } catch (e2) { copiar.textContent = 'Selecione e copie'; }
-      document.body.removeChild(ta);
-    }
-    setTimeout(() => { copiar.textContent = 'Copiar JSON'; }, 1600);
-  });
-  $$('[data-export]').forEach((b) => b.addEventListener('click', () => baixar(state.doc, b.dataset.export)));
-}
-
-/* ---------- export ---------- */
-
 function objetoExport(doc) {
   const campos = {};
   const proveniencia = {};
@@ -2105,9 +1273,9 @@ function objetoExport(doc) {
     chave_idempotencia: doc.chaveIdempotencia,
     trilha: {
       processado_em: doc.geradoEm,
-      motor: 'mock-0.1.0',
+      motor: '0.2.0',
       schema: '1.0.0',
-      origem: 'documento sintético do protótipo'
+      origem: 'documento sintético de demonstração'
     }
   };
   if (doc.tipo === 'relatorio_gerencial_fii') {
@@ -2185,12 +1353,1083 @@ function exportMD(doc) {
   L.push('');
   L.push('## Trilha');
   L.push('');
-  L.push(`- processado em ${doc.geradoEm} · motor mock-0.1.0 · schema 1.0.0 · origem documento sintético`);
+  L.push(`- processado em ${doc.geradoEm} · motor 0.2.0 · schema 1.0.0 · origem documento sintético`);
   L.push('');
   return L.join('\n');
 }
 
-function baixar(doc, fmt) {
+
+/* Interface: estado, rotas e as telas. A lógica de extração e de checagem vem antes. */
+
+/* Identidade num ponto só: nome e assinatura. Cor e tipografia ficam no :root do CSS. */
+const MARCA = { nome: 'Razão', assinatura: 'motor de documentos' };
+
+function aplicarMarca() {
+  document.title = MARCA.nome + ' · ' + MARCA.assinatura;
+  const nome = document.querySelector('.marca-nome');
+  const sub = document.querySelector('.marca-sub');
+  const link = document.querySelector('.marca');
+  if (nome) nome.textContent = MARCA.nome;
+  if (sub) sub.textContent = MARCA.assinatura;
+  if (link) link.setAttribute('aria-label', MARCA.nome + ', ir para lotes');
+}
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const brl = (centavos) => (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dataBR = (iso) => { const p = iso.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; };
+const pl = (n, singular, plural) => `${n} ${n === 1 ? singular : plural}`;
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const ROTULO = { aprovado: 'Aprovado', aprovado_com_ressalva: 'Aprovado com ressalva', excecao: 'Exceção', sem_checagem: 'Sem checagem' };
+const CLASSE = { aprovado: 'ok', aprovado_com_ressalva: 'warn', excecao: 'bad', sem_checagem: 'neutro' };
+const ROTULO_STATUS = { passou: 'passou', reprovou: 'reprovou', nao_aplicavel: 'não aplicável' };
+
+const TAMANHOS = { A: '412 KB', B: '96 KB', C: '188 KB', D: '2,4 MB', E: '412 KB', F: '154 KB' };
+const TIPOS = [
+  { tipo: 'fatura_cartao', nome: 'Fatura de cartão', meta: 'Emissor, número, total, código de barras' },
+  { tipo: 'boleto', nome: 'Boleto de concessionária', meta: 'Beneficiário, pagador, valor, arrecadação' },
+  { tipo: 'relatorio_gerencial_fii', nome: 'Relatório gerencial de FII', meta: 'Sem juiz aritmético: só leitura' }
+];
+const ABAS = [
+  { id: 'campos', nome: 'Campos' },
+  { id: 'checagens', nome: 'Checagens' },
+  { id: 'integracao', nome: 'Integração' }
+];
+
+function valorCampo(c) {
+  if (c.valor === null || c.valor === undefined || c.valor === '') return 'não encontrado no documento';
+  switch (c.tipo) {
+    case 'centavos': return `R$ ${brl(c.valor)}`;
+    case 'data': return dataBR(c.valor);
+    case 'competencia': { const [a, m] = c.valor.split('-'); return `${m}/${a}`; }
+    case 'percentual': return `${c.valor.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}%`;
+    case 'codigo': return String(c.valor).replace(/(.{4})/g, '$1 ').trim();
+    case 'inteiro': return String(c.valor).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    default: return String(c.valor);
+  }
+}
+
+function selo(v) { return `<span class="selo ${CLASSE[v]}"><i></i>${ROTULO[v]}</span>`; }
+
+/* ---------- código de barras ---------- */
+
+function barras(codigo) {
+  const ds = soDigitos(codigo).split('').map(Number);
+  let html = '';
+  ds.forEach((n, i) => {
+    const a = 1 + ((n + i) % 3);
+    const b = 1 + ((n + i * 2) % 2);
+    html += `<i class="b" style="flex-grow:${a}"></i><i class="e" style="flex-grow:${b}"></i>`;
+  });
+  return `<div class="barcode" aria-hidden="true">${html}</div>`;
+}
+
+function linhaDigitavel(codigo) {
+  const c = soDigitos(codigo);
+  if (c.length === 44) {
+    const livre = c.slice(19);
+    const f1 = c.slice(0, 4) + livre.slice(0, 5);
+    const f2 = livre.slice(5, 15);
+    const f3 = livre.slice(15, 25);
+    const g = (s) => s.slice(0, 5) + '.' + s.slice(5);
+    return `${g(f1 + dvMod10(f1))} ${g(f2 + dvMod10(f2))} ${g(f3 + dvMod10(f3))} ${c[4]} ${c.slice(5, 19)}`;
+  }
+  if (c.length === 48) return [c.slice(0, 12), c.slice(12, 24), c.slice(24, 36), c.slice(36, 48)].join(' ');
+  return c;
+}
+
+/* ---------- estado ---------- */
+
+const DOCS_BASE = JSON.parse(JSON.stringify(DOCS));
+let DOCS_PREPARADOS = [];
+const SCHEMAS_PADRAO = JSON.parse(JSON.stringify(SCHEMAS));
+
+const state = {
+  rota: { tela: 'entrada' },
+  lote: null,
+  filaUpload: [],
+  processados: new Set(),
+  doc: null,
+  cliente: 'todos',
+  filtro: 'todos',
+  schemaTipo: 'fatura_cartao',
+  eventos: [],
+  resolvidas: [],
+  payload: false,
+  processando: false
+};
+
+function prepararTudo() {
+  const atual = state.doc ? state.doc.id : null;
+  DOCS_PREPARADOS = [];
+  JSON.parse(JSON.stringify(DOCS_BASE)).forEach((d) => DOCS_PREPARADOS.push(prepararDocumento(d, DOCS_PREPARADOS.slice())));
+  if (atual) state.doc = DOCS_PREPARADOS.find((d) => d.id === atual) || null;
+}
+
+function contagem() {
+  const c = { processados: 0, aprovado: 0, aprovado_com_ressalva: 0, excecao: 0, sem_checagem: 0 };
+  DOCS_PREPARADOS.forEach((d) => { if (state.processados.has(d.id)) { c.processados++; c[d.veredito]++; } });
+  return c;
+}
+
+function pendentesFila() {
+  return DOCS_PREPARADOS
+    .filter((d) => state.processados.has(d.id))
+    .filter((d) => d.veredito === 'excecao' || d.veredito === 'aprovado_com_ressalva')
+    .filter((d) => !state.resolvidas.some((r) => r.docId === d.id))
+    .filter((d) => state.cliente === 'todos' || d.cliente === state.cliente)
+    .map((d) => {
+      const motivo = d.veredito === 'excecao' ? d.excecoes[0] : d.ressalvas[0];
+      return { doc: d, codigo: motivo.codigo, texto: d.motivo || motivo.texto };
+    });
+}
+
+function hora() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function registrar(quem, texto) { state.eventos.unshift({ hora: hora(), quem, texto }); }
+
+function clientes() { return Array.from(new Set(DOCS_PREPARADOS.map((d) => d.cliente))); }
+
+/* ---------- rotas ---------- */
+
+function parseRota() {
+  const bruto = location.hash.replace(/^#\/?/, '');
+  const p = bruto.split('/').filter(Boolean);
+  if (!p.length) return { tela: 'entrada' };
+  if (p[0] === 'lotes') return { tela: 'lotes' };
+  if (p[0] === 'documentos') return { tela: 'documentos' };
+  if (p[0] === 'fila') return { tela: 'fila' };
+  if (p[0] === 'trilha') return { tela: 'trilha' };
+  if (p[0] === 'schemas') return { tela: 'schemas', tipo: p[1] || 'fatura_cartao' };
+  if (p[0] === 'doc') return { tela: 'doc', docId: p[1], aba: p[2] || 'campos' };
+  return { tela: 'entrada' };
+}
+
+function aplicarRota() {
+  const r = parseRota();
+  state.rota = r;
+  if (r.tela === 'schemas' && TIPOS.some((t) => t.tipo === r.tipo)) state.schemaTipo = r.tipo;
+  if (r.tela === 'doc') {
+    const d = DOCS_PREPARADOS.find((x) => x.id === r.docId);
+    if (d) state.doc = d;
+  }
+}
+
+function navegar(caminho) {
+  const alvo = '#/' + caminho;
+  if (location.hash === alvo) { aplicarRota(); render(); return; }
+  location.hash = alvo;
+}
+
+function secaoAtiva(tela) {
+  if (tela === 'entrada' || tela === 'lotes') return 'lotes';
+  if (tela === 'documentos' || tela === 'doc') return 'documentos';
+  return tela;
+}
+
+function migalha() {
+  const r = state.rota;
+  const lt = state.lote ? state.lote.id : 'sem lote';
+  const sep = '<i>/</i>';
+  if (r.tela === 'entrada') return '<b>Novo lote</b>';
+  if (r.tela === 'lotes') return `<b>Lotes</b>${state.lote ? `${sep}<a href="#/documentos">${lt}</a>` : ''}`;
+  if (r.tela === 'documentos') return `<a href="#/lotes">Lotes</a>${sep}<a href="#/lotes">${lt}</a>${sep}<b>Documentos</b>`;
+  if (r.tela === 'doc' && state.doc) return `<a href="#/documentos">Documentos</a>${sep}<a href="#/doc/${state.doc.id}/campos">${state.doc.documentoId}</a>${sep}<b>${(ABAS.find((a) => a.id === r.aba) || ABAS[0]).nome}</b>`;
+  if (r.tela === 'fila') return '<b>Fila do comprador</b>';
+  if (r.tela === 'schemas') return `<a href="#/schemas">Schemas</a>${sep}<b>${(TIPOS.find((t) => t.tipo === state.schemaTipo) || TIPOS[0]).nome}</b>`;
+  if (r.tela === 'trilha') return '<b>Trilha</b>';
+  return '';
+}
+
+/* ---------- folha do documento ---------- */
+
+function previewFatura(doc) {
+  const p = doc.preview;
+  return `<article class="folha">
+    <div class="folha-topo" data-regiao="emissora">
+      <div class="emissor">
+        <span class="logo-banco" aria-hidden="true">BE</span>
+        <div>
+          <div class="emissor-nome">${esc(p.emissora)}</div>
+          <div class="emissor-sub">${esc(p.emissoraLinha)} · CNPJ 33.444.555/0001-81</div>
+        </div>
+      </div>
+      <div class="folha-meta">
+        <b>${esc(p.titulo)}</b>
+        Competência ${esc(p.competencia)}<br>
+        ${p.documento ? `Documento ${esc(p.documento)}` : '<span style="color:#8A3324">número ilegível</span>'}
+      </div>
+    </div>
+    <div class="folha-grade">
+      <div class="dados-sacado" data-regiao="titular">
+        <span class="rot">Titular</span>
+        <strong>${esc(p.titular.nome)}</strong>
+        <span>CNPJ ${esc(p.titular.cnpj)}</span>
+        <span>${esc(p.titular.endereco)}</span>
+      </div>
+      <div class="dados-cartao" data-regiao="cartao">
+        <span class="rot">Cartão</span>
+        <span>final ${esc(p.cartao.final)} · ${esc(p.cartao.bandeira)}</span>
+        <span>Fechamento ${esc(p.cartao.fechamento)}</span>
+        <span>Vencimento ${esc(p.cartao.vencimento)}</span>
+        <span>Limite R$ ${esc(p.cartao.limite)}</span>
+      </div>
+    </div>
+    <div data-regiao="lancamentos">
+      <div class="rot" style="margin-top:12px">Lançamentos</div>
+      <table class="lanc">
+        <thead><tr><th style="width:58px">Data</th><th>Estabelecimento</th><th class="num" style="width:94px">Valor</th></tr></thead>
+        <tbody>${p.lancamentos.map((l) => `<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="num">${esc(l[2])}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="totais" data-regiao="totais">
+      ${p.totais.map((t, i) => `<div class="${i === 3 ? 'tot-final' : ''}"><span>${esc(t[0])}</span><span>${esc(t[1])}</span></div>`).join('')}
+    </div>
+    <div class="codigo" data-regiao="codigo">
+      <span class="rot">Código de barras</span>
+      ${barras(p.codigo)}
+      <div class="linha-digitavel">${esc(linhaDigitavel(p.codigo))}</div>
+    </div>
+    <div class="folha-rodape"><span>${esc(p.rodape)}</span><span class="pag">página 1 de ${doc.paginas}</span></div>
+  </article>`;
+}
+
+function previewBoleto(doc) {
+  const p = doc.preview;
+  return `<article class="folha folha-boleto">
+    <div class="folha-topo" style="border-bottom-width:1px">
+      <div class="emissor">
+        <span class="logo-banco" aria-hidden="true">BE</span>
+        <div>
+          <div class="emissor-nome">${esc(p.banco)}</div>
+          <div class="emissor-sub">${esc(p.titulo)}</div>
+        </div>
+      </div>
+      <div class="folha-meta"><b>Arrecadação</b>Vencimento ${esc(p.vencimento)}</div>
+    </div>
+    <div class="caixas">
+      <div class="caixa" data-regiao="beneficiario">
+        <span class="rot">Beneficiário</span>
+        <strong>${esc(p.beneficiario.nome)}</strong>
+        <span>CNPJ ${esc(p.beneficiario.cnpj)}</span>
+      </div>
+      <div class="caixa" data-regiao="pagador">
+        <span class="rot">Pagador</span>
+        <strong>${esc(p.pagador.nome)}</strong>
+        <span>CNPJ ${esc(p.pagador.cnpj)}</span>
+      </div>
+    </div>
+    <div class="caixas">
+      <div class="caixa" data-regiao="valor">
+        <span class="rot">Valor do documento</span>
+        <div class="valor">R$ ${esc(p.valor)}</div>
+        <span>Vencimento ${esc(p.vencimento)}</span>
+      </div>
+      <div class="caixa" data-regiao="competencia">
+        <span class="rot">Competência</span>
+        <strong>${esc(p.competencia)}</strong>
+        <span>${esc(p.unidade)} · documento ${esc(p.documento)}</span>
+      </div>
+    </div>
+    <div class="instrucoes" data-regiao="instrucoes">
+      <span class="rot">Instruções de cobrança</span>
+      ${esc(p.instrucoes)}
+    </div>
+    <div class="codigo" data-regiao="codigo">
+      <span class="rot">Código de arrecadação</span>
+      ${barras(p.codigo)}
+      <div class="linha-digitavel">${esc(linhaDigitavel(p.codigo))}</div>
+    </div>
+    <div class="folha-rodape"><span>${esc(p.rodape)}</span><span class="pag">página 1 de ${doc.paginas}</span></div>
+  </article>`;
+}
+
+function previewRelatorio(doc) {
+  const p = doc.preview;
+  return `<article class="folha folha-rel">
+    <div class="folha-topo" data-regiao="identificacao">
+      <div>
+        <h3>${esc(p.fundo)}</h3>
+        <div class="emissor-sub">${esc(p.gestora)} · CNPJ ${esc(p.cnpj)}</div>
+      </div>
+      <div class="folha-meta"><b>${esc(p.titulo)}</b>${esc(p.competencia)}</div>
+    </div>
+    ${p.secoes.map((s, i) => `<div class="secao-rel" data-regiao="${['indicadores', 'carteira', 'comentario'][i]}">
+      <span class="rot">${esc(s[0])}</span>
+      ${s[1].map((l) => `<div class="linha-rel"><span>${esc(l[0])}</span><span>${esc(l[1])}</span></div>`).join('')}
+    </div>`).join('')}
+    <div class="folha-rodape"><span>${esc(p.rodape)}</span><span class="pag">página 1 de ${doc.paginas}</span></div>
+  </article>`;
+}
+
+function previewDoc(doc) {
+  if (doc.preview.kind === 'fatura') return previewFatura(doc);
+  if (doc.preview.kind === 'boleto') return previewBoleto(doc);
+  return previewRelatorio(doc);
+}
+
+/* ---------- tela: entrada ---------- */
+
+function formatarTamanho(bytes) {
+  if (bytes >= 1048576) return (bytes / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB';
+  return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+
+function filaProgresso() {
+  return state.filaUpload.filter((f) => f.docId).map((f) => `
+    <div class="prog-linha" data-prog="${f.docId}">
+      <span>${esc(f.nome)}</span>
+      <span class="etapa">aguardando</span>
+      <span class="prog-barra"><i></i></span>
+    </div>`).join('');
+}
+
+function filaUploadTabela() {
+  const linhas = state.filaUpload.map((f, i) => `
+    <tr>
+      <td>
+        <div class="celula-tipo">${esc(f.nome)}</div>
+        <div class="celula-sub">${f.paginas ? pl(f.paginas, 'página', 'páginas') : 'não lido'}</div>
+      </td>
+      <td>${esc(f.tipo)}</td>
+      <td class="num">${esc(f.kb)}</td>
+      <td>${f.status === 'pronto' ? '<span class="tag pronto">pronto</span>' : '<span class="tag fora">não suportado</span>'}</td>
+      <td class="fim"><button class="remover" data-acao="remover" data-idx="${i}" aria-label="Remover ${esc(f.nome)}">×</button></td>
+    </tr>`).join('');
+  const prontos = state.filaUpload.filter((f) => f.status === 'pronto').length;
+  const kb = state.filaUpload.reduce((a, f) => a + (f.kbNum || 0), 0);
+  return `
+  <div class="secao">
+    <div class="secao-cabeca"><h2>Fila de upload</h2><span class="rot">${pl(state.filaUpload.length, 'arquivo', 'arquivos')}</span></div>
+    <table class="tab">
+      <thead><tr><th>Arquivo</th><th>Tipo detectado</th><th class="num">Tamanho</th><th>Status</th><th></th></tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>
+    <div class="fila-up-pe">
+      <span class="resumo">${pl(state.filaUpload.length, 'arquivo', 'arquivos')} · ${formatarTamanho(kb * 1024)}</span>
+      <button class="btn" data-acao="processar" ${prontos ? '' : 'disabled'}>Processar lote</button>
+    </div>
+  </div>`;
+}
+
+function telaEntrada() {
+  return `
+  <div class="cabeca">
+    <div>
+      <span class="rot">Novo lote · 17/12/2026</span>
+      <h1 class="titulo">Carregar documentos</h1>
+      <p class="lede">Arraste os arquivos que o fornecedor mandou. O motor classifica o tipo, extrai cada campo com a origem, confere o que o próprio documento permite conferir e devolve um veredito com o motivo escrito.</p>
+    </div>
+    <div class="cabeca-lado">um lote por vez<br>tipos diferentes no mesmo lote</div>
+  </div>
+  <div class="duas">
+    <div>
+      <div class="solta" id="solta">
+        <h3>Arraste os PDFs para cá</h3>
+        <p>Ou escolha os arquivos. A classificação é feita documento por documento, então fatura, boleto e relatório podem entrar juntos.</p>
+        <div class="acoes">
+          <button class="btn" data-acao="escolher">Escolher arquivos</button>
+          <button class="btn sec" data-acao="exemplo">Carregar exemplo</button>
+        </div>
+        <input type="file" id="arquivoInput" multiple accept=".pdf,.xml" hidden>
+      </div>
+      ${state.filaUpload.length ? (state.processando
+        ? `<div class="secao"><div class="secao-cabeca"><h2>Processando</h2><span class="rot">${state.filaUpload.filter((f) => f.docId).length} documentos</span></div>${filaProgresso()}</div>`
+        : filaUploadTabela()) : ''}
+      ${state.filaUpload.some((f) => !f.docId) ? '<p class="nota">O arquivo enviado ficou na fila sem processar. Esta demonstração lê apenas o lote de exemplo, que é sintético, e nada sai do navegador.</p>' : ''}
+      ${state.filaUpload.length ? '' : `<div class="passos">
+        <div><b>1</b><span>Leitura</span><p>Texto nativo do PDF, página por página, sem OCR.</p></div>
+        <div><b>2</b><span>Classificação</span><p>O tipo sai do cabeçalho e dos blocos de identificação e de totais.</p></div>
+        <div><b>3</b><span>Extração</span><p>Cada campo guarda a origem: impresso, calculado, cadastro ou código de barras.</p></div>
+        <div><b>4</b><span>Checagem</span><p>Dois lados do próprio documento comparados. O que não fecha vira exceção com motivo.</p></div>
+      </div>`}
+    </div>
+    <aside>
+      <div class="painel">
+        <div class="painel-cabeca"><span class="rot">Lote de exemplo</span><span class="tag neutro">sintético</span></div>
+        <div class="painel-corpo">
+          <p class="nota" style="margin:0">Seis documentos, três tipos, uma fatura reenviada e um número que não pôde ser lido. É o que mostra o motor inteiro.</p>
+          <ul class="exemplo-lista">
+            <li><span>Faturas de cartão</span><span>4</span></li>
+            <li><span>Boleto de concessionária</span><span>1</span></li>
+            <li><span>Relatório de FII</span><span>1</span></li>
+          </ul>
+          <ul class="exemplo-lista">
+            <li><span>Fatura reenviada no lote</span><span>1</span></li>
+            <li><span>Número do documento ilegível</span><span>1</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="nota" style="margin-top:16px">Tudo é sintético e declarado. O motor roda no navegador, sem chamar modelo e sem rede.</p>
+    </aside>
+  </div>`;
+}
+
+/* ---------- tela: lotes ---------- */
+
+function telaLotes() {
+  const c = contagem();
+  const abertos = state.lote ? 1 : 0;
+  const corpo = state.lote ? `
+    <table class="tab">
+      <thead><tr><th>Lote</th><th>Documentos</th><th class="num">Aprovados</th><th class="num">Com ressalva</th><th class="num">Exceções</th><th class="num">Sem checagem</th><th></th></tr></thead>
+      <tbody>
+        <tr class="clicavel" data-acao="abrir-lote">
+          <td>
+            <div class="celula-tipo">${state.lote.id}</div>
+            <div class="celula-sub">aberto às ${state.lote.abertoEm} · processado</div>
+          </td>
+          <td>${c.processados} de ${DOCS_PREPARADOS.length}</td>
+          <td class="num">${c.aprovado}</td>
+          <td class="num">${c.aprovado_com_ressalva}</td>
+          <td class="num">${c.excecao}</td>
+          <td class="num">${c.sem_checagem}</td>
+          <td class="fim"><button class="btn sec mini" data-acao="abrir-lote">Abrir documentos</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="secao">
+      <div class="secao-cabeca"><h2>Documentos do lote</h2><span class="rot">${pl(c.processados, 'documento', 'documentos')}</span></div>
+      <table class="tab">
+        <thead><tr><th>Documento</th><th>Cliente</th><th class="num">Valor</th><th class="num">Vencimento</th><th>Veredito</th></tr></thead>
+        <tbody>${DOCS_PREPARADOS.filter((d) => state.processados.has(d.id)).map((d) => `<tr class="clicavel" data-doc="${d.id}">
+          <td><div class="celula-tipo">${esc(d.tipoLabel)}</div><div class="celula-sub">${esc(d.arquivo)}</div></td>
+          <td>${esc(d.cliente)}</td>
+          <td class="num">${d.valorTotalCentavos === null ? '<span class="na">não se aplica</span>' : 'R$ ' + brl(d.valorTotalCentavos)}</td>
+          <td class="num">${d.vencimento ? dataBR(d.vencimento) : '<span class="na">não se aplica</span>'}</td>
+          <td>${selo(d.veredito)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div class="tab-rodape"><span>mostrando ${c.processados} de ${DOCS_PREPARADOS.length}</span><span>${pl(c.aprovado, 'aprovado', 'aprovados')} · ${pl(c.excecao, 'exceção', 'exceções')}</span></div>
+    </div>` : `
+    <div class="vazio">
+      <p>Nenhum lote nesta sessão. O lote começa na tela de carregar documentos.</p>
+      <button class="btn" data-acao="novo-lote">Carregar documentos</button>
+    </div>`;
+
+  return `
+  <div class="cabeca">
+    <div>
+      <span class="rot">Lotes</span>
+      <h1 class="titulo">${abertos === 0 ? 'Nenhum lote aberto.' : abertos === 1 ? 'Um lote aberto.' : `${abertos} lotes abertos.`}</h1>
+      <p class="lede">Cada lote é um conjunto de arquivos recebidos de uma vez. O veredito de cada documento vale para o lote: a checagem de repetição só compara com o que entrou antes.</p>
+    </div>
+    <div class="acoes"><button class="btn sec" data-acao="novo-lote">Novo lote</button></div>
+  </div>
+  ${corpo}`;
+}
+
+/* ---------- tela: documentos ---------- */
+
+function docsProcessados() {
+  return DOCS_PREPARADOS.filter((d) => state.processados.has(d.id))
+    .filter((d) => state.cliente === 'todos' || d.cliente === state.cliente);
+}
+
+function docsFiltrados() {
+  return docsProcessados().filter((d) => state.filtro === 'todos' || d.veredito === state.filtro);
+}
+
+function telaDocumentos() {
+  const base = docsProcessados();
+  const lista = docsFiltrados();
+  const conta = (v) => base.filter((d) => d.veredito === v).length;
+  const chips = [['todos', 'Todos', base.length], ['aprovado', 'Aprovados', conta('aprovado')], ['aprovado_com_ressalva', 'Com ressalva', conta('aprovado_com_ressalva')], ['excecao', 'Exceções', conta('excecao')], ['sem_checagem', 'Sem checagem', conta('sem_checagem')]]
+    .map(([id, nome, n]) => `<button class="chip" data-acao="filtrar" data-filtro="${id}" aria-pressed="${state.filtro === id}">${nome}<b>${n}</b></button>`).join('');
+
+  const linhas = lista.map((d) => `
+    <tr class="clicavel" data-doc="${d.id}">
+      <td>
+        <div class="celula-tipo">${esc(d.tipoLabel)}</div>
+        <div class="celula-sub">${esc(d.arquivo)}</div>
+      </td>
+      <td>${esc(d.cliente)}</td>
+      <td class="num">${d.valorTotalCentavos === null ? '<span class="na">não se aplica</span>' : 'R$ ' + brl(d.valorTotalCentavos)}</td>
+      <td class="num">${d.vencimento ? dataBR(d.vencimento) : '<span class="na">não se aplica</span>'}</td>
+      <td>${selo(d.veredito)}</td>
+      <td class="fim"><span class="btn sec mini">Abrir</span></td>
+    </tr>`).join('');
+
+  return `
+  <div class="cabeca">
+    <div>
+      <span class="rot">Documentos${state.lote ? ' · ' + state.lote.id : ''}</span>
+      <h1 class="titulo">${pl(base.length, 'documento processado', 'documentos processados')}${state.cliente === 'todos' ? '' : ' · ' + esc(state.cliente)}</h1>
+      <p class="lede">O veredito vem antes da tela: aprovado, aprovado com ressalva, exceção ou sem checagem. Cada linha leva ao documento, aos campos com origem e às checagens que rodaram.</p>
+    </div>
+    <div class="cabeca-lado">${state.lote ? 'lote ' + state.lote.id + '<br>' : ''}schema 1.0.0</div>
+  </div>
+  ${base.length ? `<div class="chips">${chips}</div>
+  <table class="tab">
+    <thead><tr><th>Documento</th><th>Cliente</th><th class="num">Valor</th><th class="num">Vencimento</th><th>Veredito</th><th></th></tr></thead>
+    <tbody>${linhas || `<tr><td colspan="6"><span class="na">Nenhum documento com esse veredito.</span></td></tr>`}</tbody>
+  </table>
+  <div class="tab-rodape"><span>mostrando ${lista.length} de ${base.length}</span><span>${state.lote ? 'lote ' + state.lote.id : ''}</span></div>` : `<div class="vazio"><p>Nenhum documento processado ainda. O lote começa na tela de carregar documentos.</p><button class="btn" data-acao="novo-lote">Carregar documentos</button></div>`}`;
+}
+
+/* ---------- tela: documento ---------- */
+
+function ficha(doc) {
+  return `<div class="ficha">
+    <div><span class="rot">Arquivo</span><b>${esc(doc.arquivo)}</b></div>
+    <div><span class="rot">Tipo</span><b class="mono">${esc(doc.tipo)}</b></div>
+    <div><span class="rot">Hash do arquivo</span><b class="mono">${esc(doc.hashDocumento.slice(0, 8))}…${esc(doc.hashDocumento.slice(-6))}</b></div>
+    <div><span class="rot">Chave de idempotência</span><b class="mono">${esc(doc.chaveIdempotencia)}</b></div>
+  </div>`;
+}
+
+function painelCampos(doc) {
+  let secao = null;
+  let html = '';
+  doc.campos.forEach((c, i) => {
+    if (c.secao !== secao) { secao = c.secao; html += `<div class="campo-sec">${esc(secao)}</div>`; }
+    html += `<button class="campo" data-campo="${i}" data-regiao="${esc(c.regiao)}" type="button">
+      <span class="campo-rot">${esc(c.rotulo)}</span>
+      <span class="campo-val${c.valor === null ? ' ausente' : ''}">${esc(valorCampo(c))}</span>
+      <span class="campo-meta"><i class="origem ${esc(c.origem)}">${esc(c.origem.replace('_', ' '))}</i><span>${c.pagina ? 'pág. ' + c.pagina : 'cadastro'}</span>${c.estimativa < 0.97 ? `<span class="conf-baixa">confiança ${c.estimativa.toFixed(2).replace('.', ',')}</span>` : ''}</span>
+      <span class="campo-trecho">${esc(c.trecho)}</span>
+    </button>`;
+  });
+  return `<aside class="campos">
+    <div class="campos-cabeca"><span class="rot">Campos extraídos</span><span class="mono" style="font-size:11px">${doc.campos.length}</span></div>
+    <div class="campos-lista">${html}</div>
+    <div class="campos-pe">Passe o mouse em um campo para acender o trecho no documento. O último número é a leitura do motor, não probabilidade de acerto.</div>
+  </aside>`;
+}
+
+function telaChecagens(doc) {
+  const lista = doc.checagens.length
+    ? doc.checagens.map((c) => `
+      <div class="check ${c.determinou ? 'decisiva' : ''}">
+        <span class="mark ${c.status}"></span>
+        <div>
+          <div class="check-titulo">${esc(c.titulo)}
+            ${c.determinante ? '' : '<span class="sev">não determinante</span>'}
+            ${c.determinou ? '<span class="sev decisiva-tag">decidiu o veredito</span>' : ''}
+          </div>
+          <div class="check-regra">${esc(c.regra)}</div>
+          <div class="check-detalhe">${esc(c.detalhe)}</div>
+          ${c.motivoCodigo && c.status === 'reprovou' ? `<div class="motivo-code">${esc(c.motivoCodigo)}</div>` : ''}
+        </div>
+        <div class="check-fig">
+          <span>esperado</span> ${esc(c.esperado)}<br>
+          <span>encontrado</span> ${esc(c.encontrado)}<br>
+          <span>resultado</span> ${ROTULO_STATUS[c.status]}
+        </div>
+      </div>`).join('')
+    : `<div class="vazio-checagem">Checagens executadas: <span class="mono">0</span>. O veredito fica registrado como <span class="mono">sem checagem</span> e a saída serve para leitura, não para pagamento.</div>`;
+
+  return `
+  <div class="secao" style="margin-top:26px">
+    <p class="lede" style="margin-bottom:18px">${doc.checagens.length
+      ? 'Cada linha compara dois lados do próprio documento, sem confiar na leitura. A checagem marcada como determinante foi a que decidiu o veredito; checagem que não pôde rodar aparece como não aplicável, nunca como aprovada.'
+      : 'Nenhum número deste relatório é conferido por soma. Este tipo não tem juiz aritmético, e o motor registra isso em vez de inventar um veredito.'}</p>
+    <div class="checks">${lista}</div>
+    <div class="nao-afirma">
+      <div class="rot">O que esta tela não afirma</div>
+      <ul>${doc.naoVerificado.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+    </div>
+  </div>`;
+}
+
+function mapeamento(doc) {
+  const v = (k) => valorCampo(campo(doc, k));
+  if (doc.tipo === 'relatorio_gerencial_fii') return [
+    ['documento_id', 'indice.document_id', doc.documentoId],
+    ['campos.fundo', 'indice.fundo', v('fundo')],
+    ['campos.competencia', 'indice.competencia', v('competencia')],
+    ['campos.patrimonio_liquido_centavos', 'indice.patrimonio_liquido', v('patrimonio_liquido_centavos')],
+    ['markdown', 'indice.conteudo', 'o relatório inteiro, em texto'],
+    ['veredito', 'indice.status', ROTULO[doc.veredito]]
+  ];
+  if (doc.tipo === 'boleto') return [
+    ['documento_id', 'external_id', doc.documentoId],
+    ['campos.cnpj_beneficiario', 'supplier.document', v('cnpj_beneficiario')],
+    ['campos.identificador', 'document_number', v('identificador')],
+    ['valor_lancavel_centavos', 'amount_cents', doc.valorLancavelCentavos === null ? 'null' : String(doc.valorLancavelCentavos)],
+    ['vencimento', 'due_date', doc.vencimento || 'null'],
+    ['campos.codigo_barras', 'payment.barcode', v('codigo_barras')],
+    ['chave_idempotencia', 'idempotency_key', doc.chaveIdempotencia],
+    ['veredito', 'approval.status', ROTULO[doc.veredito]]
+  ];
+  return [
+    ['documento_id', 'external_id', doc.documentoId],
+    ['campos.cnpj_emissora', 'supplier.document', v('cnpj_emissora')],
+    ['campos.numero_documento', 'document_number', v('numero_documento')],
+    ['valor_lancavel_centavos', 'amount_cents', doc.valorLancavelCentavos === null ? 'null' : String(doc.valorLancavelCentavos)],
+    ['vencimento', 'due_date', doc.vencimento || 'null'],
+    ['campos.codigo_barras', 'payment.barcode', v('codigo_barras')],
+    ['chave_idempotencia', 'idempotency_key', doc.chaveIdempotencia],
+    ['veredito', 'approval.status', ROTULO[doc.veredito]]
+  ];
+}
+
+function telaIntegracao(doc) {
+  const rel = doc.tipo === 'relatorio_gerencial_fii';
+  const destino = rel
+    ? { nome: 'Índice de leitura do agente', host: 'indice.exemplo.com.br', metodo: 'PUT', rota: '/v1/relatorios', idem: false }
+    : { nome: 'ERP do comprador', host: 'erp.exemplo.com.br', metodo: 'POST', rota: '/v2/contas-a-pagar', idem: true };
+
+  const corpo = rel
+    ? `{
+  "external_id": "${doc.documentoId}",
+  "tipo": "${doc.tipo}",
+  "competencia": "${(campo(doc, 'competencia').valor || '')}",
+  "conteudo": "markdown",
+  "approval": { "status": "${doc.veredito}" }
+}`
+    : `{
+  "external_id": "${doc.documentoId}",
+  "document_number": ${campo(doc, doc.tipo === 'boleto' ? 'identificador' : 'numero_documento').valor ? '"' + campo(doc, doc.tipo === 'boleto' ? 'identificador' : 'numero_documento').valor + '"' : 'null'},
+  "amount_cents": ${doc.valorLancavelCentavos === null ? 'null' : doc.valorLancavelCentavos},
+  "due_date": ${doc.vencimento ? '"' + doc.vencimento + '"' : 'null'},
+  "approval": { "status": "${doc.veredito}" }
+}`;
+
+  const chamada = `${destino.metodo} ${destino.rota}
+Host: ${destino.host}
+Authorization: Bearer ••••••••
+${destino.idem ? `Idempotency-Key: ${doc.chaveIdempotencia}\n` : ''}Content-Type: application/json
+
+${corpo}`;
+
+  const mapa = mapeamento(doc).map(([origem, alvo, valor]) => `<tr><td class="mono" style="font-size:11.5px">${esc(origem)}</td><td class="mono" style="font-size:11.5px">${esc(alvo)}</td><td>${esc(valor)}</td></tr>`).join('');
+
+  return `
+  <div class="secao" style="margin-top:26px">
+    <div class="integra">
+      <div>
+        <div class="secao-cabeca"><h2>Destino</h2><span class="rot">${rel ? 'leitura' : 'lançamento'}</span></div>
+        <dl class="def" style="margin-top:12px">
+          <dt>Sistema</dt><dd>${esc(destino.nome)}</dd>
+          <dt>Endpoint</dt><dd class="mono">${esc(destino.metodo)} ${esc(destino.rota)}</dd>
+          <dt>Host</dt><dd class="mono">${esc(destino.host)}</dd>
+          <dt>Autenticação</dt><dd>Bearer, token guardado no cofre do comprador</dd>
+          <dt>Repetição</dt><dd>${destino.idem ? 'cabeçalho Idempotency-Key com a chave do documento' : 'sem chave de repetição: o índice aceita reenvio'}</dd>
+          <dt>Em caso de erro</dt><dd>3 tentativas, 30 s, 2 min e 10 min. Depois disso o documento volta para a fila.</dd>
+        </dl>
+
+        <div class="secao-cabeca" style="margin-top:30px"><h2>O que é enviado</h2><span class="rot">${mapeamento(doc).length} campos</span></div>
+        <table class="tab" style="margin-top:12px">
+          <thead><tr><th>Campo no motor</th><th>Campo no destino</th><th>Valor neste documento</th></tr></thead>
+          <tbody>${mapa}</tbody>
+        </table>
+
+        <div class="secao-cabeca" style="margin-top:30px"><h2>O que não sai</h2></div>
+        <ul class="aviso-lista" style="margin-top:12px">
+          <li>O PDF original. O destino recebe os campos, não o arquivo.</li>
+          ${rel ? '<li>Nenhum valor é lançado: o destino só indexa o texto do relatório.</li>' : '<li>O número completo do cartão. Só os quatro últimos dígitos.</li>'}
+          <li>Os trechos de onde cada campo saiu. Eles ficam na trilha, para auditoria.</li>
+          <li>Qualquer dado de outro documento do lote.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="secao-cabeca"><h2>Exemplo de chamada</h2></div>
+        <pre class="codigo" style="margin-top:12px">${esc(chamada)}</pre>
+        <div class="acoes" style="margin-top:12px">
+          <button class="btn sec mini" data-acao="ver-payload">${state.payload ? 'Ocultar payload' : 'Ver payload'}</button>
+          <button class="btn sec mini" data-acao="copiar">Copiar JSON</button>
+          <button class="btn sec mini" data-acao="baixar-json">Baixar JSON</button>
+          <button class="btn sec mini" data-acao="baixar-md">Baixar markdown</button>
+        </div>
+        <p class="nota">O payload inteiro fica atrás do botão: ${rel ? 'o JSON traz os campos e o markdown do relatório' : 'o JSON traz o veredito, o valor lançável, os dois lados de cada checagem e a chave de idempotência'}.</p>
+      </div>
+    </div>
+    ${state.payload ? `<div class="secao">
+      <div class="secao-cabeca"><h2>Payload</h2><span class="rot">documento.extraido/v1.0.0</span></div>
+      <div class="pre-payload"><pre>${esc(exportJSON(doc))}</pre></div>
+    </div>` : ''}
+  </div>`;
+}
+
+function telaDoc() {
+  const d = state.doc;
+  if (!d) return `<div class="vazio"><p>Documento não encontrado neste lote.</p><button class="btn" data-acao="ir-documentos">Ver documentos</button></div>`;
+  const aba = state.rota.aba || 'campos';
+  const abas = ABAS.map((a) => {
+    const n = a.id === 'checagens' ? `<b>${d.checagens.length}</b>` : a.id === 'campos' ? `<b>${d.campos.length}</b>` : '';
+    return `<a href="#/doc/${d.id}/${a.id}" ${a.id === aba ? 'aria-current="page"' : ''}>${a.nome}${n}</a>`;
+  }).join('');
+
+  const corpo = aba === 'checagens' ? telaChecagens(d)
+    : aba === 'integracao' ? telaIntegracao(d)
+    : `<div class="doc-split"><div class="doc-wrap">${previewDoc(d)}${ficha(d)}</div>${painelCampos(d)}</div>`;
+
+  return `
+  <div class="doc-cabeca">
+    <div>
+      <span class="rot">Documento · ${state.lote ? state.lote.id : 'lote'}</span>
+      <h1>${esc(d.tipoLabel)}</h1>
+      <div class="doc-sub">
+        <b>${esc(d.cliente)}</b><i>·</i>
+        <span class="mono">${esc(d.documentoId)}</span><i>·</i>
+        <span>${pl(d.paginas, 'página', 'páginas')}</span><i>·</i>
+        <span>${d.valorTotalCentavos === null ? 'sem valor a pagar' : 'R$ ' + brl(d.valorTotalCentavos)}</span>
+      </div>
+      <div style="margin-top:14px">${selo(d.veredito)}</div>
+      ${(d.veredito === 'excecao' || d.veredito === 'aprovado_com_ressalva')
+        ? `<div class="excecao-card">
+            <div>
+              <span class="rot">${d.veredito === 'excecao' ? 'Exceção' : 'Ressalva'} · ${esc((d.checagemDecisiva && d.checagemDecisiva.motivoCodigo) || '')}</span>
+              <p class="exc-motivo">${esc(d.motivo)}</p>
+            </div>
+            <div class="exc-lado">
+              <span class="rot">Responsável</span>
+              <b>Marina Duarte</b>
+              <a href="#/fila">Abrir na fila</a>
+            </div>
+          </div>`
+        : `<p class="doc-motivo">${esc(d.motivo)}</p>`}
+    </div>
+    <div class="acoes">
+      <button class="btn sec mini" data-acao="reprocessar" data-doc="${d.id}">Reprocessar</button>
+    </div>
+  </div>
+  <nav class="abas">${abas}</nav>
+  ${corpo}`;
+}
+
+/* ---------- tela: fila ---------- */
+
+function telaFila() {
+  const pendentes = pendentesFila();
+  const linhas = pendentes.map((item) => {
+    const d = item.doc;
+    return `<tr>
+      <td>
+        <div class="celula-tipo">${esc(d.tipoLabel)}</div>
+        <div class="celula-sub">${esc(d.documentoId)} · ${esc(d.cliente)}</div>
+      </td>
+      <td>
+        <div class="motivo-code">${esc(item.codigo)}</div>
+        <div class="motivo-cel">${esc(item.texto)}</div>
+        <div class="fila-resp">Atribuído a <b>Marina Duarte</b></div>
+      </td>
+      <td class="num">${d.valorLancavelCentavos === null ? '<span class="na">não lançável</span>' : 'R$ ' + brl(d.valorLancavelCentavos)}</td>
+      <td>
+        <div class="acao-cel">
+          ${d.veredito === 'aprovado_com_ressalva' ? `<button class="btn mini" data-acao="confirmar" data-doc="${d.id}">Confirmar ressalva</button>` : ''}
+          <button class="btn sec mini" data-acao="segunda-via" data-doc="${d.id}">Pedir segunda via</button>
+          <button class="btn sec mini" data-acao="reprocessar" data-doc="${d.id}">Reprocessar</button>
+          <a class="btn limpo mini" href="#/doc/${d.id}/checagens">Ver checagens</a>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="cabeca">
+    <div>
+      <span class="rot">Fila do comprador</span>
+      <h1 class="titulo">${pendentes.length ? pl(pendentes.length, 'documento esperando gente', 'documentos esperando gente') : 'Nada esperando gente.'}</h1>
+      <p class="lede">Só entra aqui o documento com ressalva ou exceção. O motor não confirma, não pede segunda via e não decide por quem opera a fila: ele deixa o motivo escrito e a ação sugerida.</p>
+    </div>
+    <div class="cabeca-lado">${pl(state.resolvidas.length, 'resolvido', 'resolvidos')} nesta sessão</div>
+  </div>
+  ${pendentes.length ? `<table class="tab">
+      <thead><tr><th style="width:22%">Documento</th><th style="width:36%">Motivo</th><th class="num" style="width:11%">Valor lançável</th><th>Ação</th></tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>` : `<div class="vazio"><p>A fila está vazia. Nenhum documento processado nesta sessão ficou com ressalva ou exceção.</p><a class="btn sec" href="#/documentos">Ver documentos</a></div>`}
+  ${state.resolvidas.length ? `<div class="secao"><div class="secao-cabeca"><h2>Resolvidas nesta sessão</h2><span class="rot">${state.resolvidas.length}</span></div>
+    <table class="tab"><thead><tr><th>Documento</th><th>Ação</th><th class="num">Hora</th></tr></thead><tbody>
+      ${state.resolvidas.map((r) => `<tr><td class="mono" style="font-size:12px">${esc(r.documento)}</td><td>${esc(r.acao)}</td><td class="num mono">${esc(r.quando)}</td></tr>`).join('')}
+    </tbody></table></div>` : ''}`;
+}
+
+/* ---------- tela: schemas ---------- */
+
+function telaSchemas() {
+  const tipo = state.schemaTipo;
+  const info = TIPOS.find((t) => t.tipo === tipo) || TIPOS[0];
+  const amostra = DOCS_PREPARADOS.find((d) => d.tipo === tipo);
+  const schema = SCHEMAS[tipo];
+  const noLote = DOCS_PREPARADOS.filter((d) => d.tipo === tipo).length;
+
+  const lista = TIPOS.map((t) => `
+    <a href="#/schemas/${t.tipo}" ${t.tipo === tipo ? 'aria-current="page"' : ''}>
+      <span class="nome">${esc(t.nome)}</span>
+      <span class="meta">${esc(t.meta)}</span>
+      <span class="meta">${DOCS_PREPARADOS.filter((d) => d.tipo === t.tipo).length} no lote</span>
+    </a>`).join('');
+
+  let detalhe;
+  if (!schema) {
+    detalhe = `
+      <div class="secao-cabeca"><h2>${esc(info.nome)}</h2><span class="rot">sem juiz aritmético</span></div>
+      <p class="lede" style="margin-top:14px">Este tipo não tem campo obrigatório nem regra de exceção. O motor extrai os campos, converte o documento em markdown e registra o veredito como sem checagem. Não existe regra para configurar aqui, e o schema não finge que existe.</p>
+      <div class="vazio-checagem" style="margin-top:18px">Saída: campos com origem mais o texto do relatório. Nada é lançado.</div>`;
+  } else {
+    const camposTipo = amostra ? amostra.campos : [];
+    const linhasCampos = camposTipo.map((c) => {
+      const obrig = schema.obrigatorios.includes(c.chave);
+      return `<tr>
+        <td>${esc(c.rotulo)}<div class="celula-sub mono">${esc(c.chave)}</div></td>
+        <td>${esc(c.tipo)}</td>
+        <td><button class="chk" role="checkbox" aria-checked="${obrig}" data-acao="toggle-obrig" data-chave="${esc(c.chave)}" aria-label="Campo obrigatório ${esc(c.rotulo)}"></button></td>
+        <td>${obrig ? '<span class="mono" style="font-size:11px;color:#8A3324">CAMPO_OBRIGATORIO_AUSENTE</span>' : '<span class="na">não vira exceção</span>'}</td>
+      </tr>`;
+    }).join('');
+
+    const regras = amostra ? amostra.checagens.map((c) => `<tr>
+      <td>${esc(c.titulo)}</td>
+      <td>${c.determinante ? 'sim' : 'não'}</td>
+      <td>${c.determinante ? 'exceção' : 'ressalva'}</td>
+      <td class="mono" style="font-size:11px">${esc(c.motivoCodigo || '')}</td>
+    </tr>`).join('') : '';
+
+    detalhe = `
+      <div class="secao-cabeca"><h2>${esc(info.nome)}</h2><span class="rot">${pl(schema.obrigatorios.length, 'campo obrigatório', 'campos obrigatórios')}</span></div>
+      <p class="lede" style="margin-top:14px">É aqui que o schema vira regra de compra: o que o motor exige para deixar um documento sair como aprovado e o que, faltando, vira exceção com motivo. ${pl(noLote, 'documento do lote é deste tipo', 'documentos do lote são deste tipo')}.</p>
+      <div class="secao-cabeca" style="margin-top:26px"><h2>Campos</h2><span class="rot">${camposTipo.length}</span></div>
+      <table class="tab" style="margin-top:12px">
+        <thead><tr><th>Campo</th><th>Tipo</th><th>Obrigatório</th><th>Se faltar</th></tr></thead>
+        <tbody>${linhasCampos}</tbody>
+      </table>
+      <div class="secao-cabeca" style="margin-top:30px"><h2>Regras que viram exceção</h2><span class="rot">${amostra ? amostra.checagens.length : 0}</span></div>
+      <table class="tab" style="margin-top:12px">
+        <thead><tr><th>Checagem</th><th>Determinante</th><th>Resultado se reprovar</th><th>Código</th></tr></thead>
+        <tbody>${regras}</tbody>
+      </table>
+      <div class="acoes" style="margin-top:18px">
+        <button class="btn sec mini" data-acao="schema-restaurar">Restaurar padrão</button>
+      </div>`;
+  }
+
+  return `
+  <div class="cabeca">
+    <div>
+      <span class="rot">Schemas</span>
+      <h1 class="titulo">O que cada tipo de documento exige.</h1>
+      <p class="lede">Mudar um campo obrigatório recalcula o lote na hora: o documento que perde o campo exigido passa a exceção, com o código no motivo.</p>
+    </div>
+    <div class="cabeca-lado">schema 1.0.0<br>3 tipos</div>
+  </div>
+  <div class="schema-grade">
+    <div class="tipos">${lista}</div>
+    <div>${detalhe}</div>
+  </div>`;
+}
+
+/* ---------- tela: trilha ---------- */
+
+function telaTrilha() {
+  const c = contagem();
+  return `
+  <div class="cabeca">
+    <div>
+      <span class="rot">Trilha</span>
+      <h1 class="titulo">Quem fez o quê, e quando.</h1>
+      <p class="lede">O motor e quem opera a fila aparecem na mesma linha do tempo. Esta tela não mede acurácia, custo nem taxa de exceção, e não sugere que mede.</p>
+    </div>
+    <div class="cabeca-lado">${state.lote ? state.lote.id : 'sem lote'}<br>schema 1.0.0</div>
+  </div>
+  <div class="linha-resumo">
+    <div><span class="rot">Processados</span><b>${c.processados} de ${DOCS_PREPARADOS.length}</b></div>
+    <div><span class="rot">Aprovados</span><b>${c.aprovado}</b></div>
+    <div><span class="rot">Com ressalva</span><b>${c.aprovado_com_ressalva}</b></div>
+    <div><span class="rot">Exceções</span><b>${c.excecao}</b></div>
+    <div><span class="rot">Sem checagem</span><b>${c.sem_checagem}</b></div>
+  </div>
+  ${state.eventos.length ? `<ul class="eventos">${state.eventos.map((e) => `
+    <li><span class="t">${esc(e.hora)}</span><span class="quem ${e.quem}">${esc(e.quem)}</span><span>${esc(e.texto)}</span></li>`).join('')}
+  </ul>` : `<div class="vazio"><p>Nada aconteceu nesta sessão. A trilha começa quando um lote é processado.</p><a class="btn sec" href="#/lotes">Ir para os lotes</a></div>`}
+  <div class="nao-afirma">
+    <div class="rot">Fora da saída</div>
+    <ul>
+      <li>O documento original não sai no JSON.</li>
+      <li>Nenhum campo entra sem origem e trecho.</li>
+      <li>Nenhuma métrica de acurácia, custo ou taxa de exceção é calculada ou sugerida.</li>
+    </ul>
+  </div>`;
+}
+
+/* ---------- render ---------- */
+
+const $ = (sel, raiz = document) => raiz.querySelector(sel);
+let avisoTimer = null;
+let travado = null;
+let ultimaRota = null;
+
+function aviso(msg) {
+  const el = $('#aviso');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => { el.hidden = true; }, 5000);
+}
+
+function montarRail() {
+  const itens = [['fila', 'Fila'], ['lotes', 'Lotes'], ['documentos', 'Documentos'], ['schemas', 'Schemas'], ['trilha', 'Trilha']];
+  $('#railNav').innerHTML = itens.map(([id, nome]) => `<a href="#/${id}" data-secao="${id}">${nome}<b></b></a>`).join('');
+}
+
+function atualizarRail() {
+  const c = contagem();
+  const contas = { fila: pendentesFila().length, lotes: state.lote ? 1 : 0, documentos: c.processados, schemas: TIPOS.length, trilha: state.eventos.length };
+  document.querySelectorAll('#railNav a').forEach((a) => {
+    a.querySelector('b').textContent = contas[a.dataset.secao] ? String(contas[a.dataset.secao]) : '';
+    if (a.dataset.secao === secaoAtiva(state.rota.tela)) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+function atualizarClientes() {
+  const sel = $('#clienteSel');
+  const lista = ['todos'].concat(clientes());
+  if (!lista.includes(state.cliente)) state.cliente = 'todos';
+  sel.innerHTML = lista.map((c) => `<option value="${esc(c)}">${c === 'todos' ? 'Todos os clientes' : esc(c)}</option>`).join('');
+  sel.value = state.cliente;
+}
+
+function acender(chave) {
+  if (!chave) return;
+  document.querySelectorAll('.folha [data-regiao]').forEach((el) => el.classList.toggle('aceso', el.dataset.regiao === chave));
+  document.querySelectorAll('.campo').forEach((el) => el.classList.toggle('aceso', el.dataset.regiao === chave));
+}
+
+function apagar() {
+  document.querySelectorAll('.folha [data-regiao].aceso, .campo.aceso').forEach((el) => el.classList.remove('aceso'));
+}
+
+function posRender() {
+  const tela = $('#tela');
+  tela.querySelectorAll('table.tab').forEach((t) => {
+    if (t.parentElement && t.parentElement.classList.contains('tab-wrap')) return;
+    const w = document.createElement('div');
+    w.className = 'tab-wrap';
+    t.parentNode.insertBefore(w, t);
+    w.appendChild(t);
+  });
+  const chaveRota = location.hash;
+  if (chaveRota !== ultimaRota) { window.scrollTo(0, 0); ultimaRota = chaveRota; }
+  const solta = document.getElementById('solta');
+  const input = document.getElementById('arquivoInput');
+  if (input) input.addEventListener('change', () => adicionarArquivos(input.files));
+  if (solta) {
+    ['dragenter', 'dragover'].forEach((ev) => solta.addEventListener(ev, (e) => { e.preventDefault(); solta.classList.add('ativo'); }));
+    ['dragleave', 'drop'].forEach((ev) => solta.addEventListener(ev, (e) => { e.preventDefault(); solta.classList.remove('ativo'); }));
+    solta.addEventListener('drop', (e) => adicionarArquivos(e.dataTransfer && e.dataTransfer.files));
+  }
+}
+
+function render() {
+  aplicarRota();
+  atualizarClientes();
+  atualizarRail();
+  $('#migalha').innerHTML = migalha();
+  const tela = $('#tela');
+  const r = state.rota;
+  if (r.tela === 'entrada') tela.innerHTML = telaEntrada();
+  else if (r.tela === 'lotes') tela.innerHTML = telaLotes();
+  else if (r.tela === 'documentos') tela.innerHTML = telaDocumentos();
+  else if (r.tela === 'doc') tela.innerHTML = telaDoc();
+  else if (r.tela === 'fila') tela.innerHTML = telaFila();
+  else if (r.tela === 'schemas') tela.innerHTML = telaSchemas();
+  else if (r.tela === 'trilha') tela.innerHTML = telaTrilha();
+  posRender();
+}
+
+/* ---------- ações ---------- */
+
+const KB = { A: 412, B: 96, C: 188, D: 2457, E: 412, F: 154 };
+
+function carregarExemplo() {
+  const exemplo = DOCS_PREPARADOS.map((d) => ({ docId: d.id, nome: d.arquivo, kb: TAMANHOS[d.id], kbNum: KB[d.id], paginas: d.paginas, tipo: d.tipoLabel, status: 'pronto' }));
+  const jaTem = state.filaUpload.some((f) => f.docId);
+  state.filaUpload = jaTem ? state.filaUpload : exemplo.concat(state.filaUpload);
+  aviso(jaTem ? 'O lote de exemplo já está na fila.' : 'Lote de exemplo carregado: 6 documentos sintéticos.');
+  render();
+}
+
+function adicionarArquivos(lista) {
+  const arquivos = Array.from(lista || []);
+  if (!arquivos.length) return;
+  arquivos.forEach((f) => {
+    state.filaUpload.push({ docId: null, nome: f.name, kb: formatarTamanho(f.size), kbNum: Math.round(f.size / 1024), paginas: null, tipo: 'não identificado', status: 'fora' });
+  });
+  aviso('Arquivo na fila. Esta demonstração só processa o lote de exemplo.');
+  render();
+}
+
+async function processar() {
+  const prontos = state.filaUpload.filter((f) => f.docId && f.status === 'pronto');
+  if (!prontos.length) { aviso('A fila não tem nenhum documento do exemplo.'); return; }
+  if (state.processando) return;
+  state.processando = true;
+  render();
+  const passos = ['leitura', 'classificação', 'extração', 'checagens', 'veredito'];
+  for (const f of prontos) {
+    const el = document.querySelector(`[data-prog="${f.docId}"]`);
+    for (let i = 0; i < passos.length; i++) {
+      if (el) {
+        el.querySelector('.etapa').textContent = passos[i];
+        el.querySelector('.prog-barra i').style.width = Math.round(((i + 1) / passos.length) * 100) + '%';
+      }
+      await dormir(i === 3 ? 130 : 70);
+    }
+    state.processados.add(f.docId);
+    const d = DOCS_PREPARADOS.find((x) => x.id === f.docId);
+    registrar('motor', `${d.documentoId} · ${d.tipoLabel} · veredito ${ROTULO[d.veredito]}`);
+    if (el) el.querySelector('.etapa').textContent = 'concluído';
+    await dormir(60);
+  }
+  state.processando = false;
+  state.lote = { id: 'LT-2026-1217-01', abertoEm: hora() };
+  registrar('operador', `processou o lote ${state.lote.id}, ${pl(prontos.length, 'documento', 'documentos')}`);
+  navegar('lotes');
+}
+
+async function reprocessar(id) {
+  const d = DOCS_PREPARADOS.find((x) => x.id === id);
+  if (!d) return;
+  aviso(`Reprocessando ${d.documentoId}…`);
+  await dormir(700);
+  registrar('operador', `reprocessou o ${d.documentoId}`);
+  registrar('motor', `${d.documentoId} · veredito ${ROTULO[d.veredito]} · ${pl(d.checagens.length, 'checagem', 'checagens')}`);
+  aviso(`${d.documentoId}: ${ROTULO[d.veredito]}. As checagens são determinísticas, então o resultado é o mesmo.`);
+  render();
+}
+
+function resolver(id, acao) {
+  const d = DOCS_PREPARADOS.find((x) => x.id === id);
+  if (!d) return;
+  const rotulos = { confirmar: 'confirmou a ressalva', 'segunda-via': 'pediu segunda via' };
+  state.resolvidas.push({ docId: d.id, documento: d.documentoId, acao: rotulos[acao], quando: hora() });
+  registrar('operador', `${rotulos[acao]} no ${d.documentoId}`);
+  aviso(`${d.documentoId}: ${rotulos[acao]}.`);
+  render();
+}
+
+function toggleObrigatorio(chave) {
+  const s = SCHEMAS[state.schemaTipo];
+  if (!s) return;
+  const antes = {};
+  DOCS_PREPARADOS.forEach((d) => { antes[d.id] = d.veredito; });
+  const i = s.obrigatorios.indexOf(chave);
+  if (i >= 0) s.obrigatorios.splice(i, 1); else s.obrigatorios.push(chave);
+  prepararTudo();
+  const mudou = DOCS_PREPARADOS.filter((d) => antes[d.id] && antes[d.id] !== d.veredito);
+  render();
+  if (mudou.length) aviso('Schema atualizado. ' + mudou.map((d) => `${d.documentoId} passou de ${ROTULO[antes[d.id]]} para ${ROTULO[d.veredito]}`).join('; ') + '.');
+  else aviso('Schema atualizado. Nenhum veredito do lote mudou.');
+}
+
+function restaurarSchema() {
+  const padrao = SCHEMAS_PADRAO[state.schemaTipo];
+  if (!padrao || !SCHEMAS[state.schemaTipo]) return;
+  SCHEMAS[state.schemaTipo].obrigatorios = JSON.parse(JSON.stringify(padrao.obrigatorios));
+  prepararTudo();
+  render();
+  aviso('Schema do tipo restaurado ao padrão.');
+}
+
+function baixar(fmt) {
+  const doc = state.doc;
+  if (!doc) return;
   const texto = fmt === 'json' ? exportJSON(doc) : exportMD(doc);
   const nome = doc.arquivo.replace(/\.pdf$/, '') + (fmt === 'json' ? '.json' : '.md');
   const blob = new Blob([texto], { type: fmt === 'json' ? 'application/json;charset=utf-8' : 'text/markdown;charset=utf-8' });
@@ -2200,32 +2439,111 @@ function baixar(doc, fmt) {
   a.download = nome;
   document.body.appendChild(a);
   a.click();
-  document.body.removeChild(a);
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
+  aviso(`Arquivo gerado: ${nome}`);
 }
 
-/* ---------- modal ---------- */
+async function copiar() {
+  const doc = state.doc;
+  if (!doc) return;
+  const texto = exportJSON(doc);
+  try {
+    await navigator.clipboard.writeText(texto);
+    aviso('JSON copiado.');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = texto;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); aviso('JSON copiado.'); } catch (e2) { aviso('Selecione o payload e copie.'); }
+    ta.remove();
+  }
+}
 
-function fecharDocModal() { $('#docModal').hidden = true; document.body.style.overflow = ''; }
+function tratarAcao(acao, ds) {
+  if (acao === 'exemplo') return carregarExemplo();
+  if (acao === 'escolher') { const i = $('#arquivoInput'); if (i) i.click(); return; }
+  if (acao === 'processar') return processar();
+  if (acao === 'remover') { state.filaUpload.splice(Number(ds.idx), 1); return render(); }
+  if (acao === 'novo-lote') {
+    state.filaUpload = [];
+    state.processados = new Set();
+    state.lote = null;
+    state.eventos = [];
+    state.resolvidas = [];
+    state.doc = null;
+    state.filtro = 'todos';
+    state.payload = false;
+    return navegar('');
+  }
+  if (acao === 'abrir-lote') return navegar('documentos');
+  if (acao === 'filtrar') { state.filtro = ds.filtro; return render(); }
+  if (acao === 'ver-payload') { state.payload = !state.payload; return render(); }
+  if (acao === 'copiar') return copiar();
+  if (acao === 'baixar-json') return baixar('json');
+  if (acao === 'baixar-md') return baixar('md');
+  if (acao === 'reprocessar') return reprocessar(ds.doc);
+  if (acao === 'confirmar') return resolver(ds.doc, 'confirmar');
+  if (acao === 'segunda-via') return resolver(ds.doc, 'segunda-via');
+  if (acao === 'toggle-obrig') return toggleObrigatorio(ds.chave);
+  if (acao === 'schema-restaurar') return restaurarSchema();
+  if (acao === 'ir-documentos') return navegar('documentos');
+}
 
-/* ---------- início ---------- */
+document.addEventListener('click', (e) => {
+  const alvoAcao = e.target.closest('[data-acao]');
+  if (alvoAcao) {
+    e.preventDefault();
+    tratarAcao(alvoAcao.dataset.acao, alvoAcao.dataset);
+    return;
+  }
+  const campoEl = e.target.closest('.campo');
+  if (campoEl) { travado = campoEl.dataset.regiao; acender(travado); return; }
+  const regiaoEl = e.target.closest('.folha [data-regiao]');
+  if (regiaoEl) { travado = regiaoEl.dataset.regiao; acender(travado); return; }
+  travado = null;
+  const linha = e.target.closest('tr[data-doc]');
+  if (linha) navegar('doc/' + linha.dataset.doc + '/campos');
+});
 
-$$('.nav-link, .brand').forEach((b) => b.addEventListener('click', () => {
-  if (b.dataset.nav === 'fila') ir('fila');
-  else if (b.dataset.nav === 'trilha') ir('trilha');
-  else ir('lote');
-}));
-$('#docModalClose').addEventListener('click', fecharDocModal);
-$('#docModal').addEventListener('click', (e) => { if (e.target.id === 'docModal') fecharDocModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharDocModal(); });
+document.addEventListener('mouseover', (e) => {
+  const alvo = e.target.closest('[data-campo], .folha [data-regiao]');
+  if (!alvo) return;
+  if (alvo.dataset.regiao) acender(alvo.dataset.regiao);
+});
 
-ir('lote');
+document.addEventListener('mouseout', (e) => {
+  const alvo = e.target.closest('[data-campo], .folha [data-regiao]');
+  if (!alvo) return;
+  if (e.relatedTarget && alvo.contains(e.relatedTarget)) return;
+  if (travado) { acender(travado); return; }
+  apagar();
+});
 
-/* Gancho de verificação, sem efeito na interface. */
+document.addEventListener('focusin', (e) => {
+  const alvo = e.target.closest('.campo');
+  if (alvo) acender(alvo.dataset.regiao);
+});
+
+$('#clienteSel').addEventListener('change', (e) => { state.cliente = e.target.value; render(); });
+window.addEventListener('hashchange', () => render());
+
+aplicarMarca();
+montarRail();
+prepararTudo();
+aplicarRota();
+render();
+
 window.__mock = {
-  ir, rodar, processarLote, exportJSON, exportMD, objetoExport,
-  state, DOCS: DOCS_PREPARADOS,
-  abrirDocumento: (id) => { const d = DOCS_PREPARADOS.find((x) => x.id === id); if (d) { state.processados.add(d.id); state.doc = d; ir('documento'); } }
+  state,
+  docs: () => DOCS_PREPARADOS,
+  ir: (c) => navegar(c),
+  exemplo: carregarExemplo,
+  processar,
+  abrir: (id) => { state.processados.add(id); navegar('doc/' + id + '/campos'); },
+  payload: (id) => exportJSON(DOCS_PREPARADOS.find((d) => d.id === id)),
+  markdown: (id) => exportMD(DOCS_PREPARADOS.find((d) => d.id === id))
 };
 
 </script>
